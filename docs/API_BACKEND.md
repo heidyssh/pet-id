@@ -146,3 +146,9 @@ probabilidad de identidad.
 - Socket.IO: las cuentas del panel entran a la sala `panel` y reciben
   `panel:actualizado` con `{ recurso }` cuando se crea o cambia un extravío,
   avistamiento, mascota o adopción. El panel vuelve a pedir los datos por REST.
+- `GET /panel/mascotas?q=` - busca fichas por nombre, código `PET-0001`, o
+  nombre, DNI, teléfono o correo del dueño (máximo 30 resultados).
+- `GET /panel/mascotas/:idMascota` - expediente completo: datos de la mascota,
+  contacto del dueño y todos los registros clínicos (certificados o propios).
+- `GET /panel/organizaciones/mias` - organizaciones verificadas con las que el
+  usuario puede certificar registros en `/historial-clinico/organizaciones/...`.

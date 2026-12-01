@@ -127,3 +127,100 @@ export async function dashboard({ dias }) {
     recientes: ultimos,
   };
 }
+
+// ==========================================
+// EXPEDIENTES CLÍNICOS
+// ==========================================
+
+// Código visible de la ficha: PET-0001 corresponde a id_mascota = 1.
+export const codigoMascota = (id) => `PET-${String(id).padStart(4, '0')}`;
+
+const FOTO_PRINCIPAL_SQL = `(
+  SELECT COALESCE(f.url_recorte, f.url_original) FROM fotos_mascotas f
+  WHERE f.id_mascota = m.id_mascota
+  ORDER BY f.es_principal DESC, f.id_foto ASC LIMIT 1
+)`;
+
+export async function buscarMascotas({ q = '', limite = 30 }) {
+  const texto = q.trim().slice(0, 100);
+  const codigo = texto.match(/^(?:pet-?)?0*(\d{1,12})$/i)?.[1] ?? null;
+  const filas = await consultar(
+    `SELECT m.id_mascota, m.nombre, m.sexo, m.estado, m.color_principal,
+            e.nombre AS especie, ra.nombre AS raza,
+            u.nombre AS dueno_nombre, u.apellido AS dueno_apellido,
+            ${FOTO_PRINCIPAL_SQL} AS foto_url,
+            (SELECT COUNT(*)::int FROM historial_clinico h WHERE h.id_mascota = m.id_mascota) AS registros
+     FROM mascotas m
+     JOIN usuarios u ON u.id_usuario = m.id_dueno
+     LEFT JOIN especies e ON e.id_especie = m.id_especie
+     LEFT JOIN razas ra ON ra.id_raza = m.id_raza
+     WHERE :texto = ''
+        OR (:codigo::bigint IS NOT NULL AND m.id_mascota = :codigo::bigint)
+        OR m.nombre ILIKE :patron
+        OR (u.nombre || ' ' || u.apellido) ILIKE :patron
+        OR u.dni ILIKE :patron
+        OR u.telefono ILIKE :patron
+        OR u.correo ILIKE :patron
+     ORDER BY (:codigo::bigint IS NOT NULL AND m.id_mascota = :codigo::bigint) DESC,
+              m.fecha_registro DESC
+     LIMIT :limite`,
+    {
+      texto,
+      codigo,
+      // Se escapan % y _ para que se busquen como texto literal.
+      patron: `%${texto.replace(/[\%_]/g, (c) => `\${c}`)}%`,
+      limite,
+    }
+  );
+  return filas.map((f) => ({ ...f, codigo: codigoMascota(f.id_mascota) }));
+}
+
+export async function expedienteMascota(idMascota) {
+  const [mascota] = await consultar(
+    `SELECT m.id_mascota, m.nombre, m.sexo, m.estado, m.color_principal, m.tamano,
+            m.senas_particulares, m.fecha_nacimiento, m.fecha_registro,
+            e.nombre AS especie, ra.nombre AS raza,
+            ${FOTO_PRINCIPAL_SQL} AS foto_url,
+            u.nombre AS dueno_nombre, u.apellido AS dueno_apellido,
+            u.telefono AS dueno_telefono, u.correo AS dueno_correo, u.dni AS dueno_dni
+     FROM mascotas m
+     JOIN usuarios u ON u.id_usuario = m.id_dueno
+     LEFT JOIN especies e ON e.id_especie = m.id_especie
+     LEFT JOIN razas ra ON ra.id_raza = m.id_raza
+     WHERE m.id_mascota = :idMascota`,
+    { idMascota }
+  );
+  if (!mascota) return null;
+
+  const registros = await consultar(
+    `SELECT h.id_historial, h.tipo_registro, h.descripcion, h.fecha_aplicacion, h.proxima_fecha,
+            h.id_organizacion, o.nombre AS organizacion, o.tipo AS organizacion_tipo,
+            u.nombre AS registrado_nombre, u.apellido AS registrado_apellido
+     FROM historial_clinico h
+     JOIN usuarios u ON u.id_usuario = h.id_usuario_registro
+     LEFT JOIN organizaciones o ON o.id_organizacion = h.id_organizacion
+     WHERE h.id_mascota = :idMascota
+     ORDER BY h.fecha_aplicacion DESC, h.id_historial DESC`,
+    { idMascota }
+  );
+
+  return { ...mascota, codigo: codigoMascota(mascota.id_mascota), registros };
+}
+
+// Organizaciones verificadas en las que el usuario puede certificar registros
+// (mismas reglas que autorizarOrganizacion).
+export async function misOrganizaciones(idUsuario) {
+  return consultar(
+    `SELECT o.id_organizacion, o.nombre, o.tipo, uo.cargo
+     FROM usuario_organizaciones uo
+     JOIN organizaciones o ON o.id_organizacion = uo.id_organizacion
+     WHERE uo.id_usuario = :idUsuario AND uo.activo AND o.verificada
+       AND EXISTS (
+         SELECT 1 FROM usuario_roles ur JOIN roles r ON r.id_rol = ur.id_rol
+         WHERE ur.id_usuario = uo.id_usuario
+           AND r.nombre = CASE o.tipo WHEN 'veterinaria' THEN 'personal_veterinario' ELSE 'personal_refugio' END
+       )
+     ORDER BY o.nombre`,
+    { idUsuario }
+  );
+}

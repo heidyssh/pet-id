@@ -5,6 +5,7 @@ import PanelLayout from './layout/PanelLayout.jsx';
 import Login from './pages/Login.jsx';
 import EnConstruccion from './pages/EnConstruccion.jsx';
 import Dashboard from './pages/Dashboard.jsx';
+import Expedientes from './pages/Expedientes.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 
 function Cargando() {
@@ -36,15 +37,7 @@ export default function App() {
         }
       >
         <Route index element={<Dashboard />} />
-        <Route
-          path="expedientes"
-          element={
-            <EnConstruccion
-              titulo="Expedientes clínicos"
-              descripcion="Busca mascotas por código o DNI del dueño y certifica vacunas, desparasitaciones y consultas."
-            />
-          }
-        />
+        <Route path="expedientes" element={<Expedientes />} />
         <Route
           path="adopciones"
           element={

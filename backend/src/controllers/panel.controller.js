@@ -1,6 +1,13 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/AppError.js';
-import { dashboard as obtenerDashboard, PERIODOS_DASHBOARD } from '../services/panel.service.js';
+import {
+  dashboard as obtenerDashboard,
+  PERIODOS_DASHBOARD,
+  buscarMascotas,
+  expedienteMascota,
+  misOrganizaciones,
+} from '../services/panel.service.js';
+import { validarIdPositivo } from '../utils/ubicacion.js';
 
 export const dashboard = asyncHandler(async (req, res) => {
   const dias = req.query.dias === undefined ? 30 : Number(req.query.dias);
@@ -10,3 +17,22 @@ export const dashboard = asyncHandler(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   return res.json({ success: true, data: await obtenerDashboard({ dias }) });
 });
+
+export const mascotas = asyncHandler(async (req, res) => {
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: await buscarMascotas({ q }) });
+});
+
+export const expediente = asyncHandler(async (req, res) => {
+  if (!validarIdPositivo(req.params.idMascota)) throw new AppError('Mascota inválida', 400);
+  const datos = await expedienteMascota(req.params.idMascota);
+  if (!datos) throw new AppError('Mascota no encontrada', 404);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: datos });
+});
+
+export const organizacionesPropias = asyncHandler(async (req, res) => res.json({
+  success: true,
+  data: await misOrganizaciones(req.usuario.id_usuario),
+}));
