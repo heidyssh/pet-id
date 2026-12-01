@@ -6,6 +6,7 @@ import {
   buscarMascotas,
   expedienteMascota,
   misOrganizaciones,
+  editarFicha,
 } from '../services/panel.service.js';
 import { validarIdPositivo } from '../utils/ubicacion.js';
 
@@ -36,3 +37,12 @@ export const organizacionesPropias = asyncHandler(async (req, res) => res.json({
   success: true,
   data: await misOrganizaciones(req.usuario.id_usuario),
 }));
+
+export const editarFichaMascota = asyncHandler(async (req, res) => {
+  if (!validarIdPositivo(req.params.idMascota)) throw new AppError('Mascota inválida', 400);
+  return res.json({
+    success: true,
+    message: 'Ficha actualizada',
+    data: await editarFicha(req.params.idMascota, req.body, req.usuario),
+  });
+});

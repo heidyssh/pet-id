@@ -1,5 +1,8 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../config/sequelize.js';
+import { Mascota } from '../models/index.js';
+import { AppError } from '../utils/AppError.js';
+import { validarEspecieRaza } from './mascota.service.js';
 
 export const PERIODOS_DASHBOARD = Object.freeze([7, 30, 90, 365]);
 
@@ -177,7 +180,7 @@ export async function buscarMascotas({ q = '', limite = 30 }) {
 
 export async function expedienteMascota(idMascota) {
   const [mascota] = await consultar(
-    `SELECT m.id_mascota, m.nombre, m.sexo, m.estado, m.color_principal, m.tamano,
+    `SELECT m.id_mascota, m.id_especie, m.id_raza, m.nombre, m.sexo, m.estado, m.color_principal, m.tamano,
             m.senas_particulares, m.fecha_nacimiento, m.fecha_registro,
             e.nombre AS especie, ra.nombre AS raza,
             ${FOTO_PRINCIPAL_SQL} AS foto_url,
@@ -223,4 +226,19 @@ export async function misOrganizaciones(idUsuario) {
      ORDER BY o.nombre`,
     { idUsuario }
   );
+}
+
+// El administrador o el personal de una organización verificada puede corregir la ficha.
+export async function editarFicha(idMascota, datos, usuario) {
+  const esAdmin = usuario.roles?.includes('administrador');
+  if (!esAdmin && (await misOrganizaciones(usuario.id_usuario)).length === 0) {
+    throw new AppError('Solo el personal de una veterinaria o refugio verificado puede editar fichas', 403);
+  }
+  await sequelize.transaction(async (transaction) => {
+    const mascota = await Mascota.findByPk(idMascota, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!mascota) throw new AppError('Mascota no encontrada', 404);
+    if (datos.id_raza !== undefined) await validarEspecieRaza(mascota.id_especie, datos.id_raza, transaction);
+    await mascota.update(datos, { transaction });
+  });
+  return expedienteMascota(idMascota);
 }

@@ -1,9 +1,11 @@
 import { Router } from 'express';
 import { verificarToken } from '../middlewares/auth.middleware.js';
 import { autorizarRoles } from '../middlewares/authorize.middleware.js';
+import { validar } from '../middlewares/validate.middleware.js';
 import { ROLES, ROLES_PERSONAL } from '../constants/roles.js';
+import { editarFichaPanelSchema } from '../schemas/mascota.schema.js';
 import {
-  dashboard, mascotas, expediente, organizacionesPropias,
+  dashboard, mascotas, expediente, organizacionesPropias, editarFichaMascota,
 } from '../controllers/panel.controller.js';
 
 // Panel web de aliados: administración, veterinarias y refugios.
@@ -13,4 +15,5 @@ router.get('/dashboard', dashboard);
 router.get('/organizaciones/mias', organizacionesPropias);
 router.get('/mascotas', mascotas);
 router.get('/mascotas/:idMascota', expediente);
+router.patch('/mascotas/:idMascota', validar(editarFichaPanelSchema), editarFichaMascota);
 export default router;

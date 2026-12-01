@@ -51,3 +51,21 @@ export const paginacionMascotasSchema = z.strictObject({
     .max(50)
     .default(10),
 });
+
+// Datos de la ficha que el personal aliado puede corregir desde el panel web.
+// Nombre, especie y estado siguen siendo decisión del dueño.
+export const editarFichaPanelSchema = crearMascotaSchema
+  .pick({
+    id_raza: true,
+    sexo: true,
+    color_principal: true,
+    tamano: true,
+    senas_particulares: true,
+    fecha_nacimiento: true,
+  })
+  .partial()
+  .refine((datos) => Object.keys(datos).length > 0, 'Debe proporcionar al menos un campo')
+  .refine(
+    (datos) => !datos.fecha_nacimiento || new Date(datos.fecha_nacimiento) <= new Date(),
+    'La fecha de nacimiento no puede estar en el futuro'
+  );

@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import Modal from '../components/Modal.jsx';
 import FormularioRegistro from '../components/FormularioRegistro.jsx';
+import FormularioFicha from '../components/FormularioFicha.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 import { Huella, IconoAlerta, IconoCheck, IconoCorreo } from '../components/Iconos.jsx';
 import { api } from '../lib/api.js';
 import { usePanelEnVivo } from '../lib/realtime.js';
@@ -126,7 +128,7 @@ function Lista({ resultados, cargando, seleccionada, onSeleccionar, busqueda }) 
   );
 }
 
-function Ficha({ expediente, organizaciones, onRegistrar, onEditar }) {
+function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarFicha, onEditarFicha }) {
   const [pestana, setPestana] = useState('vacunas');
   const actual = PESTANAS.find((p) => p.id === pestana);
   const registros = expediente.registros.filter((r) => actual.tipos.includes(r.tipo_registro));
@@ -177,6 +179,15 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar }) {
       )}
 
       <div className="mt-5 flex flex-wrap items-center gap-3">
+        <button
+          type="button"
+          disabled={!puedeEditarFicha}
+          title={puedeEditarFicha ? undefined : 'Solo administración o personal de una organización verificada'}
+          onClick={onEditarFicha}
+          className="h-12 rounded-[18px] border-[3px] border-naranja bg-white px-6 text-base font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+        >
+          Editar ficha
+        </button>
         <button
           type="button"
           disabled={!puedeCertificar}
@@ -280,6 +291,8 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar }) {
 }
 
 export default function Expedientes() {
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.roles?.includes('administrador');
   const [parametros, setParametros] = useSearchParams();
   const seleccionada = parametros.get('mascota');
   const [busqueda, setBusqueda] = useState('');
@@ -408,6 +421,8 @@ export default function Expedientes() {
               organizaciones={organizaciones}
               onRegistrar={(tipo) => setModal({ tipo })}
               onEditar={(registro) => setModal({ registro })}
+              puedeEditarFicha={esAdmin || organizaciones.length > 0}
+              onEditarFicha={() => setModal({ ficha: true })}
             />
           ) : cargandoFicha ? (
             <div className="flex gap-5">
@@ -430,14 +445,29 @@ export default function Expedientes() {
       <Modal
         abierto={Boolean(modal)}
         onCerrar={cerrarModal}
-        titulo={modal?.registro ? 'Editar registro' : `Registrar aplicación · ${nombre}`}
+        ancho={modal?.ficha ? 'max-w-2xl' : 'max-w-lg'}
+        titulo={modal?.ficha ? `Editar ficha · ${nombre}` : modal?.registro ? 'Editar registro' : `Registrar aplicación · ${nombre}`}
         descripcion={
-          modal?.registro
-            ? 'Los cambios quedan certificados por tu organización.'
-            : 'Quedará certificada por tu organización y el dueño la verá en su carné digital.'
+          modal?.ficha
+            ? 'Corrige los datos físicos de la mascota; el dueño verá los cambios en la app.'
+            : modal?.registro
+              ? 'Los cambios quedan certificados por tu organización.'
+              : 'Quedará certificada por tu organización y el dueño la verá en su carné digital.'
         }
       >
-        {modal && expediente && (
+        {modal?.ficha && expediente && (
+          <FormularioFicha
+            expediente={expediente}
+            onGuardado={(mensaje) => {
+              setModal(null);
+              if (!mensaje) return;
+              setAviso(mensaje);
+              cargarFicha(expediente.id_mascota, true);
+              buscar(busqueda);
+            }}
+          />
+        )}
+        {modal && !modal.ficha && expediente && (
           <FormularioRegistro
             idMascota={expediente.id_mascota}
             organizaciones={organizaciones}
