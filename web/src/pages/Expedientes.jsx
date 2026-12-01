@@ -249,7 +249,7 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
             <tbody className="divide-y-[3px] divide-borde/60">
               {registros.map((r, i) => {
                 const proxima = estadoProxima(r.proxima_fecha);
-                const editable = r.id_organizacion && misOrgs.has(String(r.id_organizacion));
+                const editable = (r.id_organizacion && misOrgs.has(String(r.id_organizacion))) || (r.certificado_por_admin && misOrgs.has('admin'));
                 return (
                   <tr key={r.id_historial} className="animate-aparecer transition-colors hover:bg-crema" style={{ animationDelay: `${i * 50}ms` }}>
                     <td className="px-3 py-4">
@@ -263,10 +263,10 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
                     </td>
                     <td className="px-3 py-4">
                       <p className="whitespace-nowrap">{r.registrado_nombre} {r.registrado_apellido}</p>
-                      <p className="max-w-[180px] truncate text-xs text-secundario" title={r.organizacion ?? undefined}>{r.organizacion ?? "Dueño/a de la mascota"}</p>
+                      <p className="max-w-[180px] truncate text-xs text-secundario" title={r.organizacion ?? undefined}>{r.certificado_por_admin ? "Administración PetID" : r.organizacion ?? "Dueño/a de la mascota"}</p>
                     </td>
                     <td className="px-3 py-4">
-                      {r.id_organizacion ? (
+                      {r.id_organizacion || r.certificado_por_admin ? (
                         <span className="whitespace-nowrap rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-[#0b6b50]">Certificada</span>
                       ) : (
                         <span className="rounded-full bg-amarillo-suave px-3 py-1 text-sm font-bold text-[#7a5200]" title="Registrada por el dueño desde la app; ninguna veterinaria la ha certificado">
@@ -368,6 +368,11 @@ export default function Expedientes() {
     }
   });
 
+  // La administración certifica como "Administración PetID" además de sus organizaciones.
+  const opcionesCertificar = useMemo(
+    () => (esAdmin ? [...organizaciones, { id_organizacion: 'admin', nombre: 'Administración PetID' }] : organizaciones),
+    [esAdmin, organizaciones]
+  );
   const cerrarModal = useCallback(() => setModal(null), []);
   const cerrarAviso = useCallback(() => setAviso(null), []);
   const nombre = useMemo(() => expediente?.nombre ?? '', [expediente]);
@@ -418,10 +423,10 @@ export default function Expedientes() {
           ) : expediente ? (
             <Ficha
               expediente={expediente}
-              organizaciones={organizaciones}
+              organizaciones={opcionesCertificar}
               onRegistrar={(tipo) => setModal({ tipo })}
               onEditar={(registro) => setModal({ registro })}
-              puedeEditarFicha={esAdmin || organizaciones.length > 0}
+              puedeEditarFicha={opcionesCertificar.length > 0}
               onEditarFicha={() => setModal({ ficha: true })}
             />
           ) : cargandoFicha ? (
@@ -451,8 +456,8 @@ export default function Expedientes() {
           modal?.ficha
             ? 'Corrige los datos físicos de la mascota; el dueño verá los cambios en la app.'
             : modal?.registro
-              ? 'Los cambios quedan certificados por tu organización.'
-              : 'Quedará certificada por tu organización y el dueño la verá en su carné digital.'
+              ? 'Los cambios quedan certificados con tu cuenta.'
+              : 'Quedará certificada y el dueño la verá en su carné digital de la app.'
         }
       >
         {modal?.ficha && expediente && (
@@ -470,7 +475,7 @@ export default function Expedientes() {
         {modal && !modal.ficha && expediente && (
           <FormularioRegistro
             idMascota={expediente.id_mascota}
-            organizaciones={organizaciones}
+            organizaciones={opcionesCertificar}
             registro={modal.registro}
             tipoInicial={modal.tipo}
             onGuardado={(mensaje) => {

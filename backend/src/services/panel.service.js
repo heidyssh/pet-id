@@ -1,6 +1,6 @@
 import { QueryTypes } from 'sequelize';
 import { sequelize } from '../config/sequelize.js';
-import { Mascota } from '../models/index.js';
+import { HistorialClinico, Mascota } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { validarEspecieRaza } from './mascota.service.js';
 
@@ -196,7 +196,7 @@ export async function expedienteMascota(idMascota) {
   if (!mascota) return null;
 
   const registros = await consultar(
-    `SELECT h.id_historial, h.tipo_registro, h.descripcion, h.fecha_aplicacion, h.proxima_fecha,
+    `SELECT h.id_historial, h.tipo_registro, h.descripcion, h.fecha_aplicacion, h.proxima_fecha, h.certificado_por_admin,
             h.id_organizacion, o.nombre AS organizacion, o.tipo AS organizacion_tipo,
             u.nombre AS registrado_nombre, u.apellido AS registrado_apellido
      FROM historial_clinico h
@@ -241,4 +241,43 @@ export async function editarFicha(idMascota, datos, usuario) {
     await mascota.update(datos, { transaction });
   });
   return expedienteMascota(idMascota);
+}
+
+// ==========================================
+// REGISTROS CLÍNICOS CERTIFICADOS POR LA ADMINISTRACIÓN
+// ==========================================
+
+function validarFechasRegistro({ fecha_aplicacion, proxima_fecha }) {
+  if (proxima_fecha && fecha_aplicacion && proxima_fecha < fecha_aplicacion) {
+    throw new AppError('La próxima fecha no puede ser anterior a la aplicación', 400);
+  }
+}
+
+export async function crearRegistroAdmin(idMascota, datos, idUsuario) {
+  const mascota = await Mascota.findByPk(idMascota, { attributes: ['id_mascota'] });
+  if (!mascota) throw new AppError('Mascota no encontrada', 404);
+  validarFechasRegistro(datos);
+  return HistorialClinico.create({
+    ...datos,
+    proxima_fecha: datos.proxima_fecha ?? null,
+    id_mascota: mascota.id_mascota,
+    id_organizacion: null,
+    id_usuario_registro: idUsuario,
+    certificado_por_admin: true,
+  });
+}
+
+// Solo se editan los registros que certificó la administración; los de una
+// veterinaria los edita su organización y los del dueño, el dueño.
+export async function actualizarRegistroAdmin(idHistorial, datos) {
+  const registro = await HistorialClinico.findOne({
+    where: { id_historial: idHistorial, certificado_por_admin: true },
+  });
+  if (!registro) throw new AppError('Registro clínico no encontrado', 404);
+  validarFechasRegistro({
+    fecha_aplicacion: datos.fecha_aplicacion ?? registro.fecha_aplicacion,
+    proxima_fecha: datos.proxima_fecha === undefined ? registro.proxima_fecha : datos.proxima_fecha,
+  });
+  await registro.update(datos);
+  return registro;
 }

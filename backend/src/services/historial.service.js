@@ -50,7 +50,7 @@ export async function historialDeMascota(idMascota, idUsuario) {
   if (!mascota) throw new AppError('Mascota no encontrada', 404);
   const items = await HistorialClinico.findAll({
     where: { id_mascota: idMascota },
-    attributes: ['id_historial', 'tipo_registro', 'descripcion', 'fecha_aplicacion', 'proxima_fecha'],
+    attributes: ['id_historial', 'tipo_registro', 'descripcion', 'fecha_aplicacion', 'proxima_fecha', 'certificado_por_admin'],
     include: [
       { model: Organizacion, as: 'organizacion', attributes: ['id_organizacion', 'nombre', 'tipo'], required: false },
       { model: Usuario, as: 'registradoPor', attributes: ['id_usuario', 'nombre', 'apellido'] },

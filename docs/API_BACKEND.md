@@ -155,3 +155,7 @@ probabilidad de identidad.
 - `PATCH /panel/mascotas/:idMascota` - administración o personal de una
   organización verificada corrige raza, sexo, fecha de nacimiento, color,
   tamaño y señas particulares. Nombre, especie y estado son del dueño.
+- `POST /panel/mascotas/:idMascota/historial` y `PATCH /panel/historial/:idHistorial`
+  - solo administración. Crea o edita registros clínicos certificados por
+  "Administración PetID" (`certificado_por_admin = true`, sin organización).
+  El historial del dueño incluye ese campo para mostrarlo en el carné.

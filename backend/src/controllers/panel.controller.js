@@ -7,6 +7,8 @@ import {
   expedienteMascota,
   misOrganizaciones,
   editarFicha,
+  crearRegistroAdmin,
+  actualizarRegistroAdmin,
 } from '../services/panel.service.js';
 import { validarIdPositivo } from '../utils/ubicacion.js';
 
@@ -44,5 +46,23 @@ export const editarFichaMascota = asyncHandler(async (req, res) => {
     success: true,
     message: 'Ficha actualizada',
     data: await editarFicha(req.params.idMascota, req.body, req.usuario),
+  });
+});
+
+export const crearRegistroAdministracion = asyncHandler(async (req, res) => {
+  if (!validarIdPositivo(req.params.idMascota)) throw new AppError('Mascota inválida', 400);
+  return res.status(201).json({
+    success: true,
+    message: 'Registro clínico creado correctamente',
+    data: await crearRegistroAdmin(req.params.idMascota, req.body, req.usuario.id_usuario),
+  });
+});
+
+export const actualizarRegistroAdministracion = asyncHandler(async (req, res) => {
+  if (!validarIdPositivo(req.params.idHistorial)) throw new AppError('Registro inválido', 400);
+  return res.json({
+    success: true,
+    message: 'Registro clínico actualizado correctamente',
+    data: await actualizarRegistroAdmin(req.params.idHistorial, req.body),
   });
 });
