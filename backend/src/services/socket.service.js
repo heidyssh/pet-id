@@ -1,5 +1,9 @@
 import jwt from 'jsonwebtoken';
-import { SesionUsuario, Usuario } from '../models/index.js';
+import { Rol, SesionUsuario, Usuario, UsuarioRol } from '../models/index.js';
+import { ROLES, ROLES_PERSONAL } from '../constants/roles.js';
+import { SALA_PANEL } from './realtime.service.js';
+
+const ROLES_PANEL = [ROLES.ADMINISTRADOR, ...ROLES_PERSONAL];
 
 export async function autenticarSocket(socket, next) {
   try {
@@ -15,6 +19,12 @@ export async function autenticarSocket(socket, next) {
       return next(new Error('no autorizado'));
     }
     socket.data.id_usuario = usuario.id_usuario;
+
+    const relaciones = await UsuarioRol.findAll({
+      where: { id_usuario: usuario.id_usuario },
+      include: [{ model: Rol, as: 'rol', attributes: ['nombre'], required: true }],
+    });
+    socket.data.panel = relaciones.some((r) => ROLES_PANEL.includes(r.rol.nombre));
     return next();
   } catch {
     return next(new Error('no autorizado'));
@@ -23,4 +33,5 @@ export async function autenticarSocket(socket, next) {
 
 export function conectarSocket(socket) {
   socket.join(`usuario:${socket.data.id_usuario}`);
+  if (socket.data.panel) socket.join(SALA_PANEL);
 }

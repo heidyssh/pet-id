@@ -135,3 +135,14 @@ probabilidad de identidad.
 - Coincidencia: `pendiente`, `confirmada`, `descartada`.
 - Publicación: `disponible`, `cerrada`, `cancelada`.
 - Solicitud: `pendiente`, `aprobada`, `rechazada`, `cancelada`.
+
+## Panel web de aliados
+
+- `GET /panel/dashboard?dias=7|30|90|365` - administración, personal veterinario
+  y de refugio. Devuelve `indicadores` (reportes activos y nuevos, reencuentros,
+  tasa de reencuentro, mascotas, avistamientos, solicitudes de adopción),
+  `mapa` (puntos de extravíos y avistamientos redondeados a tres decimales),
+  `zonas` (barrios con más extravíos) y `recientes` (últimos 8 reportes).
+- Socket.IO: las cuentas del panel entran a la sala `panel` y reciben
+  `panel:actualizado` con `{ recurso }` cuando se crea o cambia un extravío,
+  avistamiento, mascota o adopción. El panel vuelve a pedir los datos por REST.

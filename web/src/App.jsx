@@ -4,6 +4,7 @@ import { Huella } from './components/Iconos.jsx';
 import PanelLayout from './layout/PanelLayout.jsx';
 import Login from './pages/Login.jsx';
 import EnConstruccion from './pages/EnConstruccion.jsx';
+import Dashboard from './pages/Dashboard.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 
 function Cargando() {
@@ -34,15 +35,7 @@ export default function App() {
           </RutaProtegida>
         }
       >
-        <Route
-          index
-          element={
-            <EnConstruccion
-              titulo="Dashboard"
-              descripcion="Aquí verás los reportes activos, reencuentros, mascotas registradas y el mapa de calor de extravíos con datos reales de PetID."
-            />
-          }
-        />
+        <Route index element={<Dashboard />} />
         <Route
           path="expedientes"
           element={
