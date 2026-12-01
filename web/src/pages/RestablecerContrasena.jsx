@@ -16,9 +16,16 @@ const REGLAS = [
 ];
 
 // El enlace del correo trae el token en el fragmento (#token=...), que nunca llega al servidor web.
+// Se busca el token de 64 caracteres aunque al copiar el enlace se hayan colado
+// comillas, "\n" u otros restos de la terminal.
 function leerToken() {
-  const token = new URLSearchParams(window.location.hash.slice(1)).get('token') ?? '';
-  return /^[a-f0-9]{64}$/.test(token) ? token : null;
+  let fragmento = window.location.hash.slice(1);
+  try {
+    fragmento = decodeURIComponent(fragmento);
+  } catch {
+    // Si el enlace trae un % suelto se usa tal cual.
+  }
+  return fragmento.match(/token=([a-f0-9]{64})/i)?.[1].toLowerCase() ?? null;
 }
 
 export default function RestablecerContrasena() {
