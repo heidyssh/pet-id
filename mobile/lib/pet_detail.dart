@@ -2041,7 +2041,6 @@ class _ClinicalCard extends StatelessWidget {
   Widget build(BuildContext context) {
     final deworming = item['tipo_registro'] == 'desparasitacion';
     final organization = item['organizacion'] as Map?;
-    final byPetId = item['certificado_por_admin'] == true;
     final applied = DateTime.tryParse('${item['fecha_aplicacion']}');
     final next = DateTime.tryParse('${item['proxima_fecha']}');
     final days = next?.difference(DateTime.now()).inDays;
@@ -2090,15 +2089,13 @@ class _ClinicalCard extends StatelessWidget {
                 ),
                 const SizedBox(height: 3),
                 Text(
-                  byPetId
-                      ? 'Certificada por PetID${applied == null ? '' : ' · ${_date(applied)}'}'
-                      : organization == null
+                  organization == null
                       ? 'Registrada por ti${applied == null ? '' : ' · ${_date(applied)}'}'
                       : 'Veterinaria: ${organization['nombre'] ?? 'Certificada'}${applied == null ? '' : ' · ${_date(applied)}'}',
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: organization == null && !byPetId ? accountMuted : _mintDark,
+                    color: organization == null ? accountMuted : _mintDark,
                     fontSize: 11,
                     fontWeight: FontWeight.w700,
                   ),

@@ -64,11 +64,6 @@ export const HistorialClinico = sequelize.define('HistorialClinico', {
     type: DataTypes.DATEONLY,
     allowNull: true,
   },
-  certificado_por_admin: {
-    type: DataTypes.BOOLEAN,
-    allowNull: false,
-    defaultValue: false,
-  },
 }, {
   tableName: 'historial_clinico',
   timestamps: false,

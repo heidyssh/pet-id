@@ -10,7 +10,6 @@ const RECURSOS = {
   '/api/admin': 'administracion',
   '/api/historial-clinico': 'historial',
   '/api/panel/mascotas': 'mascotas',
-  '/api/panel/historial': 'historial',
 };
 
 export function avisoPanel(req, res, next) {

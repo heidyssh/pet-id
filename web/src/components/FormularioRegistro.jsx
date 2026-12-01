@@ -53,14 +53,9 @@ export default function FormularioRegistro({ idMascota, organizaciones, registro
     };
     setGuardando(true);
     try {
-      // "admin" = la administración de PetID certifica sin pertenecer a una organización.
       const ruta = editando
-        ? registro.certificado_por_admin
-          ? `/panel/historial/${registro.id_historial}`
-          : `/historial-clinico/organizaciones/${registro.id_organizacion}/${registro.id_historial}`
-        : idOrganizacion === 'admin'
-          ? `/panel/mascotas/${idMascota}/historial`
-          : `/historial-clinico/organizaciones/${idOrganizacion}/mascotas/${idMascota}`;
+        ? `/historial-clinico/organizaciones/${registro.id_organizacion}/${registro.id_historial}`
+        : `/historial-clinico/organizaciones/${idOrganizacion}/mascotas/${idMascota}`;
       await api(ruta, { metodo: editando ? 'PATCH' : 'POST', cuerpo });
       onGuardado(editando ? 'Registro actualizado' : 'Aplicación registrada y certificada');
     } catch (err) {
