@@ -3,10 +3,10 @@ import { useAuth } from './auth/AuthContext.jsx';
 import { Huella } from './components/Iconos.jsx';
 import PanelLayout from './layout/PanelLayout.jsx';
 import Login from './pages/Login.jsx';
-import EnConstruccion from './pages/EnConstruccion.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Expedientes from './pages/Expedientes.jsx';
 import Adopciones from './pages/Adopciones.jsx';
+import Reportes from './pages/Reportes.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 
 function Cargando() {
@@ -40,15 +40,7 @@ export default function App() {
         <Route index element={<Dashboard />} />
         <Route path="expedientes" element={<Expedientes />} />
         <Route path="adopciones" element={<Adopciones />} />
-        <Route
-          path="reportes"
-          element={
-            <EnConstruccion
-              titulo="Reportes de extravío"
-              descripcion="Consulta y modera los reportes de extravío y avistamientos de La Ceiba."
-            />
-          }
-        />
+        <Route path="reportes" element={<Reportes />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

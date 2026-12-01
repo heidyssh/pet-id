@@ -160,3 +160,7 @@ probabilidad de identidad.
   organizaciones verificadas; la administración las ve todas en modo consulta.
 - Al aprobar una solicitud, la mascota pasa al adoptante (`id_dueno`) con
   estado `a_salvo`, así aparece en su app.
+- `GET /panel/reportes?tipo=extravios|avistamientos&estado=&periodo=7|30|90|365|todo&q=`
+  - resumen por estado y listado con foto, zona, coordenadas redondeadas,
+  coincidencias visuales y (en extravíos) contacto del dueño. La moderación de
+  avistamientos sigue en `PATCH /admin/avistamientos/:id/estado` (solo admin).

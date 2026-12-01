@@ -8,6 +8,8 @@ import {
   misOrganizaciones,
   editarFicha,
   adopcionesPanel,
+  reportesPanel,
+  PERIODOS_REPORTES,
 } from '../services/panel.service.js';
 import { validarIdPositivo } from '../utils/ubicacion.js';
 
@@ -51,4 +53,21 @@ export const editarFichaMascota = asyncHandler(async (req, res) => {
 export const adopciones = asyncHandler(async (req, res) => {
   res.setHeader('Cache-Control', 'no-store');
   return res.json({ success: true, data: await adopcionesPanel(req.usuario) });
+});
+
+const ESTADOS_REPORTE = {
+  extravios: ['activo', 'resuelto', 'cancelado'],
+  avistamientos: ['registrado', 'revisado', 'descartado'],
+};
+
+export const reportes = asyncHandler(async (req, res) => {
+  const tipo = req.query.tipo ?? 'extravios';
+  if (!ESTADOS_REPORTE[tipo]) throw new AppError('Tipo de reporte inválido', 400);
+  const estado = req.query.estado || undefined;
+  if (estado && !ESTADOS_REPORTE[tipo].includes(estado)) throw new AppError('Estado inválido', 400);
+  const periodo = req.query.periodo ?? '30';
+  if (!PERIODOS_REPORTES.includes(periodo)) throw new AppError('Periodo inválido', 400);
+  const q = typeof req.query.q === 'string' ? req.query.q : '';
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: await reportesPanel({ tipo, estado, q, periodo }) });
 });

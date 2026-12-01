@@ -297,3 +297,81 @@ export async function adopcionesPanel(usuario) {
 
   return { organizaciones, publicaciones, solicitudes };
 }
+
+// ==========================================
+// REPORTES DE EXTRAVÍO Y AVISTAMIENTOS
+// ==========================================
+
+export const PERIODOS_REPORTES = Object.freeze(['7', '30', '90', '365', 'todo']);
+
+function patronBusqueda(texto) {
+  return `%${texto.replace(/[\%_]/g, (c) => `\${c}`)}%`;
+}
+
+// Coordenadas redondeadas a 3 decimales (~100 m), como en los listados públicos.
+const COORDENADAS = (alias) => `
+  ROUND(ST_Y(${alias}.ubicacion::geometry)::numeric, 3)::float AS latitud,
+  ROUND(ST_X(${alias}.ubicacion::geometry)::numeric, 3)::float AS longitud`;
+
+export async function reportesPanel({ tipo, estado, q, periodo }) {
+  const texto = (q ?? '').trim().slice(0, 100);
+  const desde = periodo === 'todo' ? null : new Date(Date.now() - Number(periodo) * 86400000);
+  const reemplazos = { estado: estado ?? null, texto, patron: patronBusqueda(texto), desde };
+
+  const [resumen] = await consultar(
+    `SELECT
+       (SELECT COUNT(*)::int FROM reportes_extravio WHERE estado = 'activo' AND (:desde::timestamptz IS NULL OR fecha_reporte >= :desde)) AS extravios_activos,
+       (SELECT COUNT(*)::int FROM reportes_extravio WHERE estado = 'resuelto' AND (:desde::timestamptz IS NULL OR fecha_reporte >= :desde)) AS extravios_resueltos,
+       (SELECT COUNT(*)::int FROM reportes_extravio WHERE estado = 'cancelado' AND (:desde::timestamptz IS NULL OR fecha_reporte >= :desde)) AS extravios_cancelados,
+       (SELECT COUNT(*)::int FROM avistamientos WHERE estado = 'registrado' AND (:desde::timestamptz IS NULL OR fecha_registro >= :desde)) AS avistamientos_nuevos,
+       (SELECT COUNT(*)::int FROM avistamientos WHERE estado = 'revisado' AND (:desde::timestamptz IS NULL OR fecha_registro >= :desde)) AS avistamientos_revisados,
+       (SELECT COUNT(*)::int FROM avistamientos WHERE estado = 'descartado' AND (:desde::timestamptz IS NULL OR fecha_registro >= :desde)) AS avistamientos_descartados`,
+    reemplazos
+  );
+
+  const items = tipo === 'avistamientos'
+    ? await consultar(
+      `SELECT 'avistamiento' AS tipo, a.id_avistamiento AS id, a.estado, a.fecha_avistamiento, a.fecha_registro,
+              a.referencia_lugar, ${ZONA_SQL.replace('referencia_lugar', 'a.referencia_lugar')} AS zona,
+              ${COORDENADAS('a')},
+              e.nombre AS especie, a.color_principal, a.tamano, a.senas_particulares, a.descripcion,
+              (a.id_usuario IS NULL) AS anonimo,
+              (SELECT COALESCE(f.url_recorte, f.url_original) FROM fotos_avistamientos f
+                WHERE f.id_avistamiento = a.id_avistamiento ORDER BY f.id_foto LIMIT 1) AS foto_url,
+              (SELECT COUNT(*)::int FROM coincidencias c WHERE c.id_avistamiento = a.id_avistamiento) AS coincidencias,
+              (SELECT COUNT(*)::int FROM coincidencias c WHERE c.id_avistamiento = a.id_avistamiento AND c.estado_revision = 'confirmada') AS confirmadas
+       FROM avistamientos a
+       LEFT JOIN especies e ON e.id_especie = a.id_especie
+       WHERE (:estado::text IS NULL OR a.estado = :estado)
+         AND (:desde::timestamptz IS NULL OR a.fecha_registro >= :desde)
+         AND (:texto = '' OR a.referencia_lugar ILIKE :patron OR a.color_principal ILIKE :patron
+              OR a.descripcion ILIKE :patron OR e.nombre ILIKE :patron)
+       ORDER BY a.fecha_registro DESC
+       LIMIT 200`,
+      reemplazos
+    )
+    : await consultar(
+      `SELECT 'extravio' AS tipo, r.id_reporte AS id, r.estado, r.fecha_perdida, r.fecha_reporte, r.fecha_resolucion,
+              r.referencia_lugar, ${ZONA_SQL.replace('referencia_lugar', 'r.referencia_lugar')} AS zona, r.radio_km::float AS radio_km,
+              ${COORDENADAS('r')},
+              m.id_mascota, m.nombre AS mascota, m.sexo, m.color_principal, m.tamano, m.senas_particulares,
+              e.nombre AS especie, ra.nombre AS raza, ${FOTO_PRINCIPAL_SQL} AS foto_url,
+              u.nombre AS dueno_nombre, u.apellido AS dueno_apellido, u.telefono AS dueno_telefono, u.correo AS dueno_correo,
+              (SELECT COUNT(*)::int FROM coincidencias c WHERE c.id_reporte = r.id_reporte) AS coincidencias,
+              (SELECT COUNT(*)::int FROM coincidencias c WHERE c.id_reporte = r.id_reporte AND c.estado_revision = 'confirmada') AS confirmadas
+       FROM reportes_extravio r
+       JOIN mascotas m ON m.id_mascota = r.id_mascota
+       JOIN usuarios u ON u.id_usuario = m.id_dueno
+       LEFT JOIN especies e ON e.id_especie = m.id_especie
+       LEFT JOIN razas ra ON ra.id_raza = m.id_raza
+       WHERE (:estado::text IS NULL OR r.estado = :estado)
+         AND (:desde::timestamptz IS NULL OR r.fecha_reporte >= :desde)
+         AND (:texto = '' OR m.nombre ILIKE :patron OR r.referencia_lugar ILIKE :patron
+              OR (u.nombre || ' ' || u.apellido) ILIKE :patron OR e.nombre ILIKE :patron OR ra.nombre ILIKE :patron)
+       ORDER BY (r.estado = 'activo') DESC, r.fecha_reporte DESC
+       LIMIT 200`,
+      reemplazos
+    );
+
+  return { resumen, items };
+}
