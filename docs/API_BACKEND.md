@@ -155,3 +155,8 @@ probabilidad de identidad.
 - `PATCH /panel/mascotas/:idMascota` - solo personal de una organización
   verificada (la administración solo consulta) corrige raza, sexo, fecha de nacimiento, color,
   tamaño y señas particulares. Nombre, especie y estado son del dueño.
+- `GET /panel/adopciones` - publicaciones (con foto, salud y conteo de
+  solicitudes) y solicitudes pendientes. El personal ve las de sus
+  organizaciones verificadas; la administración las ve todas en modo consulta.
+- Al aprobar una solicitud, la mascota pasa al adoptante (`id_dueno`) con
+  estado `a_salvo`, así aparece en su app.

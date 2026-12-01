@@ -6,6 +6,7 @@ import Login from './pages/Login.jsx';
 import EnConstruccion from './pages/EnConstruccion.jsx';
 import Dashboard from './pages/Dashboard.jsx';
 import Expedientes from './pages/Expedientes.jsx';
+import Adopciones from './pages/Adopciones.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 
 function Cargando() {
@@ -38,15 +39,7 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="expedientes" element={<Expedientes />} />
-        <Route
-          path="adopciones"
-          element={
-            <EnConstruccion
-              titulo="Adopciones"
-              descripcion="Publica animales rescatados y revisa las solicitudes de adopción de los ciudadanos."
-            />
-          }
-        />
+        <Route path="adopciones" element={<Adopciones />} />
         <Route
           path="reportes"
           element={

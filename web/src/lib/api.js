@@ -75,7 +75,8 @@ async function renovarTokens() {
 export async function api(ruta, { metodo = 'GET', cuerpo, autenticado = true, reintento = true } = {}) {
   const sesion = leerSesion();
   const cabeceras = {};
-  if (cuerpo !== undefined) cabeceras['Content-Type'] = 'application/json';
+  const esFormulario = typeof FormData !== 'undefined' && cuerpo instanceof FormData;
+  if (cuerpo !== undefined && !esFormulario) cabeceras['Content-Type'] = 'application/json';
   if (autenticado && sesion?.access_token) cabeceras.Authorization = `Bearer ${sesion.access_token}`;
 
   let respuesta;
@@ -83,7 +84,7 @@ export async function api(ruta, { metodo = 'GET', cuerpo, autenticado = true, re
     respuesta = await fetch(`${API_URL}${ruta}`, {
       method: metodo,
       headers: cabeceras,
-      body: cuerpo === undefined ? undefined : JSON.stringify(cuerpo),
+      body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
     });
   } catch {
     throw new ErrorApi('No pudimos conectar con PetID. Revisa que el servidor esté encendido.', 0);

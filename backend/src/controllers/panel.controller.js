@@ -7,6 +7,7 @@ import {
   expedienteMascota,
   misOrganizaciones,
   editarFicha,
+  adopcionesPanel,
 } from '../services/panel.service.js';
 import { validarIdPositivo } from '../utils/ubicacion.js';
 
@@ -45,4 +46,9 @@ export const editarFichaMascota = asyncHandler(async (req, res) => {
     message: 'Ficha actualizada',
     data: await editarFicha(req.params.idMascota, req.body, req.usuario),
   });
+});
+
+export const adopciones = asyncHandler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: await adopcionesPanel(req.usuario) });
 });

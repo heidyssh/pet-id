@@ -242,3 +242,58 @@ export async function editarFicha(idMascota, datos, usuario) {
   });
   return expedienteMascota(idMascota);
 }
+
+// ==========================================
+// PORTAL DE ADOPCIONES
+// ==========================================
+
+// El personal ve las publicaciones de sus organizaciones verificadas; la
+// administración (TI) ve todas en modo consulta.
+export async function adopcionesPanel(usuario) {
+  const esAdmin = usuario.roles?.includes('administrador');
+  const organizaciones = await misOrganizaciones(usuario.id_usuario);
+  const ids = organizaciones.map((o) => o.id_organizacion);
+  if (!esAdmin && !ids.length) return { organizaciones, publicaciones: [], solicitudes: [] };
+
+  const filtro = esAdmin ? '' : 'WHERE p.id_organizacion IN (:ids)';
+  const publicaciones = await consultar(
+    `SELECT p.id_publicacion, p.id_organizacion, p.descripcion, p.fecha_publicacion, p.estado,
+            o.nombre AS organizacion,
+            m.id_mascota, m.nombre, m.sexo, m.tamano, m.color_principal, m.fecha_nacimiento,
+            e.nombre AS especie, ra.nombre AS raza,
+            ${FOTO_PRINCIPAL_SQL} AS foto_url,
+            EXISTS (SELECT 1 FROM historial_clinico h WHERE h.id_mascota = m.id_mascota AND h.tipo_registro = 'vacuna') AS vacunada,
+            EXISTS (SELECT 1 FROM historial_clinico h WHERE h.id_mascota = m.id_mascota AND h.tipo_registro = 'desparasitacion') AS desparasitada,
+            (SELECT COUNT(*)::int FROM solicitudes_adopcion s WHERE s.id_publicacion = p.id_publicacion AND s.estado = 'pendiente') AS pendientes,
+            (SELECT COUNT(*)::int FROM solicitudes_adopcion s WHERE s.id_publicacion = p.id_publicacion) AS solicitudes,
+            EXISTS (SELECT 1 FROM solicitudes_adopcion s WHERE s.id_publicacion = p.id_publicacion AND s.estado = 'aprobada') AS adoptada
+     FROM publicaciones_adopcion p
+     JOIN mascotas m ON m.id_mascota = p.id_mascota
+     LEFT JOIN organizaciones o ON o.id_organizacion = p.id_organizacion
+     LEFT JOIN especies e ON e.id_especie = m.id_especie
+     LEFT JOIN razas ra ON ra.id_raza = m.id_raza
+     ${filtro}
+     ORDER BY (p.estado = 'disponible') DESC, p.fecha_publicacion DESC
+     LIMIT 200`,
+    { ids }
+  );
+
+  const solicitudes = await consultar(
+    `SELECT s.id_solicitud, s.id_publicacion, s.mensaje, s.fecha_solicitud, s.estado,
+            m.nombre AS mascota,
+            u.id_usuario, u.nombre, u.apellido, u.correo, u.telefono, u.fecha_registro,
+            (SELECT COUNT(*)::int FROM mascotas mm WHERE mm.id_dueno = u.id_usuario) AS mascotas_registradas,
+            (SELECT COUNT(*)::int FROM solicitudes_adopcion ss
+              WHERE ss.id_usuario = u.id_usuario AND ss.estado = 'aprobada') AS adopciones_previas
+     FROM solicitudes_adopcion s
+     JOIN publicaciones_adopcion p ON p.id_publicacion = s.id_publicacion
+     JOIN mascotas m ON m.id_mascota = p.id_mascota
+     JOIN usuarios u ON u.id_usuario = s.id_usuario
+     WHERE s.estado = 'pendiente' AND p.estado = 'disponible' ${esAdmin ? '' : 'AND p.id_organizacion IN (:ids)'}
+     ORDER BY s.fecha_solicitud ASC
+     LIMIT 200`,
+    { ids }
+  );
+
+  return { organizaciones, publicaciones, solicitudes };
+}

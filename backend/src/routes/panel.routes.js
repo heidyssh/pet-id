@@ -5,7 +5,7 @@ import { validar } from '../middlewares/validate.middleware.js';
 import { ROLES, ROLES_PERSONAL } from '../constants/roles.js';
 import { editarFichaPanelSchema } from '../schemas/mascota.schema.js';
 import {
-  dashboard, mascotas, expediente, organizacionesPropias, editarFichaMascota,
+  dashboard, mascotas, expediente, organizacionesPropias, editarFichaMascota, adopciones,
 } from '../controllers/panel.controller.js';
 
 // Panel web de aliados: administración, veterinarias y refugios.
@@ -16,4 +16,5 @@ router.get('/organizaciones/mias', organizacionesPropias);
 router.get('/mascotas', mascotas);
 router.get('/mascotas/:idMascota', expediente);
 router.patch('/mascotas/:idMascota', validar(editarFichaPanelSchema), editarFichaMascota);
+router.get('/adopciones', adopciones);
 export default router;
