@@ -5,7 +5,7 @@ import sharp from 'sharp';
 import { Op } from 'sequelize';
 
 import { sequelize } from '../config/sequelize.js';
-import { Usuario, Rol, UsuarioRol } from '../models/index.js';
+import { Usuario, Rol, UsuarioRol, SesionUsuario } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { crearSesionConTokens } from './sesion.service.js';
 import { insertarOrganizacion } from './organizacion.service.js';
@@ -264,4 +264,29 @@ export async function actualizarPerfil(idUsuario, datos) {
     throw error;
   }
   return obtenerPerfil(usuario.id_usuario);
+}
+
+// ==========================================
+// CAMBIAR CONTRASEÑA (SESIÓN INICIADA)
+// ==========================================
+
+// Verifica la contraseña actual, guarda la nueva y cierra las demás sesiones
+// abiertas; la sesión desde la que se hizo el cambio sigue activa.
+export async function cambiarPassword(idUsuario, idSesionActual, actual, nueva) {
+  const usuario = await Usuario.scope('withPassword').findByPk(idUsuario);
+  if (!usuario || !usuario.activo) throw new AppError('Usuario no autorizado', 401);
+  if (!usuario.password_hash) {
+    throw new AppError('Tu cuenta no tiene contraseña. Usa «¿Olvidaste tu contraseña?» para crear una.', 409);
+  }
+  if (!(await bcrypt.compare(actual, usuario.password_hash))) {
+    throw new AppError('La contraseña actual no es correcta', 400);
+  }
+  const password_hash = await bcrypt.hash(nueva, 12);
+  await sequelize.transaction(async (transaction) => {
+    await usuario.update({ password_hash }, { transaction });
+    await SesionUsuario.update(
+      { fecha_revocacion: new Date() },
+      { where: { id_usuario: idUsuario, fecha_revocacion: null, id_sesion: { [Op.ne]: idSesionActual } }, transaction }
+    );
+  });
 }

@@ -31,9 +31,15 @@ function TarjetaUsuario() {
 
   return (
     <div className="clay !shadow-clay-sm p-3">
-      <div className="flex items-center gap-3">
+      <NavLink
+        to="/perfil"
+        title="Mi perfil"
+        className={({ isActive }) =>
+          `group -m-1 flex items-center gap-3 rounded-2xl p-1 transition ${isActive ? 'bg-naranja-suave' : 'hover:bg-crema'}`
+        }
+      >
         {foto ? (
-          <img src={foto} alt="" className="size-12 shrink-0 rounded-2xl object-cover" />
+          <img src={foto} alt="" className="size-12 shrink-0 rounded-2xl object-cover transition-transform group-hover:scale-105" />
         ) : (
           <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-[#ece4ff] font-titulo text-lg font-black text-[#5b3cc4]">
             {iniciales(usuario)}
@@ -44,8 +50,9 @@ function TarjetaUsuario() {
             {usuario?.nombre} {usuario?.apellido}
           </p>
           <p className="truncate text-sm text-secundario">{NOMBRES_ROL[rol]}</p>
+          <p className="text-xs font-bold text-naranja-oscuro opacity-0 transition group-hover:opacity-100">Ver mi perfil</p>
         </div>
-      </div>
+      </NavLink>
       <button
         type="button"
         disabled={saliendo}

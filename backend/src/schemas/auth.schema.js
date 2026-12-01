@@ -78,3 +78,11 @@ export const restablecerPasswordSchema = z.strictObject({
   token: z.string().regex(/^[a-f0-9]{64}$/),
   password: passwordSchema,
 });
+
+export const cambiarPasswordSchema = z.strictObject({
+  password_actual: z.string().min(1, 'Escribe tu contraseña actual').max(1024),
+  password_nueva: passwordSchema,
+}).refine((d) => d.password_actual !== d.password_nueva, {
+  message: 'La contraseña nueva debe ser distinta a la actual',
+  path: ['password_nueva'],
+});

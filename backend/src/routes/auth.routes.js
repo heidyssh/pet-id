@@ -9,6 +9,7 @@ import {
   actualizarMe,
   actualizarMiFoto,
   eliminarMiFoto,
+  cambiarMiPassword,
 } from '../controllers/auth.controller.js';
 
 import {
@@ -16,6 +17,7 @@ import {
   loginSchema,
   loginGoogleSchema,
   actualizarPerfilSchema,
+  cambiarPasswordSchema,
 } from '../schemas/auth.schema.js';
 
 import {
@@ -73,6 +75,7 @@ router.patch(
 
 router.put('/me/foto', verificarToken, subirFoto, actualizarMiFoto);
 router.delete('/me/foto', verificarToken, eliminarMiFoto);
+router.put('/me/contrasena', loginLimiter, verificarToken, validar(cambiarPasswordSchema), cambiarMiPassword);
 
 router.post(
   '/reenviar-verificacion',

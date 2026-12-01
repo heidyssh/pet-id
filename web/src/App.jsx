@@ -7,6 +7,7 @@ import Dashboard from './pages/Dashboard.jsx';
 import Expedientes from './pages/Expedientes.jsx';
 import Adopciones from './pages/Adopciones.jsx';
 import Reportes from './pages/Reportes.jsx';
+import Perfil from './pages/Perfil.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 
 function Cargando() {
@@ -41,6 +42,7 @@ export default function App() {
         <Route path="expedientes" element={<Expedientes />} />
         <Route path="adopciones" element={<Adopciones />} />
         <Route path="reportes" element={<Reportes />} />
+        <Route path="perfil" element={<Perfil />} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

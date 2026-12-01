@@ -97,9 +97,16 @@ export function AuthProvider({ children }) {
     limpiar();
   }, [limpiar]);
 
+  // Refleja en la sesión guardada y en toda la interfaz los cambios del perfil.
+  const actualizarUsuario = useCallback((datos) => {
+    const sesion = leerSesion();
+    if (sesion) guardarSesion({ ...sesion, usuario: datos }, sesion.recordar);
+    setUsuario(datos);
+  }, []);
+
   const valor = useMemo(
-    () => ({ usuario, verificando, motivoSalida, iniciarSesion, cerrarSesion }),
-    [usuario, verificando, motivoSalida, iniciarSesion, cerrarSesion]
+    () => ({ usuario, verificando, motivoSalida, iniciarSesion, cerrarSesion, actualizarUsuario }),
+    [usuario, verificando, motivoSalida, iniciarSesion, cerrarSesion, actualizarUsuario]
   );
 
   return <AuthContext.Provider value={valor}>{children}</AuthContext.Provider>;

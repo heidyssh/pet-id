@@ -164,3 +164,9 @@ probabilidad de identidad.
   - resumen por estado y listado con foto, zona, coordenadas redondeadas,
   coincidencias visuales y (en extravíos) contacto del dueño. La moderación de
   avistamientos sigue en `PATCH /admin/avistamientos/:id/estado` (solo admin).
+
+## Perfil
+
+- `PATCH /auth/me` (nombre, apellido, teléfono), `PUT|DELETE /auth/me/foto`.
+- `PUT /auth/me/contrasena` con `password_actual` y `password_nueva`: valida la
+  actual, guarda la nueva y cierra las demás sesiones (la actual sigue abierta).
