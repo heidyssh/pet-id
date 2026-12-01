@@ -155,7 +155,7 @@ Actualmente está pendiente la configuración del servidor Express y su script d
 
 ### 7. Configurar el frontend web
 
-Cuando el proyecto React esté creado dentro de `web/`:
+El panel de aliados (React + Vite + Tailwind CSS) está en `web/`. Con el backend encendido:
 
 ```bash
 cd web
@@ -163,7 +163,18 @@ pnpm install
 pnpm dev
 ```
 
-El segundo comando iniciará el servidor de desarrollo de React una vez configurado Vite.
+Abre `http://localhost:5173`. La URL de la API se toma de `VITE_API_URL`
+(por defecto `http://localhost:3000/api`; ver `web/.env.example`). El backend debe tener
+`FRONTEND_ORIGIN=http://localhost:5173` para permitir las peticiones.
+
+Solo entran cuentas con rol `administrador`, `personal_veterinario` o `personal_refugio`;
+las cuentas de ciudadano se rechazan y se les indica usar la app móvil. Para crear el primer
+administrador, registra la cuenta desde la app y luego, en `backend/`:
+
+```bash
+pnpm db:migrate
+pnpm admin:asignar correo@dominio.com
+```
 
 ### 8. Configurar la aplicación móvil
 
