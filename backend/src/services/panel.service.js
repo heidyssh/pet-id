@@ -228,10 +228,10 @@ export async function misOrganizaciones(idUsuario) {
   );
 }
 
-// El administrador o el personal de una organización verificada puede corregir la ficha.
+// Solo el personal de una veterinaria o refugio verificado corrige la ficha.
+// La administración (TI) consulta, pero no modifica datos clínicos.
 export async function editarFicha(idMascota, datos, usuario) {
-  const esAdmin = usuario.roles?.includes('administrador');
-  if (!esAdmin && (await misOrganizaciones(usuario.id_usuario)).length === 0) {
+  if ((await misOrganizaciones(usuario.id_usuario)).length === 0) {
     throw new AppError('Solo el personal de una veterinaria o refugio verificado puede editar fichas', 403);
   }
   await sequelize.transaction(async (transaction) => {

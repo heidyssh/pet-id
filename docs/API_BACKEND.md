@@ -152,6 +152,6 @@ probabilidad de identidad.
   contacto del dueño y todos los registros clínicos (certificados o propios).
 - `GET /panel/organizaciones/mias` - organizaciones verificadas con las que el
   usuario puede certificar registros en `/historial-clinico/organizaciones/...`.
-- `PATCH /panel/mascotas/:idMascota` - administración o personal de una
-  organización verificada corrige raza, sexo, fecha de nacimiento, color,
+- `PATCH /panel/mascotas/:idMascota` - solo personal de una organización
+  verificada (la administración solo consulta) corrige raza, sexo, fecha de nacimiento, color,
   tamaño y señas particulares. Nombre, especie y estado son del dueño.

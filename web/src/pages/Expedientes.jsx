@@ -3,7 +3,6 @@ import { useSearchParams } from 'react-router-dom';
 import Modal from '../components/Modal.jsx';
 import FormularioRegistro from '../components/FormularioRegistro.jsx';
 import FormularioFicha from '../components/FormularioFicha.jsx';
-import { useAuth } from '../auth/AuthContext.jsx';
 import { Huella, IconoAlerta, IconoCheck, IconoCorreo } from '../components/Iconos.jsx';
 import { api } from '../lib/api.js';
 import { usePanelEnVivo } from '../lib/realtime.js';
@@ -182,7 +181,7 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
         <button
           type="button"
           disabled={!puedeEditarFicha}
-          title={puedeEditarFicha ? undefined : 'Solo administración o personal de una organización verificada'}
+          title={puedeEditarFicha ? undefined : 'Solo el personal de una veterinaria o refugio verificado'}
           onClick={onEditarFicha}
           className="h-12 rounded-[18px] border-[3px] border-naranja bg-white px-6 text-base font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
         >
@@ -198,7 +197,7 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
         </button>
         {!puedeCertificar && (
           <p className="max-w-md text-sm text-secundario">
-            Solo el personal de una veterinaria o refugio verificado puede certificar aplicaciones. Tu cuenta puede consultar los expedientes.
+            Solo el personal de una veterinaria o refugio verificado puede editar fichas y certificar aplicaciones. Tu cuenta puede consultar los expedientes.
           </p>
         )}
       </div>
@@ -291,8 +290,6 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
 }
 
 export default function Expedientes() {
-  const { usuario } = useAuth();
-  const esAdmin = usuario?.roles?.includes('administrador');
   const [parametros, setParametros] = useSearchParams();
   const seleccionada = parametros.get('mascota');
   const [busqueda, setBusqueda] = useState('');
@@ -421,7 +418,7 @@ export default function Expedientes() {
               organizaciones={organizaciones}
               onRegistrar={(tipo) => setModal({ tipo })}
               onEditar={(registro) => setModal({ registro })}
-              puedeEditarFicha={esAdmin || organizaciones.length > 0}
+              puedeEditarFicha={organizaciones.length > 0}
               onEditarFicha={() => setModal({ ficha: true })}
             />
           ) : cargandoFicha ? (
