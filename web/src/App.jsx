@@ -4,6 +4,7 @@ import { Huella } from './components/Iconos.jsx';
 import PanelLayout from './layout/PanelLayout.jsx';
 import Login from './pages/Login.jsx';
 import EnConstruccion from './pages/EnConstruccion.jsx';
+import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 
 function Cargando() {
   return (
@@ -25,6 +26,7 @@ export default function App() {
   return (
     <Routes>
       <Route path="/login" element={<Login />} />
+      <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
       <Route
         element={
           <RutaProtegida>
