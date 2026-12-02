@@ -612,8 +612,8 @@ export default function Administracion() {
               type="button"
               aria-selected={pestana === p.id}
               onClick={() => setPestana(p.id)}
-              className={`flex items-center gap-2 rounded-2xl px-4 py-2.5 font-titulo text-base font-bold transition-all ${
-                pestana === p.id ? 'bg-tinta text-white shadow-[3px_3px_0_rgb(45_52_54/0.18)]' : 'text-secundario hover:bg-crema hover:text-tinta'
+              className={`flex items-center gap-2 rounded-2xl border-[3px] px-4 py-2 font-titulo text-base font-bold transition-all ${
+                pestana === p.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro shadow-[0_4px_0_rgb(255_140_66/0.25)]' : 'border-transparent text-secundario hover:bg-crema hover:text-tinta'
               }`}
             >
               {p.texto}

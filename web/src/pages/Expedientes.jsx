@@ -213,8 +213,8 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
               type="button"
               aria-selected={activa}
               onClick={() => setPestana(p.id)}
-              className={`rounded-2xl px-4 py-2.5 font-titulo text-base font-bold transition-all duration-200 ${
-                activa ? 'bg-tinta text-white shadow-[3px_3px_0_rgb(45_52_54/0.18)]' : 'text-secundario hover:bg-crema hover:text-tinta'
+              className={`rounded-2xl border-[3px] px-4 py-2 font-titulo text-base font-bold transition-all duration-200 ${
+                activa ? 'border-naranja bg-naranja-suave text-naranja-oscuro shadow-[0_4px_0_rgb(255_140_66/0.25)]' : 'border-transparent text-secundario hover:bg-crema hover:text-tinta'
               }`}
             >
               {p.texto}
