@@ -10,6 +10,7 @@ import {
   actualizarMiFoto,
   eliminarMiFoto,
   cambiarMiPassword,
+  misOrganizaciones,
 } from '../controllers/auth.controller.js';
 
 import {
@@ -75,6 +76,7 @@ router.patch(
 
 router.put('/me/foto', verificarToken, subirFoto, actualizarMiFoto);
 router.delete('/me/foto', verificarToken, eliminarMiFoto);
+router.get('/me/organizaciones', verificarToken, misOrganizaciones);
 router.put('/me/contrasena', loginLimiter, verificarToken, validar(cambiarPasswordSchema), cambiarMiPassword);
 
 router.post(

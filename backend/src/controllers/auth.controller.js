@@ -7,6 +7,7 @@ import {
   actualizarFotoPerfil,
   eliminarFotoPerfil,
   cambiarPassword,
+  misMembresias,
 } from '../services/auth.service.js';
 import {
   solicitarVerificacion,
@@ -148,4 +149,9 @@ export const confirmarCambioPassword = asyncHandler(
 export const cambiarMiPassword = asyncHandler(async (req, res) => {
   await cambiarPassword(req.usuario.id_usuario, req.sesion.id_sesion, req.body.password_actual, req.body.password_nueva);
   return res.json({ success: true, message: 'Contraseña actualizada' });
+});
+
+export const misOrganizaciones = asyncHandler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: await misMembresias(req.usuario.id_usuario) });
 });

@@ -1,5 +1,5 @@
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
-import { useAuth } from './auth/AuthContext.jsx';
+import { rolPrincipal, useAuth } from './auth/AuthContext.jsx';
 import { Huella } from './components/Iconos.jsx';
 import PanelLayout from './layout/PanelLayout.jsx';
 import Login from './pages/Login.jsx';
@@ -9,6 +9,8 @@ import Adopciones from './pages/Adopciones.jsx';
 import Reportes from './pages/Reportes.jsx';
 import Perfil from './pages/Perfil.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
+import Registro from './pages/Registro.jsx';
+import { CuentaCiudadano, SolicitudEnRevision } from './pages/EntradaCuenta.jsx';
 
 function Cargando() {
   return (
@@ -18,11 +20,13 @@ function Cargando() {
   );
 }
 
-function RutaProtegida({ children }) {
-  const { usuario, verificando } = useAuth();
+// Requiere sesión; con `panel` además exige un rol de panel (los demás van a su espacio).
+function RutaProtegida({ children, panel = false }) {
+  const { usuario, destino, verificando } = useAuth();
   const ubicacion = useLocation();
   if (verificando) return <Cargando />;
   if (!usuario) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
+  if (panel && !rolPrincipal(usuario.roles)) return <Navigate to={destino} replace />;
   return children;
 }
 
@@ -31,9 +35,13 @@ export default function App() {
     <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
+      <Route path="/registro" element={<Registro />} />
+      <Route path="/registro/:tipo" element={<Registro />} />
+      <Route path="/mi-cuenta" element={<RutaProtegida><CuentaCiudadano /></RutaProtegida>} />
+      <Route path="/en-revision" element={<RutaProtegida><SolicitudEnRevision /></RutaProtegida>} />
       <Route
         element={
-          <RutaProtegida>
+          <RutaProtegida panel>
             <PanelLayout />
           </RutaProtegida>
         }

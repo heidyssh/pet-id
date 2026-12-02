@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from 'react';
-import { Navigate, useLocation, useNavigate } from 'react-router-dom';
+import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import Campo from '../components/Campo.jsx';
@@ -33,9 +33,9 @@ const HUELLAS = [
 ];
 
 const MODULOS = [
-  { icono: IconoCarpeta, titulo: 'Expedientes clínicos', texto: 'Certifica vacunas, desparasitaciones y consultas.' },
-  { icono: IconoCorazon, titulo: 'Adopciones responsables', texto: 'Publica rescatados y evalúa solicitudes.' },
-  { icono: IconoPin, titulo: 'Mapa de extravíos', texto: 'Zonas de La Ceiba con más pérdidas y avistamientos.' },
+  { icono: IconoPin, titulo: 'Ciudadanos', texto: 'Mascotas, reportes y alertas siguen en la app móvil.' },
+  { icono: IconoCarpeta, titulo: 'Veterinarias y refugios', texto: 'Expedientes, vacunas y adopciones en el panel web.' },
+  { icono: IconoCorazon, titulo: 'Administración', texto: 'Verifica aliados y modera reportes de la ciudad.' },
 ];
 
 function PanelMarca() {
@@ -64,7 +64,7 @@ function PanelMarca() {
           de vuelta a casa.
         </h2>
         <p className="mt-4 max-w-md animate-aparecer text-lg text-tinta/80 [animation-delay:200ms]">
-          El espacio de trabajo para veterinarias, refugios y la administración de PetID en La Ceiba.
+          Dueños, halladores, veterinarias, refugios y administración entran por aquí. PetID reconoce tu cuenta y te lleva a tu espacio.
         </p>
 
         <ul className="mt-10 space-y-4">
@@ -184,7 +184,7 @@ function FormularioRecuperar({ correoInicial, onVolver }) {
 }
 
 export default function Login() {
-  const { usuario, iniciarSesion, motivoSalida } = useAuth();
+  const { usuario, destino: destinoCuenta, iniciarSesion, motivoSalida } = useAuth();
   const navegar = useNavigate();
   const ubicacion = useLocation();
   const [modo, setModo] = useState('login');
@@ -204,8 +204,9 @@ export default function Login() {
     document.title = 'Iniciar sesión · PetID';
   }, []);
 
-  const destino = ubicacion.state?.desde ?? '/';
-  if (usuario && !exito) return <Navigate to={destino} replace />;
+  // Al panel se vuelve a la página que se intentaba abrir; los demás van a su espacio.
+  const elegirDestino = (d) => (d === '/' ? ubicacion.state?.desde ?? '/' : d);
+  if (usuario && !exito) return <Navigate to={elegirDestino(destinoCuenta)} replace />;
 
   function validar() {
     const nuevos = {};
@@ -226,9 +227,9 @@ export default function Login() {
     setEnviando(true);
     try {
       const datos = await iniciarSesion({ correo: correo.trim(), password, recordar });
-      setExito(datos);
+      setExito(datos.usuario);
       // Pequeña pausa para que se vea la confirmación antes de entrar al panel.
-      setTimeout(() => navegar(destino, { replace: true }), 900);
+      setTimeout(() => navegar(elegirDestino(datos.destino), { replace: true }), 900);
     } catch (e) {
       setErrorGeneral(
         e.estado === 429 ? 'Demasiados intentos seguidos. Espera unos minutos y vuelve a intentarlo.' : e.message
@@ -266,17 +267,17 @@ export default function Login() {
                 <IconoCheck className="size-10" />
               </div>
               <h1 className="mt-5 font-titulo text-3xl font-black">¡Hola, {exito.nombre}!</h1>
-              <p className="mt-2 text-secundario">Preparando tu panel…</p>
+              <p className="mt-2 text-secundario">Preparando tu espacio…</p>
             </div>
           ) : (
             <form onSubmit={enviar} noValidate className="space-y-6">
               <div className="animate-aparecer">
                 <span className="inline-flex items-center gap-2 rounded-full border-[3px] border-borde bg-white px-3 py-1 text-xs text-naranja-oscuro">
-                  <IconoEscudo className="size-4" /> Acceso para aliados y administración
+                  <IconoEscudo className="size-4" /> Una sola entrada para todo PetID
                 </span>
                 <h1 className="mt-5 font-titulo text-4xl font-black tracking-tight sm:text-5xl">¡Hola de nuevo!</h1>
                 <p className="mt-3 text-lg text-secundario">
-                  Inicia sesión para gestionar expedientes, adopciones y reportes de tu zona.
+                  Inicia sesión con tu correo de PetID.
                 </p>
               </div>
 
@@ -357,10 +358,19 @@ export default function Login() {
                 </Boton>
               </div>
 
-              <p className="animate-aparecer rounded-2xl border-[3px] border-dashed border-borde px-4 py-3 text-center text-sm text-secundario [animation-delay:280ms]">
-                ¿Tu veterinaria o refugio aún no es aliado? Regístralo desde la app móvil de PetID y la administración lo
-                verificará.
-              </p>
+              <div className="animate-aparecer space-y-4 [animation-delay:280ms]">
+                <div className="flex items-center gap-3 text-sm text-secundario">
+                  <span className="h-[3px] flex-1 rounded-full bg-borde" />
+                  ¿Primera vez en PetID?
+                  <span className="h-[3px] flex-1 rounded-full bg-borde" />
+                </div>
+                <Link
+                  to="/registro"
+                  className="flex h-14 items-center justify-center rounded-[18px] border-[3px] border-naranja bg-white font-titulo text-lg font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5"
+                >
+                  Crear una cuenta
+                </Link>
+              </div>
             </form>
           )}
         </div>

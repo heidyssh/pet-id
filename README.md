@@ -167,8 +167,10 @@ Abre `http://localhost:5173`. La URL de la API se toma de `VITE_API_URL`
 (por defecto `http://localhost:3000/api`; ver `web/.env.example`). El backend debe tener
 `FRONTEND_ORIGIN=http://localhost:5173` para permitir las peticiones.
 
-Solo entran cuentas con rol `administrador`, `personal_veterinario` o `personal_refugio`;
-las cuentas de ciudadano se rechazan y se les indica usar la app móvil. Para crear el primer
+La web es la entrada única de PetID: todas las cuentas inician sesión y se registran ahí
+(al registrarse se elige ciudadano o veterinaria/refugio). Después del login, la administración y
+el personal de organizaciones verificadas entran al panel, las organizaciones pendientes ven el estado
+de su solicitud y los ciudadanos reciben la indicación de usar la app móvil. Para crear el primer
 administrador, registra la cuenta desde la app y luego, en `backend/`:
 
 ```bash

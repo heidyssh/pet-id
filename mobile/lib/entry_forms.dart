@@ -10,7 +10,6 @@ import 'package:provider/provider.dart';
 
 import 'account_layout.dart';
 import 'api.dart';
-import 'app_select.dart';
 import 'location_picker.dart';
 import 'motion.dart';
 import 'pet_camera.dart';
@@ -341,14 +340,11 @@ class _AccountFormState extends _FormState<AccountForm> {
   final _name = TextEditingController();
   final _surname = TextEditingController();
   final _phone = TextEditingController();
-  final _organizationName = TextEditingController();
   late final _email = TextEditingController(text: widget.initialEmail);
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
   bool _hide = true;
   bool _hideConfirmation = true;
-  bool _organization = false;
-  String? _organizationType;
   bool _locationAlerts = false;
 
   @override
@@ -357,7 +353,6 @@ class _AccountFormState extends _FormState<AccountForm> {
       _name,
       _surname,
       _phone,
-      _organizationName,
       _email,
       _password,
       _confirmPassword,
@@ -383,12 +378,6 @@ class _AccountFormState extends _FormState<AccountForm> {
           'nombre': _name.text.trim(),
           'apellido': _surname.text.trim(),
           'telefono': phone,
-          if (_organization)
-            'organizacion': {
-              'nombre': _organizationName.text.trim(),
-              'tipo': _organizationType!,
-              'telefono': phone,
-            },
           if (location != null)
             'alertas_ubicacion': {'ubicacion': location, 'radio_km': 2},
         },
@@ -396,9 +385,7 @@ class _AccountFormState extends _FormState<AccountForm> {
       if (!mounted) return;
       showPetToast(
         context,
-        _organization
-            ? 'Cuenta creada. Tu organización quedó pendiente de revisión.'
-            : '¡Cuenta creada! Ya puedes iniciar sesión.',
+        '¡Cuenta creada! Ya puedes iniciar sesión.',
         type: PetToastType.success,
       );
       Navigator.of(context).pushReplacement(
@@ -540,31 +527,6 @@ class _AccountFormState extends _FormState<AccountForm> {
     ),
   );
 
-  Widget _accountType(String label, {required bool organization}) {
-    final selected = _organization == organization;
-    return OutlinedButton(
-      onPressed: busy
-          ? null
-          : () => setState(() => _organization = organization),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(60),
-        foregroundColor: selected ? petInk : accountMuted,
-        backgroundColor: selected ? const Color(0xFFFFF1E8) : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        side: BorderSide(color: selected ? petOrange : accountBorder, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      child: Semantics(
-        selected: selected,
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final register = widget.register;
@@ -597,98 +559,18 @@ class _AccountFormState extends _FormState<AccountForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (register) ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _accountType(
-                          'Dueño o ciudadano',
-                          organization: false,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _accountType(
-                          'Veterinaria o refugio',
-                          organization: true,
-                        ),
-                      ),
-                    ],
-                  ),
+                  const _WebAllyNotice(),
                   const SizedBox(height: 22),
-                  if (_organization) ...[
-                    const _RegistrationSectionHeader(
-                      icon: Icons.business_rounded,
-                      title: 'Datos de la organización',
-                      subtitle: 'Información de la veterinaria o refugio',
-                    ),
-                    const SizedBox(height: 16),
-                    AccountField(
-                      'Tipo de organización',
-                      AppSelectField<String>(
-                        value: _organizationType,
-                        title: 'Tipo de organización',
-                        hint: 'Seleccionar tipo',
-                        options: const [
-                          AppSelectOption(
-                            'veterinaria',
-                            'Veterinaria',
-                            icon: Icons.local_hospital_outlined,
-                          ),
-                          AppSelectOption(
-                            'refugio',
-                            'Refugio',
-                            icon: Icons.home_outlined,
-                          ),
-                        ],
-                        enabled: !busy,
-                        onChanged: (value) =>
-                            setState(() => _organizationType = value),
-                        validator: (value) => value == null
-                            ? 'Selecciona el tipo de organización.'
-                            : null,
-                      ),
-                    ),
-                    AccountField(
-                      'Nombre de la organización',
-                      TextFormField(
-                        controller: _organizationName,
-                        enabled: !busy,
-                        maxLength: 150,
-                        textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: accountInput(
-                          'Nombre de tu veterinaria o refugio',
-                        ),
-                        validator: (value) => (value?.trim().length ?? 0) < 2
-                            ? 'Escribe el nombre de la organización.'
-                            : null,
-                      ),
-                    ),
-                    const _RegistrationSectionHeader(
-                      icon: Icons.badge_outlined,
-                      title: 'Persona encargada',
-                      subtitle: 'Responsable de administrar esta cuenta',
-                    ),
-                  ] else
-                    const _RegistrationSectionHeader(
-                      icon: Icons.person_outline_rounded,
-                      title: 'Datos personales',
-                      subtitle: 'Información de quien crea la cuenta',
-                    ),
+                  const _RegistrationSectionHeader(
+                    icon: Icons.person_outline_rounded,
+                    title: 'Datos personales',
+                    subtitle: 'Información de quien crea la cuenta',
+                  ),
                   const SizedBox(height: 16),
-                  _nameField(
-                    _name,
-                    _organization ? 'Nombres del encargado' : 'Nombres',
-                    'Ej. María José',
-                  ),
-                  _nameField(
-                    _surname,
-                    _organization ? 'Apellidos del encargado' : 'Apellidos',
-                    'Ej. Pérez López',
-                  ),
+                  _nameField(_name, 'Nombres', 'Ej. María José'),
+                  _nameField(_surname, 'Apellidos', 'Ej. Pérez López'),
                   AccountField(
-                    _organization ? 'Teléfono del encargado' : 'Teléfono',
+                    'Teléfono',
                     TextFormField(
                       controller: _phone,
                       enabled: !busy,
@@ -2039,4 +1921,48 @@ class _CaptureDistance extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// Las veterinarias y refugios trabajan en el panel web: la app solo registra ciudadanos.
+class _WebAllyNotice extends StatelessWidget {
+  const _WebAllyNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: Colors.white,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(color: const Color(0xFFFFD9E5), width: 2),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.local_hospital_outlined, color: Color(0xFFD93A6E)),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '¿Eres veterinaria o refugio? ',
+                    style: TextStyle(
+                      color: petInk,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  TextSpan(
+                    text:
+                        'Regístrate desde la web de PetID en una computadora. Esta app es para dueños y ciudadanos.',
+                  ),
+                ],
+              ),
+              style: TextStyle(color: accountMuted, height: 1.35),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

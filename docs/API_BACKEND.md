@@ -170,3 +170,6 @@ probabilidad de identidad.
 - `PATCH /auth/me` (nombre, apellido, teléfono), `PUT|DELETE /auth/me/foto`.
 - `PUT /auth/me/contrasena` con `password_actual` y `password_nueva`: valida la
   actual, guarda la nueva y cierra las demás sesiones (la actual sigue abierta).
+- `GET /auth/me/organizaciones` - organizaciones de la cuenta con `verificada`;
+  la web lo usa para mostrar "solicitud en revisión" a quien registró una
+  veterinaria o refugio que aún no se verifica.

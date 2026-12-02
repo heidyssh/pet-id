@@ -290,3 +290,21 @@ export async function cambiarPassword(idUsuario, idSesionActual, actual, nueva) 
     );
   });
 }
+
+// ==========================================
+// MIS ORGANIZACIONES (cualquier cuenta)
+// ==========================================
+
+// Permite a la web saber si la cuenta tiene una veterinaria o refugio
+// pendiente de verificación y mostrarle el estado de su solicitud.
+export async function misMembresias(idUsuario) {
+  const [filas] = await sequelize.query(
+    `SELECT o.id_organizacion, o.nombre, o.tipo, o.verificada, uo.cargo
+     FROM usuario_organizaciones uo
+     JOIN organizaciones o ON o.id_organizacion = uo.id_organizacion
+     WHERE uo.id_usuario = :idUsuario AND uo.activo
+     ORDER BY o.verificada DESC, o.nombre`,
+    { replacements: { idUsuario } }
+  );
+  return filas;
+}
