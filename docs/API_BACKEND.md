@@ -97,7 +97,8 @@ probabilidad de identidad.
 - `GET|POST /organizaciones`.
 - `PATCH /organizaciones/:idOrganizacion`.
 - `GET|PUT /organizaciones/:idOrganizacion/miembros`.
-- `PATCH /organizaciones/:idOrganizacion/verificacion` — administrador.
+- `PATCH /organizaciones/:idOrganizacion/verificacion` — administrador. Al aprobar,
+  los miembros reciben el rol de su organización y un correo de aviso.
 - `GET /historial-clinico/mascotas/:idMascota` — propietario; devuelve una
   instantánea con `sincronizado_en` apta para caché offline.
 - `POST /historial-clinico/organizaciones/:idOrganizacion/mascotas/:idMascota`.
@@ -118,11 +119,14 @@ probabilidad de identidad.
 - `GET /notificaciones`, `PATCH /notificaciones/:idNotificacion/leer`.
 - Socket.IO: enviar el access token como `auth.token`; evento entrante
   `notificacion:nueva`. La API REST conserva el historial al reconectar.
-- `GET /admin/resumen`, `GET /admin/usuarios`.
+- `GET /admin/resumen`, `GET /admin/usuarios` (filtros `q` y `rol`).
 - `PATCH /admin/usuarios/:idUsuario/estado`.
-- `PUT /admin/usuarios/:idUsuario/roles`.
+- `PUT /admin/usuarios/:idUsuario/roles` (el admin no puede quitarse su propio rol).
 - `GET /admin/organizaciones` - incluye pendientes y admite `tipo` y
-  `verificada` como filtros.
+  `verificada` como filtros; cada organización trae sus `miembros` (contacto).
+- `POST /admin/organizaciones/:idOrganizacion/rechazo` - rechaza una solicitud
+  pendiente (`motivo` opcional): borra la organización y sus membresías, avisa
+  por correo y las cuentas quedan como ciudadanos.
 - `GET /admin/extravios` y `GET /admin/avistamientos` - listados moderables.
 - `PATCH /admin/avistamientos/:idAvistamiento/estado` - cambia entre
   `registrado`, `revisado` y `descartado`.

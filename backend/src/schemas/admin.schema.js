@@ -8,3 +8,7 @@ export const rolesUsuarioSchema = z.strictObject({
 export const estadoAvistamientoSchema = z.strictObject({
   estado: z.enum(['registrado', 'revisado', 'descartado']),
 });
+
+export const rechazarOrganizacionSchema = z.strictObject({
+  motivo: z.string().trim().max(300).optional(),
+});

@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { NavLink, Outlet } from 'react-router-dom';
 import { NOMBRES_ROL, rolPrincipal, useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
-import { IconoCarpeta, IconoCorazon, IconoGrafica, IconoPin, IconoSalir } from '../components/Iconos.jsx';
+import { IconoCarpeta, IconoCorazon, IconoEscudo, IconoGrafica, IconoPin, IconoSalir } from '../components/Iconos.jsx';
 import { API_URL } from '../lib/api.js';
 
 export const SECCIONES = [
@@ -10,6 +10,7 @@ export const SECCIONES = [
   { ruta: '/expedientes', titulo: 'Expedientes clínicos', icono: IconoCarpeta },
   { ruta: '/adopciones', titulo: 'Adopciones', icono: IconoCorazon },
   { ruta: '/reportes', titulo: 'Reportes de extravío', icono: IconoPin },
+  { ruta: '/administracion', titulo: 'Administración', icono: IconoEscudo, soloAdmin: true },
 ];
 
 function iniciales(usuario) {
@@ -70,6 +71,8 @@ function TarjetaUsuario() {
 }
 
 export default function PanelLayout() {
+  const { usuario } = useAuth();
+  const esAdmin = usuario?.roles?.includes('administrador');
   return (
     <div className="flex min-h-screen">
       <aside className="sticky top-0 flex h-screen w-72 shrink-0 flex-col border-r-[3px] border-borde bg-crema px-6 py-8">
@@ -78,7 +81,7 @@ export default function PanelLayout() {
         </div>
 
         <nav className="mt-10 flex-1 space-y-2" aria-label="Secciones del panel">
-          {SECCIONES.map(({ ruta, titulo, icono: I }, i) => (
+          {SECCIONES.filter((s) => !s.soloAdmin || esAdmin).map(({ ruta, titulo, icono: I }, i) => (
             <NavLink
               key={ruta}
               to={ruta}

@@ -1,6 +1,7 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { AppError } from '../utils/AppError.js';
 import * as servicio from '../services/admin.service.js';
+import { rechazarOrganizacion as rechazarSolicitud } from '../services/organizacion.service.js';
 
 function filtros(query, permitidos = {}) {
   const pagina = Math.max(1, Math.trunc(Number(query.pagina)) || 1);
@@ -30,10 +31,15 @@ export const resumen = asyncHandler(async (req, res) => res.json({ success: true
 export const usuarios = asyncHandler(async (req, res) => {
   const pagina = Math.max(1, Number(req.query.pagina) || 1);
   const limite = Math.min(100, Math.max(1, Number(req.query.limite) || 20));
-  return res.json({ success: true, data: await servicio.listarUsuarios({ pagina, limite }) });
+  const rol = req.query.rol;
+  if (rol !== undefined && !['ciudadano', 'personal_veterinario', 'personal_refugio', 'administrador'].includes(rol)) {
+    throw new AppError('Filtro rol invalido', 400);
+  }
+  const q = typeof req.query.q === 'string' ? req.query.q : undefined;
+  return res.json({ success: true, data: await servicio.listarUsuarios({ pagina, limite, q, rol }) });
 });
 export const estadoUsuario = asyncHandler(async (req, res) => res.json({ success: true, data: await servicio.cambiarEstadoUsuario(req.params.idUsuario, req.body.activo, req.usuario.id_usuario) }));
-export const rolesUsuario = asyncHandler(async (req, res) => res.json({ success: true, data: await servicio.asignarRoles(req.params.idUsuario, req.body.roles) }));
+export const rolesUsuario = asyncHandler(async (req, res) => res.json({ success: true, data: await servicio.asignarRoles(req.params.idUsuario, req.body.roles, req.usuario.id_usuario) }));
 
 export const organizaciones = asyncHandler(async (req, res) => res.json({
   success: true,
@@ -63,4 +69,9 @@ export const estadoAvistamiento = asyncHandler(async (req, res) => res.json({
     req.params.idAvistamiento,
     req.body.estado
   ),
+}));
+
+export const rechazarOrganizacion = asyncHandler(async (req, res) => res.json({
+  success: true,
+  data: await rechazarSolicitud(req.params.idOrganizacion, req.body?.motivo || undefined),
 }));

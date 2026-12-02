@@ -8,6 +8,7 @@ const RECURSOS = {
   '/api/mascotas': 'mascotas',
   '/api/adopciones': 'adopciones',
   '/api/admin': 'administracion',
+  '/api/organizaciones': 'organizaciones',
   '/api/historial-clinico': 'historial',
   '/api/panel/mascotas': 'mascotas',
 };

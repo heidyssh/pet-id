@@ -8,6 +8,7 @@ import Expedientes from './pages/Expedientes.jsx';
 import Adopciones from './pages/Adopciones.jsx';
 import Reportes from './pages/Reportes.jsx';
 import Perfil from './pages/Perfil.jsx';
+import Administracion from './pages/Administracion.jsx';
 import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
 import Registro from './pages/Registro.jsx';
 import { CuentaCiudadano, SolicitudEnRevision } from './pages/EntradaCuenta.jsx';
@@ -27,6 +28,13 @@ function RutaProtegida({ children, panel = false }) {
   if (verificando) return <Cargando />;
   if (!usuario) return <Navigate to="/login" replace state={{ desde: ubicacion.pathname }} />;
   if (panel && !rolPrincipal(usuario.roles)) return <Navigate to={destino} replace />;
+  return children;
+}
+
+// Solo la administración (equipo de TI) entra; el resto vuelve al inicio del panel.
+function SoloAdmin({ children }) {
+  const { usuario } = useAuth();
+  if (!usuario?.roles?.includes('administrador')) return <Navigate to="/" replace />;
   return children;
 }
 
@@ -51,6 +59,7 @@ export default function App() {
         <Route path="adopciones" element={<Adopciones />} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="perfil" element={<Perfil />} />
+        <Route path="administracion" element={<SoloAdmin><Administracion /></SoloAdmin>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>

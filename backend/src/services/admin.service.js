@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import { sequelize } from '../config/sequelize.js';
 import {
   Usuario, Rol, UsuarioRol, Mascota, ReporteExtravio,
@@ -15,8 +16,30 @@ export async function metricas() {
   return { usuarios, mascotas, extravios_activos: extraviosActivos, avistamientos, organizaciones_pendientes: organizacionesPendientes, adopciones_activas: adopcionesActivas };
 }
 
-export async function listarUsuarios({ pagina, limite }) {
+export async function listarUsuarios({ pagina, limite, q, rol }) {
+  const where = {};
+  const texto = q?.trim().slice(0, 100);
+  if (texto) {
+    const patron = `%${texto.replace(/[\\%_]/g, (c) => `\\${c}`)}%`;
+    where[Op.or] = [
+      sequelize.where(
+        sequelize.fn('concat', sequelize.col('Usuario.nombre'), ' ', sequelize.col('Usuario.apellido')),
+        { [Op.iLike]: patron }
+      ),
+      { correo: { [Op.iLike]: patron } },
+      { telefono: { [Op.iLike]: patron } },
+    ];
+  }
+  if (rol) {
+    // Usuarios que tienen ese rol, sin ocultar sus otros roles en la respuesta.
+    where.id_usuario = {
+      [Op.in]: sequelize.literal(
+        `(SELECT ur.id_usuario FROM usuario_roles ur JOIN roles r ON r.id_rol = ur.id_rol WHERE r.nombre = ${sequelize.escape(rol)})`
+      ),
+    };
+  }
   const { count, rows } = await Usuario.findAndCountAll({
+    where,
     attributes: ['id_usuario', 'nombre', 'apellido', 'correo', 'telefono', 'activo', 'correo_verificado', 'fecha_registro'],
     include: [{ model: Rol, as: 'roles', attributes: ['nombre'], through: { attributes: [] } }],
     order: [['fecha_registro', 'DESC']], limit: limite, offset: (pagina - 1) * limite, distinct: true,
@@ -34,8 +57,11 @@ export async function cambiarEstadoUsuario(idUsuario, activo, idAdministrador) {
   return { id_usuario: usuario.id_usuario, activo: usuario.activo };
 }
 
-export async function asignarRoles(idUsuario, nombres) {
+export async function asignarRoles(idUsuario, nombres, idAdministrador) {
   if (!validarIdPositivo(idUsuario)) throw new AppError('Usuario inválido', 400);
+  if (String(idUsuario) === String(idAdministrador) && !nombres.includes('administrador')) {
+    throw new AppError('No puede quitarse su propio rol de administrador', 409);
+  }
   return sequelize.transaction(async (transaction) => {
     const usuario = await Usuario.findByPk(idUsuario, { transaction });
     if (!usuario) throw new AppError('Usuario no encontrado', 404);
@@ -63,6 +89,15 @@ export async function listarOrganizacionesAdmin({ pagina, limite, tipo, verifica
   if (verificada !== undefined) where.verificada = verificada;
   const { count, rows } = await Organizacion.findAndCountAll({
     where,
+    // Quién solicitó el alta y su contacto, para poder verificarla.
+    include: [{
+      model: Usuario,
+      as: 'miembros',
+      attributes: ['id_usuario', 'nombre', 'apellido', 'correo', 'telefono'],
+      through: { attributes: ['cargo', 'activo'] },
+      required: false,
+    }],
+    distinct: true,
     order: [['verificada', 'ASC'], ['id_organizacion', 'DESC']],
     limit: limite,
     offset: (pagina - 1) * limite,
