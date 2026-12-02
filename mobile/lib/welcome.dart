@@ -1,6 +1,8 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:provider/provider.dart';
 
@@ -8,11 +10,11 @@ import 'api.dart';
 import 'entry_forms.dart';
 import 'motion.dart';
 
-const petCream = Color(0xFFFCF7F2);
+const petCream = DualColor(0xFFFCF7F2, 0xFF1B1613);
 const petOrange = Color(0xFFFF8D42);
-const petDarkOrange = Color(0xFFAE4B04);
-const petInk = Color(0xFF293234);
-const _edge = Color(0xFFFDE1D1);
+const petDarkOrange = DualColor(0xFFAE4B04, 0xFFFFA766);
+const petInk = DualColor(0xFF293234, 0xFFF6EEE8);
+const _edge = DualColor(0xFFFDE1D1, 0xFF3B2F27);
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.restoreError});
@@ -38,7 +40,10 @@ class WelcomeScreen extends StatelessWidget {
                         right: -30 * scale,
                         child: Float(
                           distance: 14 * scale,
-                          child: _circle(160 * scale, const Color(0xFFFFEAC1)),
+                          child: _circle(
+                            160 * scale,
+                            const DualColor(0xFFFFEAC1, 0xFF372E1C),
+                          ),
                         ),
                       ),
                       Positioned(
@@ -47,7 +52,10 @@ class WelcomeScreen extends StatelessWidget {
                         child: Float(
                           distance: 18 * scale,
                           period: const Duration(milliseconds: 4200),
-                          child: _circle(180 * scale, const Color(0xFFFFE0E4)),
+                          child: _circle(
+                            180 * scale,
+                            const DualColor(0xFFFFE0E4, 0xFF30181B),
+                          ),
                         ),
                       ),
                       Padding(
@@ -116,7 +124,10 @@ class WelcomeScreen extends StatelessWidget {
                                     TextSpan(
                                       text: 'de vuelta a casa',
                                       style: TextStyle(
-                                        color: Color(0xFFC75308),
+                                        color: DualColor(
+                                          0xFFC75308,
+                                          0xFFF9A976,
+                                        ),
                                       ),
                                     ),
                                   ],
@@ -135,7 +146,10 @@ class WelcomeScreen extends StatelessWidget {
                               child: Text(
                                 'Registra a tu mascota, recibe alertas de tu zona en La Ceiba y reporta avistamientos en segundos.',
                                 style: TextStyle(
-                                  color: const Color(0xFF5D686C),
+                                  color: const DualColor(
+                                    0xFF5D686C,
+                                    0xFFB9ADA5,
+                                  ),
                                   fontSize: 16 * scale,
                                   height: 1.48,
                                   fontWeight: FontWeight.w500,
@@ -216,7 +230,7 @@ class WelcomeScreen extends StatelessWidget {
           },
           style: OutlinedButton.styleFrom(
             foregroundColor: primary ? Colors.white : petDarkOrange,
-            backgroundColor: primary ? petDarkOrange : Colors.white,
+            backgroundColor: primary ? petButtonOrange : petSurface,
             side: BorderSide(
               color: primary ? const Color(0xFFE27935) : petOrange,
               width: 2.4 * scale,
@@ -244,9 +258,9 @@ class WelcomeScreen extends StatelessWidget {
           },
           style: TextButton.styleFrom(
             foregroundColor: petDarkOrange,
-            backgroundColor: Colors.white,
+            backgroundColor: petSurface,
             side: BorderSide(
-              color: const Color(0xFFFDE1D1),
+              color: const DualColor(0xFFFDE1D1, 0xFF3B2F27),
               width: 1.6 * scale,
             ),
             padding: EdgeInsets.symmetric(
@@ -320,11 +334,14 @@ class _HeroPanel extends StatelessWidget {
       child: Container(
         height: 250 * scale,
         decoration: BoxDecoration(
-          color: const Color(0xFFFFFEFE),
+          color: const DualColor(0xFFFFFEFE, 0xFF251F1B),
           borderRadius: BorderRadius.circular(27 * scale),
           border: Border.all(color: _edge, width: 2.4 * scale),
           boxShadow: const [
-            BoxShadow(color: Color(0xFFEEEDEC), offset: Offset(0, 4)),
+            BoxShadow(
+              color: DualColor(0xFFEEEDEC, 0xFF262524),
+              offset: Offset(0, 4),
+            ),
             BoxShadow(color: Color(0x55FFBC94), offset: Offset(8, 10)),
           ],
         ),
@@ -353,7 +370,7 @@ class _HeroPanel extends StatelessWidget {
                 child: _label(
                   'Alertas por zona',
                   Icons.location_on_outlined,
-                  const Color(0xFF00CF9C),
+                  const DualColor(0xFF00CF9C, 0xFF70FFDC),
                 ),
               ),
             ),
@@ -383,7 +400,7 @@ class _HeroPanel extends StatelessWidget {
         vertical: 8 * scale,
       ),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         border: Border.all(color: _edge, width: 2.4 * scale),
         borderRadius: BorderRadius.circular(16 * scale),
         boxShadow: const [
@@ -427,7 +444,10 @@ class _DashedCircle extends CustomPainter {
   @override
   void paint(Canvas canvas, Size size) {
     final rect = Offset.zero & size;
-    canvas.drawOval(rect, Paint()..color = const Color(0xFFFFF3EA));
+    canvas.drawOval(
+      rect,
+      Paint()..color = const DualColor(0xFFFFF3EA, 0xFF2E2117),
+    );
     final stroke = Paint()
       ..color = const Color(0xFFFFC39F)
       ..strokeWidth = 2.4

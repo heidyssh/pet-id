@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'pet_palette.dart';
+
 import 'account_layout.dart';
 import 'motion.dart';
 import 'welcome.dart';
@@ -7,17 +9,17 @@ import 'welcome.dart';
 /// Sistema visual compartido de PetID. Conserva la paleta cálida y amable,
 /// pero evita que cada pantalla invente sus propios radios, bordes y botones.
 ThemeData petIdTheme() {
-  const surfaceEdge = Color(0xFFEFE5E0);
+  const surfaceEdge = DualColor(0xFFEFE5E0, 0xFF3B2F27);
   final colors = ColorScheme.fromSeed(
     seedColor: petOrange,
-    brightness: Brightness.light,
+    brightness: PetTone.dark ? Brightness.dark : Brightness.light,
     primary: petDarkOrange,
     onPrimary: Colors.white,
-    secondary: const Color(0xFF08735F),
+    secondary: const DualColor(0xFF08735F, 0xFF79F6DE),
     onSecondary: Colors.white,
     surface: petCream,
     onSurface: petInk,
-    error: const Color(0xFFB42318),
+    error: const DualColor(0xFFB42318, 0xFFEE8981),
   );
   final rounded16 = RoundedRectangleBorder(
     borderRadius: BorderRadius.circular(16),
@@ -48,7 +50,7 @@ ThemeData petIdTheme() {
     ),
     inputDecorationTheme: InputDecorationTheme(
       filled: true,
-      fillColor: Colors.white,
+      fillColor: petSurface,
       contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
       border: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
@@ -64,15 +66,18 @@ ThemeData petIdTheme() {
       ),
       errorBorder: OutlineInputBorder(
         borderRadius: BorderRadius.circular(16),
-        borderSide: const BorderSide(color: Color(0xFFB42318), width: 1.5),
+        borderSide: const BorderSide(
+          color: DualColor(0xFFB42318, 0xFFEE8981),
+          width: 1.5,
+        ),
       ),
     ),
     filledButtonTheme: FilledButtonThemeData(
       style: FilledButton.styleFrom(
         minimumSize: const Size(0, 54),
-        backgroundColor: petDarkOrange,
+        backgroundColor: petButtonOrange,
         foregroundColor: Colors.white,
-        disabledBackgroundColor: const Color(0xFFE9DDD6),
+        disabledBackgroundColor: const DualColor(0xFFE9DDD6, 0xFF312822),
         disabledForegroundColor: accountMuted,
         elevation: 0,
         shape: rounded16,
@@ -83,7 +88,7 @@ ThemeData petIdTheme() {
       style: OutlinedButton.styleFrom(
         minimumSize: const Size(0, 52),
         foregroundColor: petDarkOrange,
-        backgroundColor: Colors.white,
+        backgroundColor: petSurface,
         side: const BorderSide(color: accountBorder, width: 1.5),
         shape: rounded16,
         textStyle: const TextStyle(fontSize: 15, fontWeight: FontWeight.w800),
@@ -127,8 +132,8 @@ ThemeData petIdTheme() {
       ),
       trackColor: WidgetStateProperty.resolveWith(
         (states) => states.contains(WidgetState.selected)
-            ? const Color(0xFF12B894)
-            : const Color(0xFFE4E0DD),
+            ? const DualColor(0xFF12B894, 0xFF7DF2D9)
+            : const DualColor(0xFFE4E0DD, 0xFF2C2926),
       ),
     ),
     expansionTileTheme: const ExpansionTileThemeData(

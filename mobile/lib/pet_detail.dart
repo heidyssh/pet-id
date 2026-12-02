@@ -1,6 +1,8 @@
 import 'dart:convert';
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 import 'package:geolocator/geolocator.dart';
@@ -15,10 +17,10 @@ import 'motion.dart';
 import 'welcome.dart';
 
 const _mint = Color(0xFF12CFA5);
-const _mintDark = Color(0xFF08735F);
+const _mintDark = DualColor(0xFF08735F, 0xFF79F6DE);
 const _pink = Color(0xFFFF6B98);
 const _pinkDark = Color(0xFFD93A6E);
-const _peach = Color(0xFFFFDDC5);
+const _peach = DualColor(0xFFFFDDC5, 0xFF36261B);
 
 class PetDetailPage extends StatefulWidget {
   const PetDetailPage({super.key, required this.initialPet});
@@ -196,10 +198,10 @@ class _PetDetailPageState extends State<PetDetailPage> {
               const SizedBox(height: 20),
               const CircleAvatar(
                 radius: 29,
-                backgroundColor: Color(0xFFDDF5EE),
+                backgroundColor: DualColor(0xFFDDF5EE, 0xFF1A332C),
                 child: Icon(
                   Icons.home_rounded,
-                  color: Color(0xFF087968),
+                  color: DualColor(0xFF087968, 0xFF79F6E3),
                   size: 30,
                 ),
               ),
@@ -449,7 +451,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
           else
             ClipRect(
               child: ColoredBox(
-                color: petInk,
+                color: Color(0xFF293234),
                 child: PageView.builder(
                   physics: const BouncingScrollPhysics(),
                   pageSnapping: true,
@@ -540,7 +542,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
                         margin: const EdgeInsets.symmetric(horizontal: 3),
                         decoration: BoxDecoration(
                           color: index == _photoIndex
-                              ? Colors.white
+                              ? petSurface
                               : Colors.white.withValues(alpha: .55),
                           borderRadius: BorderRadius.circular(99),
                         ),
@@ -782,7 +784,7 @@ class _PhotoManagerSheetState extends State<_PhotoManagerSheet> {
             ),
             ListTile(
               leading: const CircleAvatar(
-                backgroundColor: Color(0xFFDDF5EE),
+                backgroundColor: DualColor(0xFFDDF5EE, 0xFF1A332C),
                 foregroundColor: _mintDark,
                 child: Icon(Icons.photo_library_outlined),
               ),
@@ -902,8 +904,8 @@ class _PhotoManagerSheetState extends State<_PhotoManagerSheet> {
             children: [
               const CircleAvatar(
                 radius: 28,
-                backgroundColor: Color(0xFFFFE5EC),
-                foregroundColor: Color(0xFFB71952),
+                backgroundColor: DualColor(0xFFFFE5EC, 0xFF2F181E),
+                foregroundColor: DualColor(0xFFB71952, 0xFFEE81A8),
                 child: Icon(Icons.delete_outline_rounded, size: 29),
               ),
               const SizedBox(height: 14),
@@ -1070,7 +1072,7 @@ class _PhotoManagerSheetState extends State<_PhotoManagerSheet> {
               ),
               style: FilledButton.styleFrom(
                 minimumSize: const Size.fromHeight(56),
-                backgroundColor: petDarkOrange,
+                backgroundColor: petButtonOrange,
                 foregroundColor: Colors.white,
                 disabledBackgroundColor: accountBorder,
                 disabledForegroundColor: accountMuted,
@@ -1116,7 +1118,7 @@ class _ManagedPhotoCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: main ? _mint : accountBorder,
@@ -1212,7 +1214,7 @@ class _ManagedPhotoCard extends StatelessWidget {
               IconButton(
                 tooltip: 'Eliminar foto',
                 onPressed: enabled ? onDelete : null,
-                color: const Color(0xFFB71952),
+                color: const DualColor(0xFFB71952, 0xFFEE81A8),
                 icon: const Icon(Icons.delete_outline_rounded, size: 20),
               ),
             ],
@@ -1894,7 +1896,7 @@ class _LostReportSheetState extends State<_LostReportSheet> {
                   onSelected: _busy
                       ? null
                       : (_) => setState(() => _radius = radius),
-                  selectedColor: const Color(0xFFFFDCC5),
+                  selectedColor: const DualColor(0xFFFFDCC5, 0xFF36261B),
                   side: BorderSide(
                     color: _radius == radius ? petOrange : accountBorder,
                   ),
@@ -1931,7 +1933,7 @@ class _TopButton extends StatelessWidget {
     style: IconButton.styleFrom(
       fixedSize: const Size.square(52),
       foregroundColor: petInk,
-      backgroundColor: Colors.white,
+      backgroundColor: petSurface,
       side: const BorderSide(color: accountBorder, width: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(17)),
     ),
@@ -1946,7 +1948,7 @@ class _OfflineBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 9),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       borderRadius: BorderRadius.circular(99),
       border: Border.all(
         color: ready ? const Color(0xFF6EDFC8) : accountBorder,
@@ -1987,7 +1989,9 @@ class _StatusBadge extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 14, vertical: 8),
     decoration: BoxDecoration(
-      color: lost ? const Color(0xFFFFE3EC) : const Color(0xFFDDF5EE),
+      color: lost
+          ? const DualColor(0xFFFFE3EC, 0xFF2F181F)
+          : const DualColor(0xFFDDF5EE, 0xFF1A332C),
       borderRadius: BorderRadius.circular(99),
       border: Border.all(
         color: lost ? _pink : const Color(0xFF6EDFC8),
@@ -1997,7 +2001,7 @@ class _StatusBadge extends StatelessWidget {
     child: Text(
       lost ? 'Perdida' : 'En casa',
       style: TextStyle(
-        color: lost ? const Color(0xFFB71952) : _mintDark,
+        color: lost ? const DualColor(0xFFB71952, 0xFFEE81A8) : _mintDark,
         fontWeight: FontWeight.w800,
       ),
     ),
@@ -2051,7 +2055,9 @@ class _ClinicalCard extends StatelessWidget {
         : soon
         ? 'Pendiente'
         : 'Al día';
-    final statusColor = expired || soon ? const Color(0xFF966400) : _mintDark;
+    final statusColor = expired || soon
+        ? const DualColor(0xFF966400, 0xFFFFCF70)
+        : _mintDark;
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: _box(),
@@ -2066,7 +2072,9 @@ class _ClinicalCard extends StatelessWidget {
             ),
             child: Icon(
               Icons.vaccines_outlined,
-              color: expired || soon ? const Color(0xFF6D4B00) : _mintDark,
+              color: expired || soon
+                  ? const DualColor(0xFF6D4B00, 0xFFFFD270)
+                  : _mintDark,
             ),
           ),
           const SizedBox(width: 12),
@@ -2375,7 +2383,7 @@ class _MatchCard extends StatelessWidget {
                   dimension: 78,
                   child: photo == null
                       ? const ColoredBox(
-                          color: Color(0xFFFFE5D2),
+                          color: DualColor(0xFFFFE5D2, 0xFF33241A),
                           child: Icon(Icons.pets_rounded, color: petDarkOrange),
                         )
                       : Image.network(photo, fit: BoxFit.cover),
@@ -2492,7 +2500,7 @@ class _InfoBox extends StatelessWidget {
 }
 
 BoxDecoration _box() => BoxDecoration(
-  color: Colors.white,
+  color: petSurface,
   borderRadius: BorderRadius.circular(20),
   border: Border.all(color: accountBorder, width: 2),
 );

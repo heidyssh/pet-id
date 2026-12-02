@@ -1,13 +1,15 @@
 import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter/services.dart';
 
 import 'motion.dart';
 import 'welcome.dart';
 
-const accountBorder = Color(0xFFFDE1D1);
-const accountMuted = Color(0xFF5D686C);
+const accountBorder = DualColor(0xFFFDE1D1, 0xFF3B2F27);
+const accountMuted = DualColor(0xFF5D686C, 0xFFB9ADA5);
 
 /// Espacio que debe reservar un panel inferior para no quedar detrás del
 /// teclado ni de la barra de navegación de Android en modo edge-to-edge.
@@ -28,17 +30,24 @@ void showPetToast(
   final overlay = Overlay.maybeOf(context, rootOverlay: true);
   if (overlay == null) return;
   if (_activePetToast?.mounted ?? false) _activePetToast!.remove();
+  // Los avisos conservan su color fuerte en ambos temas (texto blanco encima).
   final (color, icon) = switch (type) {
     PetToastType.success => (
       const Color(0xFF08735F),
       Icons.check_circle_rounded,
     ),
-    PetToastType.error => (const Color(0xFFB42318), Icons.error_rounded),
+    PetToastType.error => (
+      const Color(0xFFB42318),
+      Icons.error_rounded,
+    ),
     PetToastType.warning => (
       const Color(0xFF8A5A00),
       Icons.warning_amber_rounded,
     ),
-    PetToastType.info => (const Color(0xFF2E5F87), Icons.info_rounded),
+    PetToastType.info => (
+      const Color(0xFF2E5F87),
+      Icons.info_rounded,
+    ),
   };
   late final OverlayEntry entry;
   void dismiss() {
@@ -171,7 +180,7 @@ class AccountLayout extends StatelessWidget {
                                 style: IconButton.styleFrom(
                                   minimumSize: const Size.square(48),
                                   foregroundColor: petInk,
-                                  backgroundColor: Colors.white,
+                                  backgroundColor: petSurface,
                                   side: const BorderSide(
                                     color: accountBorder,
                                     width: 2,
@@ -250,12 +259,12 @@ InputDecoration accountInput(String hint, {IconData? icon, Widget? suffix}) {
     hintText: hint,
     hintStyle: const TextStyle(color: Color(0xFF747475)),
     filled: true,
-    fillColor: Colors.white,
+    fillColor: petSurface,
     enabledBorder: border(accountBorder),
     disabledBorder: border(accountBorder),
     focusedBorder: border(petOrange),
-    errorBorder: border(const Color(0xFFBA1A1A)),
-    focusedErrorBorder: border(const Color(0xFFBA1A1A)),
+    errorBorder: border(const DualColor(0xFFBA1A1A, 0xFFED8282)),
+    focusedErrorBorder: border(const DualColor(0xFFBA1A1A, 0xFFED8282)),
     contentPadding: const EdgeInsets.symmetric(horizontal: 16, vertical: 16),
     prefixIcon: icon == null ? null : Icon(icon, color: accountMuted),
     suffixIcon: suffix,
@@ -327,7 +336,7 @@ class AccountButton extends StatelessWidget {
           minimumSize: const Size.fromHeight(54),
           padding: const EdgeInsets.symmetric(vertical: 14, horizontal: 16),
           foregroundColor: primary ? Colors.white : petDarkOrange,
-          backgroundColor: primary ? petDarkOrange : Colors.white,
+          backgroundColor: primary ? petButtonOrange : petSurface,
           disabledBackgroundColor: accountBorder,
           side: BorderSide(
             color: primary ? petDarkOrange : accountBorder,

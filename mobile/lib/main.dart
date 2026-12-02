@@ -1,4 +1,7 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
+
+import 'pet_palette.dart';
 import 'package:http/http.dart' as http;
 import 'package:provider/provider.dart';
 
@@ -8,7 +11,11 @@ import 'motion.dart';
 import 'pet_theme.dart';
 import 'welcome.dart';
 
-void main() => runApp(const PetIdApp());
+Future<void> main() async {
+  WidgetsFlutterBinding.ensureInitialized();
+  await PetTone.load();
+  runApp(const PetIdApp());
+}
 
 class PetIdApp extends StatefulWidget {
   const PetIdApp({super.key});
@@ -33,11 +40,22 @@ class _PetIdAppState extends State<PetIdApp> {
       value: _api,
       child: ChangeNotifierProvider(
         create: (_) => Session(_api)..restore(),
-        child: MaterialApp(
-          title: 'PetID',
-          debugShowCheckedModeBanner: false,
-          theme: petIdTheme(),
-          home: const _Entry(),
+        // Al cambiar de tema la interfaz se reconstruye entera con los nuevos
+        // colores; la sesión vive arriba y no se pierde.
+        child: ValueListenableBuilder<bool>(
+          valueListenable: PetTone.notifier,
+          builder: (context, dark, _) => AnnotatedRegion<SystemUiOverlayStyle>(
+            value: dark
+                ? SystemUiOverlayStyle.light
+                : SystemUiOverlayStyle.dark,
+            child: MaterialApp(
+              key: ValueKey(dark),
+              title: 'PetID',
+              debugShowCheckedModeBanner: false,
+              theme: petIdTheme(),
+              home: const _Entry(),
+            ),
+          ),
         ),
       ),
     );
@@ -80,7 +98,7 @@ class _PetIdBootLoader extends StatelessWidget {
               scale: 1.08,
               child: DecoratedBox(
                 decoration: BoxDecoration(
-                  color: Color(0xFFFFDCC5),
+                  color: DualColor(0xFFFFDCC5, 0xFF36261B),
                   shape: BoxShape.circle,
                 ),
                 child: SizedBox.square(
@@ -105,7 +123,10 @@ class _PetIdBootLoader extends StatelessWidget {
             const SizedBox(height: 7),
             const Text(
               'Preparando todo para ti',
-              style: TextStyle(color: Color(0xFF5D686C), fontSize: 14),
+              style: TextStyle(
+                color: DualColor(0xFF5D686C, 0xFFB9ADA5),
+                fontSize: 14,
+              ),
             ),
             const SizedBox(height: 18),
             ClipRRect(
@@ -115,7 +136,7 @@ class _PetIdBootLoader extends StatelessWidget {
                 child: LinearProgressIndicator(
                   minHeight: 5,
                   color: petOrange,
-                  backgroundColor: Color(0xFFFDE1D1),
+                  backgroundColor: DualColor(0xFFFDE1D1, 0xFF3B2F27),
                 ),
               ),
             ),

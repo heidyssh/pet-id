@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -18,10 +20,10 @@ import 'welcome.dart';
 
 const _pink = Color(0xFFFF6B98);
 const _pinkDark = Color(0xFFD93A6E);
-const _peach = Color(0xFFFDE1D1);
-const _yellow = Color(0xFFFFE08A);
-const _mint = Color(0xFFBDEFD8);
-const _lilac = Color(0xFFE7DDFB);
+const _peach = DualColor(0xFFFDE1D1, 0xFF3B2F27);
+const _yellow = DualColor(0xFFFFE08A, 0xFF3A3016);
+const _mint = DualColor(0xFFBDEFD8, 0xFF1E3C2E);
+const _lilac = DualColor(0xFFE7DDFB, 0xFF211932);
 const _purple = Color(0xFF7B5CC4);
 const _muted = Color(0xFF8A9497);
 
@@ -35,7 +37,11 @@ class CitizenHome extends StatefulWidget {
 }
 
 class _CitizenHomeState extends State<CitizenHome> {
-  int _tab = 0;
+  // Se conserva al cambiar de tema, cuando la interfaz se reconstruye entera.
+  static int _lastTab = 0;
+  // ignore: unnecessary_getters_setters
+  int get _tab => _lastTab;
+  set _tab(int value) => _lastTab = value;
   List<Map<String, dynamic>> _pets = const [];
   bool _petsLoading = true;
   String? _petsError;
@@ -221,7 +227,7 @@ class _CitizenHomeState extends State<CitizenHome> {
                       final pet = available[index];
                       return ListTile(
                         onTap: () => Navigator.of(sheetContext).pop(pet),
-                        tileColor: Colors.white,
+                        tileColor: petSurface,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(18),
                           side: const BorderSide(color: accountBorder),
@@ -554,7 +560,7 @@ class _CitizenHomeState extends State<CitizenHome> {
               icon: const Icon(Icons.add_rounded),
               label: const Text('Registrar'),
               style: FilledButton.styleFrom(
-                backgroundColor: petDarkOrange,
+                backgroundColor: petButtonOrange,
                 foregroundColor: Colors.white,
                 shape: RoundedRectangleBorder(
                   borderRadius: BorderRadius.circular(16),
@@ -655,7 +661,7 @@ bool _isRecent(Object? date) {
 }
 
 BoxDecoration _cardDecoration({
-  Color color = Colors.white,
+  Color color = petSurface,
   Color edge = _peach,
 }) => BoxDecoration(
   color: color,
@@ -666,10 +672,10 @@ BoxDecoration _cardDecoration({
   ],
 );
 
-BoxDecoration _profileSurface({Color color = Colors.white}) => BoxDecoration(
+BoxDecoration _profileSurface({Color color = petSurface}) => BoxDecoration(
   color: color,
   borderRadius: BorderRadius.circular(20),
-  border: Border.all(color: const Color(0xFFEFE5E0)),
+  border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF3B2F27)),
 );
 
 class _BellButton extends StatelessWidget {
@@ -789,7 +795,7 @@ class _LostPetCard extends StatelessWidget {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: Colors.white,
+                    color: petSurface,
                     borderRadius: BorderRadius.circular(18),
                   ),
                   child: const Breathing(
@@ -1014,16 +1020,16 @@ class _PetListCard extends StatelessWidget {
                         ),
                         decoration: BoxDecoration(
                           color: lost
-                              ? const Color(0xFFFFE3EC)
-                              : const Color(0xFFDDF5EE),
+                              ? const DualColor(0xFFFFE3EC, 0xFF2F181F)
+                              : const DualColor(0xFFDDF5EE, 0xFF1A332C),
                           borderRadius: BorderRadius.circular(99),
                         ),
                         child: Text(
                           lost ? 'Perdida' : 'En casa',
                           style: TextStyle(
                             color: lost
-                                ? const Color(0xFFB71952)
-                                : const Color(0xFF08735F),
+                                ? const DualColor(0xFFB71952, 0xFFEE81A8)
+                                : const DualColor(0xFF08735F, 0xFF79F6DE),
                             fontSize: 12,
                             fontWeight: FontWeight.w800,
                           ),
@@ -1178,7 +1184,7 @@ class _NearbyCard extends StatelessWidget {
                       vertical: 4,
                     ),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFFFE3EC),
+                      color: const DualColor(0xFFFFE3EC, 0xFF2F181F),
                       borderRadius: BorderRadius.circular(20),
                     ),
                     child: Row(
@@ -1262,7 +1268,7 @@ class _LoadingCard extends StatelessWidget {
       width: width,
       height: height,
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         borderRadius: BorderRadius.circular(8),
       ),
     );
@@ -1278,7 +1284,7 @@ class _LoadingCard extends StatelessWidget {
                 width: 72,
                 height: 72,
                 decoration: BoxDecoration(
-                  color: Colors.white,
+                  color: petSurface,
                   borderRadius: BorderRadius.circular(16),
                 ),
               ),
@@ -1351,7 +1357,7 @@ class _BottomBar extends StatelessWidget {
   @override
   Widget build(BuildContext context) => Container(
     decoration: const BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       border: Border(top: BorderSide(color: _peach, width: 2)),
     ),
     child: SafeArea(
@@ -1710,7 +1716,7 @@ class _ProfilePageState extends State<_ProfilePage> {
                       width: 48,
                       height: 5,
                       decoration: BoxDecoration(
-                        color: const Color(0xFFE8CFC2),
+                        color: const DualColor(0xFFE8CFC2, 0xFF3A2921),
                         borderRadius: BorderRadius.circular(99),
                       ),
                     ),
@@ -1750,6 +1756,7 @@ class _ProfilePageState extends State<_ProfilePage> {
 
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
+    _CitizenHomeState._lastTab = 0;
     try {
       await context.read<Session>().logout();
     } catch (_) {
@@ -1815,9 +1822,11 @@ class _ProfilePageState extends State<_ProfilePage> {
           Container(
             padding: const EdgeInsets.fromLTRB(18, 18, 18, 14),
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: petSurface,
               borderRadius: BorderRadius.circular(28),
-              border: Border.all(color: const Color(0xFFF1DDD3)),
+              border: Border.all(
+                color: const DualColor(0xFFF1DDD3, 0xFF35251C),
+              ),
               boxShadow: const [
                 BoxShadow(
                   color: Color(0x100F2F2C),
@@ -1954,6 +1963,8 @@ class _ProfilePageState extends State<_ProfilePage> {
             onToggle: _setAlerts,
             onRefresh: () => _setAlerts(true),
           ),
+          const SizedBox(height: 12),
+          const _ThemeCard(),
           const SizedBox(height: 20),
           const Text(
             'Configuración',
@@ -1997,7 +2008,7 @@ class _ProfilePageState extends State<_ProfilePage> {
             label: Text(_loggingOut ? 'Cerrando sesión...' : 'Cerrar sesión'),
             style: TextButton.styleFrom(
               minimumSize: const Size.fromHeight(50),
-              foregroundColor: const Color(0xFFB71952),
+              foregroundColor: const DualColor(0xFFB71952, 0xFFEE81A8),
               shape: RoundedRectangleBorder(
                 borderRadius: BorderRadius.circular(18),
               ),
@@ -2030,14 +2041,14 @@ class _RoleBadge extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
       decoration: BoxDecoration(
-        color: const Color(0xFFDDF5EE),
+        color: const DualColor(0xFFDDF5EE, 0xFF1A332C),
         borderRadius: BorderRadius.circular(99),
         border: Border.all(color: const Color(0xFF6EDFC8)),
       ),
       child: Text(
         label,
         style: const TextStyle(
-          color: Color(0xFF08735F),
+          color: DualColor(0xFF08735F, 0xFF79F6DE),
           fontSize: 12,
           fontWeight: FontWeight.w800,
         ),
@@ -2063,7 +2074,7 @@ class _ProfileAvatar extends StatelessWidget {
     height: size,
     padding: const EdgeInsets.all(3),
     decoration: const BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       shape: BoxShape.circle,
       boxShadow: [
         BoxShadow(
@@ -2075,7 +2086,7 @@ class _ProfileAvatar extends StatelessWidget {
     ),
     child: ClipOval(
       child: ColoredBox(
-        color: const Color(0xFFFFE4D2),
+        color: const DualColor(0xFFFFE4D2, 0xFF33241A),
         child: photo == null
             ? Center(
                 child: Text(
@@ -2164,9 +2175,9 @@ class _LocationPreferencesCard extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(16),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const Color(0xFFEFE5E0)),
+      border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF3B2F27)),
     ),
     child: Column(
       children: [
@@ -2176,7 +2187,7 @@ class _LocationPreferencesCard extends StatelessWidget {
               width: 42,
               height: 42,
               decoration: BoxDecoration(
-                color: const Color(0xFFFFF0D0),
+                color: const DualColor(0xFFFFF0D0, 0xFF342B1A),
                 shape: BoxShape.circle,
               ),
               child: const Icon(
@@ -2215,7 +2226,7 @@ class _LocationPreferencesCard extends StatelessWidget {
         if (enabled) ...[
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: Color(0xFFEFE5E0)),
+            child: Divider(height: 1, color: DualColor(0xFFEFE5E0, 0xFF3B2F27)),
           ),
           InkWell(
             onTap: busy ? null : onRefresh,
@@ -2268,7 +2279,7 @@ class _ProfilePet extends StatelessWidget {
     return SizedBox(
       width: 142,
       child: Material(
-        color: Colors.white,
+        color: petSurface,
         shape: RoundedRectangleBorder(
           borderRadius: BorderRadius.circular(20),
           side: const BorderSide(color: accountBorder, width: 2),
@@ -2311,7 +2322,9 @@ class _ProfilePet extends StatelessWidget {
                       Text(
                         lost ? 'Perdida' : 'En casa',
                         style: TextStyle(
-                          color: lost ? _pinkDark : const Color(0xFF08735F),
+                          color: lost
+                              ? _pinkDark
+                              : const DualColor(0xFF08735F, 0xFF79F6DE),
                           fontSize: 11,
                           fontWeight: FontWeight.w700,
                         ),
@@ -2352,6 +2365,71 @@ class _ProfileAddPet extends StatelessWidget {
       ),
     ),
   );
+}
+
+/// Interruptor del modo oscuro. Se guarda en el teléfono.
+class _ThemeCard extends StatelessWidget {
+  const _ThemeCard();
+
+  @override
+  Widget build(BuildContext context) {
+    final dark = PetTone.dark;
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
+      decoration: BoxDecoration(
+        color: petSurface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF3B2F27)),
+      ),
+      child: Row(
+        children: [
+          Breathing(
+            scale: 1.06,
+            child: Container(
+              width: 42,
+              height: 42,
+              decoration: BoxDecoration(
+                color: dark
+                    ? const DualColor(0xFFECE4FF, 0xFF2D2546)
+                    : const DualColor(0xFFFFF0D0, 0xFF342B1A),
+                shape: BoxShape.circle,
+              ),
+              child: Icon(
+                dark ? Icons.dark_mode_rounded : Icons.light_mode_rounded,
+                color: dark
+                    ? const DualColor(0xFF5B3CC4, 0xFFC9B8FF)
+                    : const DualColor(0xFFB07A00, 0xFFFFD27A),
+              ),
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                const Text(
+                  'Modo oscuro',
+                  style: TextStyle(
+                    color: petInk,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  dark
+                      ? 'Colores suaves para la noche'
+                      : 'Apagado: tema claro de PetID',
+                  style: const TextStyle(color: accountMuted, fontSize: 12),
+                ),
+              ],
+            ),
+          ),
+          Switch(value: dark, onChanged: (value) => PetTone.set(value)),
+        ],
+      ),
+    );
+  }
 }
 
 class _ProfileSetting extends StatelessWidget {
@@ -2400,7 +2478,7 @@ class _ProfileSetting extends StatelessWidget {
           height: 1,
           indent: 58,
           endIndent: 18,
-          color: Color(0xFFEFE5E0),
+          color: DualColor(0xFFEFE5E0, 0xFF3B2F27),
         ),
     ],
   );
@@ -2642,7 +2720,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                               height: 96,
                               padding: const EdgeInsets.all(3),
                               decoration: const BoxDecoration(
-                                color: Colors.white,
+                                color: petSurface,
                                 shape: BoxShape.circle,
                               ),
                               child: ClipOval(
@@ -2652,7 +2730,10 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                                         fit: BoxFit.cover,
                                       )
                                     : const ColoredBox(
-                                        color: Color(0xFFFFE4D2),
+                                        color: DualColor(
+                                          0xFFFFE4D2,
+                                          0xFF33241A,
+                                        ),
                                         child: Center(
                                           child: CircularProgressIndicator(),
                                         ),
@@ -2673,7 +2754,7 @@ class _EditProfileSheetState extends State<_EditProfileSheet> {
                             tooltip: 'Cambiar foto',
                             onPressed: _busy ? null : _choosePhoto,
                             style: IconButton.styleFrom(
-                              backgroundColor: petDarkOrange,
+                              backgroundColor: petButtonOrange,
                               foregroundColor: Colors.white,
                               side: const BorderSide(
                                 color: Colors.white,
@@ -2846,8 +2927,8 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
                           padding: const EdgeInsets.all(14),
                           decoration: _cardDecoration(
                             color: unread
-                                ? const Color(0xFFFFF1E8)
-                                : Colors.white,
+                                ? const DualColor(0xFFFFF1E8, 0xFF2E2017)
+                                : petSurface,
                           ),
                           child: Column(
                             crossAxisAlignment: CrossAxisAlignment.start,

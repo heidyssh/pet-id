@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -13,8 +15,8 @@ import 'welcome.dart';
 
 const _pink = Color(0xFFFF6395);
 const _pinkDark = Color(0xFFD93A6E);
-const _pinkSoft = Color(0xFFFFE5EE);
-const _peach = Color(0xFFFFDDC5);
+const _pinkSoft = DualColor(0xFFFFE5EE, 0xFF2F1820);
+const _peach = DualColor(0xFFFFDDC5, 0xFF36261B);
 
 class LostReportPage extends StatefulWidget {
   const LostReportPage({super.key, required this.pet});
@@ -329,7 +331,7 @@ class _LostReportPageState extends State<LostReportPage> {
                 children: [
                   Container(
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: petSurface,
                       borderRadius: BorderRadius.circular(18),
                       border: Border.all(color: accountBorder, width: 2),
                       boxShadow: const [
@@ -405,7 +407,7 @@ class _LostReportPageState extends State<LostReportPage> {
           margin: const EdgeInsets.only(bottom: 14),
           padding: const EdgeInsets.symmetric(horizontal: 15, vertical: 9),
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: petSurface,
             borderRadius: BorderRadius.circular(99),
             border: Border.all(color: accountBorder, width: 2),
           ),
@@ -425,7 +427,7 @@ class _LostReportPageState extends State<LostReportPage> {
     margin: const EdgeInsets.only(top: 5),
     constraints: const BoxConstraints(maxHeight: 220),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       borderRadius: BorderRadius.circular(17),
       boxShadow: const [
         BoxShadow(
@@ -576,7 +578,7 @@ class _LostReportPageState extends State<LostReportPage> {
   Widget _petCard() => Container(
     padding: const EdgeInsets.all(12),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       borderRadius: BorderRadius.circular(20),
       border: Border.all(color: _pink, width: 2.5),
     ),
@@ -630,7 +632,7 @@ class _LostReportPageState extends State<LostReportPage> {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 180),
       decoration: BoxDecoration(
-        color: selected ? _pinkSoft : Colors.white,
+        color: selected ? _pinkSoft : petSurface,
         borderRadius: BorderRadius.circular(17),
         border: Border.all(
           color: selected ? _pink : accountBorder,
@@ -665,7 +667,7 @@ class _SquareButton extends StatelessWidget {
     style: IconButton.styleFrom(
       fixedSize: const Size.square(56),
       foregroundColor: petInk,
-      backgroundColor: Colors.white,
+      backgroundColor: petSurface,
       side: const BorderSide(color: accountBorder, width: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(18)),
     ),

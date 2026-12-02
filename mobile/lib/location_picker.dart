@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -242,7 +244,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                 IconButton.filled(
                   onPressed: () => Navigator.pop(context),
                   style: IconButton.styleFrom(
-                    backgroundColor: Colors.white,
+                    backgroundColor: petSurface,
                     foregroundColor: petInk,
                     fixedSize: const Size.square(52),
                   ),
@@ -253,7 +255,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                   child: Column(
                     children: [
                       Material(
-                        color: Colors.white,
+                        color: petSurface,
                         borderRadius: BorderRadius.circular(18),
                         child: TextField(
                           controller: _search,
@@ -287,7 +289,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                                 ),
                                 margin: const EdgeInsets.only(top: 5),
                                 decoration: BoxDecoration(
-                                  color: Colors.white,
+                                  color: petSurface,
                                   borderRadius: BorderRadius.circular(18),
                                   boxShadow: const [
                                     BoxShadow(
@@ -408,7 +410,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
                     label: const Text('Confirmar ubicación'),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
-                      backgroundColor: petDarkOrange,
+                      backgroundColor: petButtonOrange,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(18),

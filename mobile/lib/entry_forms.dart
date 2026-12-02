@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -126,8 +128,8 @@ class _PasswordRequirementChip extends StatelessWidget {
     final foreground = !started
         ? accountMuted
         : valid
-        ? const Color(0xFF176D61)
-        : const Color(0xFFB42318);
+        ? const DualColor(0xFF176D61, 0xFF89E6D9)
+        : const DualColor(0xFFB42318, 0xFFEE8981);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -181,7 +183,7 @@ class _RegistrationSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF0E5),
+      color: const DualColor(0xFFFFF0E5, 0xFF2F2118),
       borderRadius: BorderRadius.circular(17),
     ),
     child: Row(
@@ -190,7 +192,7 @@ class _RegistrationSectionHeader extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: petSurface,
             borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(icon, color: petDarkOrange, size: 22),
@@ -1264,9 +1266,12 @@ class _SuggestedLostPetCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F5),
+        color: const DualColor(0xFFFFF1F5, 0xFF2C161C),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFFFB5CC), width: 2),
+        border: Border.all(
+          color: const DualColor(0xFFFFB5CC, 0xFF3A1D26),
+          width: 2,
+        ),
       ),
       child: Row(
         children: [
@@ -1276,14 +1281,14 @@ class _SuggestedLostPetCard extends StatelessWidget {
               dimension: 62,
               child: photo == null
                   ? const ColoredBox(
-                      color: Color(0xFFFFD9E5),
+                      color: DualColor(0xFFFFD9E5, 0xFF321921),
                       child: Icon(Icons.pets_rounded, color: Color(0xFFD93A6E)),
                     )
                   : Image.network(
                       photo,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
-                        color: Color(0xFFFFD9E5),
+                        color: DualColor(0xFFFFD9E5, 0xFF321921),
                         child: Icon(
                           Icons.pets_rounded,
                           color: Color(0xFFD93A6E),
@@ -1386,17 +1391,17 @@ class _ScanResultSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDDF5EE),
+                    color: const DualColor(0xFFDDF5EE, 0xFF1A332C),
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(
                     children: [
                       const CircleAvatar(
                         radius: 25,
-                        backgroundColor: Colors.white,
+                        backgroundColor: petSurface,
                         child: Icon(
                           Icons.check_rounded,
-                          color: Color(0xFF176D61),
+                          color: DualColor(0xFF176D61, 0xFF89E6D9),
                           size: 28,
                         ),
                       ),
@@ -1421,7 +1426,7 @@ class _ScanResultSheet extends StatelessWidget {
                                         : 'Encontramos candidatos para que sus familias los revisen.'
                                   : 'La foto quedó guardada, aunque no pudimos compararla ahora.',
                               style: const TextStyle(
-                                color: Color(0xFF176D61),
+                                color: DualColor(0xFF176D61, 0xFF89E6D9),
                                 fontSize: 13,
                                 height: 1.3,
                               ),
@@ -1450,7 +1455,7 @@ class _ScanResultSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: petSurface,
                       borderRadius: BorderRadius.circular(19),
                       border: Border.all(color: accountBorder, width: 2),
                     ),
@@ -1472,7 +1477,7 @@ class _ScanResultSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1E8),
+                    color: const DualColor(0xFFFFF1E8, 0xFF2E2017),
                     borderRadius: BorderRadius.circular(17),
                   ),
                   child: const Row(
@@ -1519,7 +1524,7 @@ class _VisualMatchCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         borderRadius: BorderRadius.circular(19),
         border: Border.all(color: accountBorder, width: 2),
       ),
@@ -1531,14 +1536,14 @@ class _VisualMatchCard extends StatelessWidget {
               dimension: 64,
               child: photo == null
                   ? const ColoredBox(
-                      color: Color(0xFFFFE8D8),
+                      color: DualColor(0xFFFFE8D8, 0xFF322319),
                       child: Icon(Icons.pets_rounded, color: petDarkOrange),
                     )
                   : Image.network(
                       photo,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
-                        color: Color(0xFFFFE8D8),
+                        color: DualColor(0xFFFFE8D8, 0xFF322319),
                         child: Icon(Icons.pets_rounded, color: petDarkOrange),
                       ),
                     ),
@@ -1571,13 +1576,13 @@ class _VisualMatchCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFFDDF5EE),
+                color: const DualColor(0xFFDDF5EE, 0xFF1A332C),
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Text(
                 '$percentage%',
                 style: const TextStyle(
-                  color: Color(0xFF176D61),
+                  color: DualColor(0xFF176D61, 0xFF89E6D9),
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -1607,7 +1612,7 @@ class _MediaActionButton extends StatelessWidget {
     style: OutlinedButton.styleFrom(
       minimumSize: const Size.fromHeight(54),
       foregroundColor: petDarkOrange,
-      backgroundColor: Colors.white,
+      backgroundColor: petSurface,
       disabledForegroundColor: accountMuted.withValues(alpha: .45),
       side: const BorderSide(color: accountBorder, width: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1641,7 +1646,7 @@ class _SelectedPhotoCard extends StatelessWidget {
               final bytes = snapshot.data;
               if (bytes == null) {
                 return const ColoredBox(
-                  color: Color(0xFFFFE8D8),
+                  color: DualColor(0xFFFFE8D8, 0xFF322319),
                   child: Center(child: CircularProgressIndicator()),
                 );
               }
@@ -1722,7 +1727,9 @@ class _ReportLocationCard extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Material(
-          color: selected ? const Color(0xFFF1FBF8) : Colors.white,
+          color: selected
+              ? const DualColor(0xFFF1FBF8, 0xFF172D26)
+              : petSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
             side: BorderSide(
@@ -1746,13 +1753,15 @@ class _ReportLocationCard extends StatelessWidget {
                     height: 46,
                     decoration: BoxDecoration(
                       color: selected
-                          ? const Color(0xFFCCF3E9)
-                          : const Color(0xFFFFE7D5),
+                          ? const DualColor(0xFFCCF3E9, 0xFF1C3730)
+                          : const DualColor(0xFFFFE7D5, 0xFF322419),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
                       selected ? Icons.location_on_rounded : Icons.map_outlined,
-                      color: selected ? const Color(0xFF087460) : petDarkOrange,
+                      color: selected
+                          ? const DualColor(0xFF087460, 0xFF79F6DF)
+                          : petDarkOrange,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1786,7 +1795,9 @@ class _ReportLocationCard extends StatelessWidget {
                     selected
                         ? Icons.edit_location_alt_outlined
                         : Icons.chevron_right_rounded,
-                    color: selected ? const Color(0xFF087460) : petDarkOrange,
+                    color: selected
+                        ? const DualColor(0xFF087460, 0xFF79F6DF)
+                        : petDarkOrange,
                   ),
                 ],
               ),
@@ -1798,7 +1809,7 @@ class _ReportLocationCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFEDF0),
+              color: const DualColor(0xFFFFEDF0, 0xFF2D171A),
               borderRadius: BorderRadius.circular(13),
             ),
             child: Row(
@@ -1813,7 +1824,7 @@ class _ReportLocationCard extends StatelessWidget {
                   child: Text(
                     error!,
                     style: const TextStyle(
-                      color: Color(0xFF92203F),
+                      color: DualColor(0xFF92203F, 0xFFE58AA3),
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -1844,7 +1855,7 @@ class _ReportSubmitButton extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
       gradient: const LinearGradient(
-        colors: [Color(0xFFC85B0A), petDarkOrange],
+        colors: [DualColor(0xFFC85B0A, 0xFFF8AE77), petDarkOrange],
       ),
       boxShadow: const [
         BoxShadow(
@@ -1907,8 +1918,8 @@ class _CaptureDistance extends StatelessWidget {
           selected: value == option.$1,
           onSelected: enabled ? (_) => onChanged(option.$1) : null,
           showCheckmark: false,
-          selectedColor: const Color(0xFFFFDCC5),
-          backgroundColor: Colors.white,
+          selectedColor: const DualColor(0xFFFFDCC5, 0xFF36261B),
+          backgroundColor: petSurface,
           side: BorderSide(
             color: value == option.$1 ? petOrange : accountBorder,
             width: 1.7,
@@ -1932,9 +1943,12 @@ class _WebAllyNotice extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         borderRadius: BorderRadius.circular(18),
-        border: Border.all(color: const Color(0xFFFFD9E5), width: 2),
+        border: Border.all(
+          color: const DualColor(0xFFFFD9E5, 0xFF321921),
+          width: 2,
+        ),
       ),
       child: const Row(
         crossAxisAlignment: CrossAxisAlignment.start,

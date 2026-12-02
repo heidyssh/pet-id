@@ -51,45 +51,39 @@ void main() {
     headers: {'content-type': 'application/json'},
   );
 
-  testWidgets('registra un refugio y conserva los dos nombres sin números', (
-    tester,
-  ) async {
-    http.Request? registration;
-    final client = MockClient((request) async {
-      registration = request;
-      return success();
-    });
-    addTearDown(client.close);
-    await openForm(tester, client, register: true);
-    await press(tester, find.text('Veterinaria o refugio'));
-    await press(tester, find.text('Seleccionar tipo'));
-    await press(tester, find.text('Refugio'));
-    final inputs = find.byType(TextFormField);
-    await type(tester, inputs.at(0), 'Refugio PetID');
-    await type(tester, inputs.at(1), 'María19  José');
-    await type(tester, inputs.at(2), 'Pérez López');
-    await type(tester, inputs.at(3), '9876-5432');
-    await type(tester, inputs.at(5), 'PetId123!');
-    await type(tester, inputs.at(6), 'PetId123!');
-    await press(tester, find.text('Crear cuenta'));
+  testWidgets(
+    'registra un ciudadano sin números en el nombre y remite a la web a las veterinarias',
+    (tester) async {
+      http.Request? registration;
+      final client = MockClient((request) async {
+        registration = request;
+        return success();
+      });
+      addTearDown(client.close);
+      await openForm(tester, client, register: true);
+      expect(find.text('Veterinaria o refugio'), findsNothing);
+      expect(find.textContaining('Regístrate desde la web'), findsOneWidget);
+      final inputs = find.byType(TextFormField);
+      await type(tester, inputs.at(0), 'María19  José');
+      await type(tester, inputs.at(1), 'Pérez López');
+      await type(tester, inputs.at(2), '9876-5432');
+      await type(tester, inputs.at(4), 'PetId123!');
+      await type(tester, inputs.at(5), 'PetId123!');
+      await press(tester, find.text('Crear cuenta'));
 
-    expect(registration?.url.path, '/api/auth/registro');
-    expect(jsonDecode(registration!.body), {
-      'nombre': 'María José',
-      'apellido': 'Pérez López',
-      'telefono': '+50498765432',
-      'correo': 'prueba@example.com',
-      'password': 'PetId123!',
-      'organizacion': {
-        'nombre': 'Refugio PetID',
-        'tipo': 'refugio',
+      expect(registration?.url.path, '/api/auth/registro');
+      expect(jsonDecode(registration!.body), {
+        'nombre': 'María José',
+        'apellido': 'Pérez López',
         'telefono': '+50498765432',
-      },
-    });
-    expect(find.text('¡Hola de nuevo!'), findsOneWidget);
-    await tester.pump(const Duration(seconds: 5));
-    expect(tester.takeException(), isNull);
-  });
+        'correo': 'prueba@example.com',
+        'password': 'PetId123!',
+      });
+      expect(find.text('¡Hola de nuevo!'), findsOneWidget);
+      await tester.pump(const Duration(seconds: 5));
+      expect(tester.takeException(), isNull);
+    },
+  );
 
   testWidgets('solicita un enlace y cambia la contraseña desde el formulario', (
     tester,
