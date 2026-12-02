@@ -2,6 +2,8 @@ import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 
+import 'pet_palette.dart';
+
 /// Animaciones reutilizables de PetID. Todas respetan la opción del teléfono
 /// de reducir movimiento.
 bool reduceMotion(BuildContext context) =>
@@ -261,9 +263,9 @@ class _ShimmerState extends _LoopState<Shimmer> {
           begin: Alignment(x - 0.6, 0),
           end: Alignment(x + 0.6, 0),
           colors: const [
-            Color(0xFFFBEADF),
-            Color(0xFFFFF7F1),
-            Color(0xFFFBEADF),
+            DualColor(0xFFFBEADF, 0xFF312219),
+            DualColor(0xFFFFF7F1, 0xFF2C1F16),
+            DualColor(0xFFFBEADF, 0xFF312219),
           ],
         ).createShader(bounds);
       },

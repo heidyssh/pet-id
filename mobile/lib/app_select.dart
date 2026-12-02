@@ -1,5 +1,7 @@
 import 'package:flutter/material.dart';
 
+import 'pet_palette.dart';
+
 import 'account_layout.dart';
 import 'welcome.dart';
 
@@ -91,7 +93,9 @@ class AppSelectField<T> extends StatelessWidget {
                   final option = options[index];
                   final selected = option.value == value;
                   return Material(
-                    color: selected ? const Color(0xFFFFE9D9) : Colors.white,
+                    color: selected
+                        ? const DualColor(0xFFFFE9D9, 0xFF322319)
+                        : petSurface,
                     shape: RoundedRectangleBorder(
                       borderRadius: BorderRadius.circular(18),
                       side: BorderSide(
@@ -163,7 +167,9 @@ class AppSelectField<T> extends StatelessWidget {
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
           Material(
-            color: enabled ? Colors.white : const Color(0xFFF5F1EE),
+            color: enabled
+                ? petSurface
+                : const DualColor(0xFFF5F1EE, 0xFF29231E),
             shape: RoundedRectangleBorder(
               borderRadius: BorderRadius.circular(17),
               side: BorderSide(

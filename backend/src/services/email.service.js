@@ -47,11 +47,10 @@ export async function enviarCorreo({
 }) {
   if (!smtpConfigurado()) {
     if (env.NODE_ENV !== 'production' && env.DEV_EMAIL_MODE === 'log') {
-      console.info('[PetID correo de desarrollo]', {
-        destinatario,
-        asunto,
-        contenido,
-      });
+      // Texto plano para poder copiar los enlaces tal cual desde la terminal.
+      console.info(
+        `\n[PetID correo de desarrollo]\nPara: ${destinatario}\nAsunto: ${asunto}\n\n${contenido}\n`
+      );
       return;
     }
 

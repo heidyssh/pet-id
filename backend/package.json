@@ -11,6 +11,7 @@
     "db:rollback": "node src/database/migrate.js down",
     "db:status": "node src/database/migrate.js status",
     "db:seed": "node src/database/seed.js",
+    "admin:asignar": "node src/database/asignar-admin.js",
     "test:models": "node tests/modelos.test.js",
     "test:integration": "node tests/flujos.integration.test.js",
     "test:vision": "node tests/vision.test.js",

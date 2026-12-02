@@ -3,6 +3,8 @@ import 'dart:convert';
 
 import 'package:flutter/foundation.dart' show defaultTargetPlatform;
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter/services.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:image_picker/image_picker.dart';
@@ -10,7 +12,6 @@ import 'package:provider/provider.dart';
 
 import 'account_layout.dart';
 import 'api.dart';
-import 'app_select.dart';
 import 'location_picker.dart';
 import 'motion.dart';
 import 'pet_camera.dart';
@@ -127,8 +128,8 @@ class _PasswordRequirementChip extends StatelessWidget {
     final foreground = !started
         ? accountMuted
         : valid
-        ? const Color(0xFF176D61)
-        : const Color(0xFFB42318);
+        ? const DualColor(0xFF176D61, 0xFF89E6D9)
+        : const DualColor(0xFFB42318, 0xFFEE8981);
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       curve: Curves.easeOutCubic,
@@ -182,7 +183,7 @@ class _RegistrationSectionHeader extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.all(13),
     decoration: BoxDecoration(
-      color: const Color(0xFFFFF0E5),
+      color: const DualColor(0xFFFFF0E5, 0xFF2F2118),
       borderRadius: BorderRadius.circular(17),
     ),
     child: Row(
@@ -191,7 +192,7 @@ class _RegistrationSectionHeader extends StatelessWidget {
           width: 42,
           height: 42,
           decoration: BoxDecoration(
-            color: Colors.white,
+            color: petSurface,
             borderRadius: BorderRadius.circular(13),
           ),
           child: Icon(icon, color: petDarkOrange, size: 22),
@@ -341,14 +342,11 @@ class _AccountFormState extends _FormState<AccountForm> {
   final _name = TextEditingController();
   final _surname = TextEditingController();
   final _phone = TextEditingController();
-  final _organizationName = TextEditingController();
   late final _email = TextEditingController(text: widget.initialEmail);
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
   bool _hide = true;
   bool _hideConfirmation = true;
-  bool _organization = false;
-  String? _organizationType;
   bool _locationAlerts = false;
 
   @override
@@ -357,7 +355,6 @@ class _AccountFormState extends _FormState<AccountForm> {
       _name,
       _surname,
       _phone,
-      _organizationName,
       _email,
       _password,
       _confirmPassword,
@@ -383,12 +380,6 @@ class _AccountFormState extends _FormState<AccountForm> {
           'nombre': _name.text.trim(),
           'apellido': _surname.text.trim(),
           'telefono': phone,
-          if (_organization)
-            'organizacion': {
-              'nombre': _organizationName.text.trim(),
-              'tipo': _organizationType!,
-              'telefono': phone,
-            },
           if (location != null)
             'alertas_ubicacion': {'ubicacion': location, 'radio_km': 2},
         },
@@ -396,9 +387,7 @@ class _AccountFormState extends _FormState<AccountForm> {
       if (!mounted) return;
       showPetToast(
         context,
-        _organization
-            ? 'Cuenta creada. Tu organización quedó pendiente de revisión.'
-            : '¡Cuenta creada! Ya puedes iniciar sesión.',
+        '¡Cuenta creada! Ya puedes iniciar sesión.',
         type: PetToastType.success,
       );
       Navigator.of(context).pushReplacement(
@@ -540,31 +529,6 @@ class _AccountFormState extends _FormState<AccountForm> {
     ),
   );
 
-  Widget _accountType(String label, {required bool organization}) {
-    final selected = _organization == organization;
-    return OutlinedButton(
-      onPressed: busy
-          ? null
-          : () => setState(() => _organization = organization),
-      style: OutlinedButton.styleFrom(
-        minimumSize: const Size.fromHeight(60),
-        foregroundColor: selected ? petInk : accountMuted,
-        backgroundColor: selected ? const Color(0xFFFFF1E8) : Colors.white,
-        padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-        side: BorderSide(color: selected ? petOrange : accountBorder, width: 2),
-        shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
-      ),
-      child: Semantics(
-        selected: selected,
-        child: Text(
-          label,
-          textAlign: TextAlign.center,
-          style: const TextStyle(fontWeight: FontWeight.w800),
-        ),
-      ),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     final register = widget.register;
@@ -597,98 +561,18 @@ class _AccountFormState extends _FormState<AccountForm> {
               crossAxisAlignment: CrossAxisAlignment.stretch,
               children: [
                 if (register) ...[
-                  Row(
-                    crossAxisAlignment: CrossAxisAlignment.start,
-                    children: [
-                      Expanded(
-                        child: _accountType(
-                          'Dueño o ciudadano',
-                          organization: false,
-                        ),
-                      ),
-                      const SizedBox(width: 10),
-                      Expanded(
-                        child: _accountType(
-                          'Veterinaria o refugio',
-                          organization: true,
-                        ),
-                      ),
-                    ],
-                  ),
+                  const _WebAllyNotice(),
                   const SizedBox(height: 22),
-                  if (_organization) ...[
-                    const _RegistrationSectionHeader(
-                      icon: Icons.business_rounded,
-                      title: 'Datos de la organización',
-                      subtitle: 'Información de la veterinaria o refugio',
-                    ),
-                    const SizedBox(height: 16),
-                    AccountField(
-                      'Tipo de organización',
-                      AppSelectField<String>(
-                        value: _organizationType,
-                        title: 'Tipo de organización',
-                        hint: 'Seleccionar tipo',
-                        options: const [
-                          AppSelectOption(
-                            'veterinaria',
-                            'Veterinaria',
-                            icon: Icons.local_hospital_outlined,
-                          ),
-                          AppSelectOption(
-                            'refugio',
-                            'Refugio',
-                            icon: Icons.home_outlined,
-                          ),
-                        ],
-                        enabled: !busy,
-                        onChanged: (value) =>
-                            setState(() => _organizationType = value),
-                        validator: (value) => value == null
-                            ? 'Selecciona el tipo de organización.'
-                            : null,
-                      ),
-                    ),
-                    AccountField(
-                      'Nombre de la organización',
-                      TextFormField(
-                        controller: _organizationName,
-                        enabled: !busy,
-                        maxLength: 150,
-                        textInputAction: TextInputAction.next,
-                        textCapitalization: TextCapitalization.words,
-                        decoration: accountInput(
-                          'Nombre de tu veterinaria o refugio',
-                        ),
-                        validator: (value) => (value?.trim().length ?? 0) < 2
-                            ? 'Escribe el nombre de la organización.'
-                            : null,
-                      ),
-                    ),
-                    const _RegistrationSectionHeader(
-                      icon: Icons.badge_outlined,
-                      title: 'Persona encargada',
-                      subtitle: 'Responsable de administrar esta cuenta',
-                    ),
-                  ] else
-                    const _RegistrationSectionHeader(
-                      icon: Icons.person_outline_rounded,
-                      title: 'Datos personales',
-                      subtitle: 'Información de quien crea la cuenta',
-                    ),
+                  const _RegistrationSectionHeader(
+                    icon: Icons.person_outline_rounded,
+                    title: 'Datos personales',
+                    subtitle: 'Información de quien crea la cuenta',
+                  ),
                   const SizedBox(height: 16),
-                  _nameField(
-                    _name,
-                    _organization ? 'Nombres del encargado' : 'Nombres',
-                    'Ej. María José',
-                  ),
-                  _nameField(
-                    _surname,
-                    _organization ? 'Apellidos del encargado' : 'Apellidos',
-                    'Ej. Pérez López',
-                  ),
+                  _nameField(_name, 'Nombres', 'Ej. María José'),
+                  _nameField(_surname, 'Apellidos', 'Ej. Pérez López'),
                   AccountField(
-                    _organization ? 'Teléfono del encargado' : 'Teléfono',
+                    'Teléfono',
                     TextFormField(
                       controller: _phone,
                       enabled: !busy,
@@ -1382,9 +1266,12 @@ class _SuggestedLostPetCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(13),
       decoration: BoxDecoration(
-        color: const Color(0xFFFFF1F5),
+        color: const DualColor(0xFFFFF1F5, 0xFF2C161C),
         borderRadius: BorderRadius.circular(22),
-        border: Border.all(color: const Color(0xFFFFB5CC), width: 2),
+        border: Border.all(
+          color: const DualColor(0xFFFFB5CC, 0xFF3A1D26),
+          width: 2,
+        ),
       ),
       child: Row(
         children: [
@@ -1394,14 +1281,14 @@ class _SuggestedLostPetCard extends StatelessWidget {
               dimension: 62,
               child: photo == null
                   ? const ColoredBox(
-                      color: Color(0xFFFFD9E5),
+                      color: DualColor(0xFFFFD9E5, 0xFF321921),
                       child: Icon(Icons.pets_rounded, color: Color(0xFFD93A6E)),
                     )
                   : Image.network(
                       photo,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
-                        color: Color(0xFFFFD9E5),
+                        color: DualColor(0xFFFFD9E5, 0xFF321921),
                         child: Icon(
                           Icons.pets_rounded,
                           color: Color(0xFFD93A6E),
@@ -1504,17 +1391,17 @@ class _ScanResultSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(16),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFDDF5EE),
+                    color: const DualColor(0xFFDDF5EE, 0xFF1A332C),
                     borderRadius: BorderRadius.circular(22),
                   ),
                   child: Row(
                     children: [
                       const CircleAvatar(
                         radius: 25,
-                        backgroundColor: Colors.white,
+                        backgroundColor: petSurface,
                         child: Icon(
                           Icons.check_rounded,
-                          color: Color(0xFF176D61),
+                          color: DualColor(0xFF176D61, 0xFF89E6D9),
                           size: 28,
                         ),
                       ),
@@ -1539,7 +1426,7 @@ class _ScanResultSheet extends StatelessWidget {
                                         : 'Encontramos candidatos para que sus familias los revisen.'
                                   : 'La foto quedó guardada, aunque no pudimos compararla ahora.',
                               style: const TextStyle(
-                                color: Color(0xFF176D61),
+                                color: DualColor(0xFF176D61, 0xFF89E6D9),
                                 fontSize: 13,
                                 height: 1.3,
                               ),
@@ -1568,7 +1455,7 @@ class _ScanResultSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: Colors.white,
+                      color: petSurface,
                       borderRadius: BorderRadius.circular(19),
                       border: Border.all(color: accountBorder, width: 2),
                     ),
@@ -1590,7 +1477,7 @@ class _ScanResultSheet extends StatelessWidget {
                 Container(
                   padding: const EdgeInsets.all(13),
                   decoration: BoxDecoration(
-                    color: const Color(0xFFFFF1E8),
+                    color: const DualColor(0xFFFFF1E8, 0xFF2E2017),
                     borderRadius: BorderRadius.circular(17),
                   ),
                   child: const Row(
@@ -1637,7 +1524,7 @@ class _VisualMatchCard extends StatelessWidget {
     return Container(
       padding: const EdgeInsets.all(11),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         borderRadius: BorderRadius.circular(19),
         border: Border.all(color: accountBorder, width: 2),
       ),
@@ -1649,14 +1536,14 @@ class _VisualMatchCard extends StatelessWidget {
               dimension: 64,
               child: photo == null
                   ? const ColoredBox(
-                      color: Color(0xFFFFE8D8),
+                      color: DualColor(0xFFFFE8D8, 0xFF322319),
                       child: Icon(Icons.pets_rounded, color: petDarkOrange),
                     )
                   : Image.network(
                       photo,
                       fit: BoxFit.cover,
                       errorBuilder: (_, _, _) => const ColoredBox(
-                        color: Color(0xFFFFE8D8),
+                        color: DualColor(0xFFFFE8D8, 0xFF322319),
                         child: Icon(Icons.pets_rounded, color: petDarkOrange),
                       ),
                     ),
@@ -1689,13 +1576,13 @@ class _VisualMatchCard extends StatelessWidget {
             Container(
               padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
               decoration: BoxDecoration(
-                color: const Color(0xFFDDF5EE),
+                color: const DualColor(0xFFDDF5EE, 0xFF1A332C),
                 borderRadius: BorderRadius.circular(99),
               ),
               child: Text(
                 '$percentage%',
                 style: const TextStyle(
-                  color: Color(0xFF176D61),
+                  color: DualColor(0xFF176D61, 0xFF89E6D9),
                   fontWeight: FontWeight.w900,
                 ),
               ),
@@ -1725,7 +1612,7 @@ class _MediaActionButton extends StatelessWidget {
     style: OutlinedButton.styleFrom(
       minimumSize: const Size.fromHeight(54),
       foregroundColor: petDarkOrange,
-      backgroundColor: Colors.white,
+      backgroundColor: petSurface,
       disabledForegroundColor: accountMuted.withValues(alpha: .45),
       side: const BorderSide(color: accountBorder, width: 2),
       shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(16)),
@@ -1759,7 +1646,7 @@ class _SelectedPhotoCard extends StatelessWidget {
               final bytes = snapshot.data;
               if (bytes == null) {
                 return const ColoredBox(
-                  color: Color(0xFFFFE8D8),
+                  color: DualColor(0xFFFFE8D8, 0xFF322319),
                   child: Center(child: CircularProgressIndicator()),
                 );
               }
@@ -1840,7 +1727,9 @@ class _ReportLocationCard extends StatelessWidget {
         ),
         const SizedBox(height: 7),
         Material(
-          color: selected ? const Color(0xFFF1FBF8) : Colors.white,
+          color: selected
+              ? const DualColor(0xFFF1FBF8, 0xFF172D26)
+              : petSurface,
           shape: RoundedRectangleBorder(
             borderRadius: BorderRadius.circular(18),
             side: BorderSide(
@@ -1864,13 +1753,15 @@ class _ReportLocationCard extends StatelessWidget {
                     height: 46,
                     decoration: BoxDecoration(
                       color: selected
-                          ? const Color(0xFFCCF3E9)
-                          : const Color(0xFFFFE7D5),
+                          ? const DualColor(0xFFCCF3E9, 0xFF1C3730)
+                          : const DualColor(0xFFFFE7D5, 0xFF322419),
                       borderRadius: BorderRadius.circular(14),
                     ),
                     child: Icon(
                       selected ? Icons.location_on_rounded : Icons.map_outlined,
-                      color: selected ? const Color(0xFF087460) : petDarkOrange,
+                      color: selected
+                          ? const DualColor(0xFF087460, 0xFF79F6DF)
+                          : petDarkOrange,
                     ),
                   ),
                   const SizedBox(width: 12),
@@ -1904,7 +1795,9 @@ class _ReportLocationCard extends StatelessWidget {
                     selected
                         ? Icons.edit_location_alt_outlined
                         : Icons.chevron_right_rounded,
-                    color: selected ? const Color(0xFF087460) : petDarkOrange,
+                    color: selected
+                        ? const DualColor(0xFF087460, 0xFF79F6DF)
+                        : petDarkOrange,
                   ),
                 ],
               ),
@@ -1916,7 +1809,7 @@ class _ReportLocationCard extends StatelessWidget {
           Container(
             padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 10),
             decoration: BoxDecoration(
-              color: const Color(0xFFFFEDF0),
+              color: const DualColor(0xFFFFEDF0, 0xFF2D171A),
               borderRadius: BorderRadius.circular(13),
             ),
             child: Row(
@@ -1931,7 +1824,7 @@ class _ReportLocationCard extends StatelessWidget {
                   child: Text(
                     error!,
                     style: const TextStyle(
-                      color: Color(0xFF92203F),
+                      color: DualColor(0xFF92203F, 0xFFE58AA3),
                       fontWeight: FontWeight.w700,
                       fontSize: 13,
                     ),
@@ -1962,7 +1855,7 @@ class _ReportSubmitButton extends StatelessWidget {
     decoration: BoxDecoration(
       borderRadius: BorderRadius.circular(20),
       gradient: const LinearGradient(
-        colors: [Color(0xFFC85B0A), petDarkOrange],
+        colors: [DualColor(0xFFC85B0A, 0xFFF8AE77), petDarkOrange],
       ),
       boxShadow: const [
         BoxShadow(
@@ -2025,8 +1918,8 @@ class _CaptureDistance extends StatelessWidget {
           selected: value == option.$1,
           onSelected: enabled ? (_) => onChanged(option.$1) : null,
           showCheckmark: false,
-          selectedColor: const Color(0xFFFFDCC5),
-          backgroundColor: Colors.white,
+          selectedColor: const DualColor(0xFFFFDCC5, 0xFF36261B),
+          backgroundColor: petSurface,
           side: BorderSide(
             color: value == option.$1 ? petOrange : accountBorder,
             width: 1.7,
@@ -2039,4 +1932,51 @@ class _CaptureDistance extends StatelessWidget {
         ),
     ],
   );
+}
+
+/// Las veterinarias y refugios trabajan en el panel web: la app solo registra ciudadanos.
+class _WebAllyNotice extends StatelessWidget {
+  const _WebAllyNotice();
+
+  @override
+  Widget build(BuildContext context) {
+    return Container(
+      padding: const EdgeInsets.all(14),
+      decoration: BoxDecoration(
+        color: petSurface,
+        borderRadius: BorderRadius.circular(18),
+        border: Border.all(
+          color: const DualColor(0xFFFFD9E5, 0xFF321921),
+          width: 2,
+        ),
+      ),
+      child: const Row(
+        crossAxisAlignment: CrossAxisAlignment.start,
+        children: [
+          Icon(Icons.local_hospital_outlined, color: Color(0xFFD93A6E)),
+          SizedBox(width: 12),
+          Expanded(
+            child: Text.rich(
+              TextSpan(
+                children: [
+                  TextSpan(
+                    text: '¿Eres veterinaria o refugio? ',
+                    style: TextStyle(
+                      color: petInk,
+                      fontWeight: FontWeight.w800,
+                    ),
+                  ),
+                  TextSpan(
+                    text:
+                        'Regístrate desde la web de PetID en una computadora. Esta app es para dueños y ciudadanos.',
+                  ),
+                ],
+              ),
+              style: TextStyle(color: accountMuted, height: 1.35),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
 }

@@ -1,6 +1,8 @@
 import 'dart:async';
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
@@ -216,7 +218,7 @@ class _NearbyMapPageState extends State<NearbyMapPage>
               bottom: collapsedPanel + 12,
               child: FloatingActionButton.small(
                 heroTag: 'nearby-location',
-                backgroundColor: Colors.white,
+                backgroundColor: petSurface,
                 foregroundColor: petDarkOrange,
                 onPressed: _state == _LoadState.loading
                     ? null
@@ -325,9 +327,9 @@ class _NearbyMapPageState extends State<NearbyMapPage>
     return AnimatedContainer(
       duration: const Duration(milliseconds: 220),
       decoration: BoxDecoration(
-        color: active && value == _Filter.all ? petInk : Colors.white,
+        color: active && value == _Filter.all ? petInk : petSurface,
         borderRadius: BorderRadius.circular(99),
-        border: Border.all(color: active ? color : Colors.white, width: 2.5),
+        border: Border.all(color: active ? color : petSurface, width: 2.5),
         boxShadow: const [
           BoxShadow(
             color: Color(0x16000000),
@@ -363,9 +365,7 @@ class _NearbyMapPageState extends State<NearbyMapPage>
                   label,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(
-                    color: active && value == _Filter.all
-                        ? Colors.white
-                        : petInk,
+                    color: active && value == _Filter.all ? petCream : petInk,
                     fontSize: 13,
                     fontWeight: FontWeight.w900,
                   ),
@@ -525,7 +525,7 @@ class _AlertCard extends StatelessWidget {
     return AnimatedContainer(
       duration: const Duration(milliseconds: 200),
       decoration: BoxDecoration(
-        color: Colors.white,
+        color: petSurface,
         borderRadius: BorderRadius.circular(22),
         border: Border.all(
           color: selected ? color : accountBorder,
@@ -609,7 +609,7 @@ class _MapLegend extends StatelessWidget {
   Widget build(BuildContext context) => Container(
     padding: const EdgeInsets.symmetric(horizontal: 13, vertical: 11),
     decoration: BoxDecoration(
-      color: Colors.white,
+      color: petSurface,
       borderRadius: BorderRadius.circular(16),
       border: Border.all(color: accountBorder),
     ),
@@ -785,7 +785,7 @@ class _AlertDetailSheet extends StatelessWidget {
                     ),
                     style: FilledButton.styleFrom(
                       minimumSize: const Size.fromHeight(58),
-                      backgroundColor: petDarkOrange,
+                      backgroundColor: petButtonOrange,
                       foregroundColor: Colors.white,
                       shape: RoundedRectangleBorder(
                         borderRadius: BorderRadius.circular(19),
@@ -799,7 +799,7 @@ class _AlertDetailSheet extends StatelessWidget {
                   Container(
                     padding: const EdgeInsets.all(16),
                     decoration: BoxDecoration(
-                      color: const Color(0xFFE7F8F3),
+                      color: const DualColor(0xFFE7F8F3, 0xFF183029),
                       borderRadius: BorderRadius.circular(22),
                     ),
                     child: const Row(
@@ -807,14 +807,14 @@ class _AlertDetailSheet extends StatelessWidget {
                       children: [
                         DecoratedBox(
                           decoration: BoxDecoration(
-                            color: Colors.white,
+                            color: petSurface,
                             shape: BoxShape.circle,
                           ),
                           child: Padding(
                             padding: EdgeInsets.all(9),
                             child: Icon(
                               Icons.home_rounded,
-                              color: Color(0xFF08735F),
+                              color: DualColor(0xFF08735F, 0xFF79F6DE),
                               size: 21,
                             ),
                           ),
@@ -836,7 +836,7 @@ class _AlertDetailSheet extends StatelessWidget {
                               Text(
                                 'Si ya volvió a casa, actualiza su estado desde la ficha.',
                                 style: TextStyle(
-                                  color: Color(0xFF3C6760),
+                                  color: DualColor(0xFF3C6760, 0xFF94DBD0),
                                   height: 1.35,
                                 ),
                               ),
@@ -853,7 +853,7 @@ class _AlertDetailSheet extends StatelessWidget {
                     label: const Text('Gestionar alerta'),
                     style: OutlinedButton.styleFrom(
                       minimumSize: const Size.fromHeight(56),
-                      foregroundColor: const Color(0xFF08735F),
+                      foregroundColor: const DualColor(0xFF08735F, 0xFF79F6DE),
                       side: const BorderSide(
                         color: Color(0xFF69D8C3),
                         width: 2,
@@ -957,7 +957,7 @@ class _MapLoading extends StatelessWidget {
           Container(
             height: 70,
             decoration: BoxDecoration(
-              color: Colors.white,
+              color: petSurface,
               borderRadius: BorderRadius.circular(22),
             ),
           ),

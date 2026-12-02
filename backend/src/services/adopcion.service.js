@@ -134,6 +134,11 @@ export async function revisarSolicitud(idSolicitud, idUsuario, estado) {
       await SolicitudAdopcion.update({ estado: 'rechazada' }, {
         where: { id_publicacion: publicacion.id_publicacion, id_solicitud: { [Op.ne]: solicitud.id_solicitud }, estado: 'pendiente' }, transaction,
       });
+      // La mascota pasa a su nueva familia: aparece en la app del adoptante.
+      await Mascota.update(
+        { id_dueno: solicitud.id_usuario, estado: 'a_salvo' },
+        { where: { id_mascota: publicacion.id_mascota }, transaction }
+      );
     }
     return solicitud;
   });

@@ -1,0 +1,209 @@
+@import "tailwindcss";
+
+/* Modo oscuro: clase .oscuro en <html> (ver lib/tema.js). */
+@custom-variant dark (&:where(.oscuro, .oscuro *));
+
+/* Paleta y tipografía de la guía de estilo de PetID */
+@theme {
+  --color-naranja: #ff8c42;
+  --color-naranja-oscuro: #ae4b04;
+  --color-naranja-suave: #fff0e5;
+  --color-rosa: #ff6b9d;
+  --color-rosa-suave: #ffe4ee;
+  --color-amarillo: #ffd166;
+  --color-amarillo-suave: #fff4d6;
+  --color-menta: #06d6a0;
+  --color-menta-suave: #ddf8ef;
+  --color-crema: #fff9f5;
+  --color-borde: #ffe4d6;
+  --color-tinta: #2d3436;
+  --color-secundario: #636e72;
+  --color-error: #b42318;
+  --color-superficie: #ffffff;
+  --color-rosa-texto: #9d1745;
+  --color-rosa-fuerte: #d93a6e;
+  --color-menta-texto: #0b6b50;
+  --color-amarillo-texto: #7a5200;
+  --color-lila-texto: #5b3cc4;
+  --color-lila-suave: #ece4ff;
+  --color-tenue: #9aa3a6;
+  --color-gris: #c9c2bd;
+  --color-gris-suave: #f1eeec;
+  --color-durazno: #ffd1aa;
+  --color-tinta-fija: #2d3436;
+
+  --font-titulo: "Nunito", ui-sans-serif, system-ui, sans-serif;
+  --font-texto: "Quicksand", ui-sans-serif, system-ui, sans-serif;
+
+  --radius-clay: 20px;
+  --shadow-clay: 8px 8px 0 rgb(255 140 66 / 0.15);
+  --shadow-clay-sm: 4px 4px 0 rgb(255 140 66 / 0.18);
+  --shadow-boton: 0 5px 0 #e0702a;
+  --shadow-boton-hundido: 0 1px 0 #e0702a;
+
+  --animate-aparecer: aparecer 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
+  --animate-flotar: flotar 6s ease-in-out infinite;
+  --animate-respirar: respirar 3.2s ease-in-out infinite;
+  --animate-sacudir: sacudir 0.45s cubic-bezier(0.36, 0.07, 0.19, 0.97) both;
+  --animate-girar: spin 0.8s linear infinite;
+  --animate-brillo: brillo 2.8s ease-in-out infinite;
+  --animate-huella: huella 4.5s ease-in-out infinite;
+
+  @keyframes aparecer {
+    from { opacity: 0; transform: translateY(18px) scale(0.98); }
+    to { opacity: 1; transform: none; }
+  }
+  @keyframes flotar {
+    0%, 100% { transform: translateY(0) rotate(0deg); }
+    50% { transform: translateY(-14px) rotate(3deg); }
+  }
+  @keyframes respirar {
+    0%, 100% { transform: scale(1); }
+    50% { transform: scale(1.05); }
+  }
+  @keyframes sacudir {
+    10%, 90% { transform: translateX(-2px); }
+    20%, 80% { transform: translateX(4px); }
+    30%, 50%, 70% { transform: translateX(-7px); }
+    40%, 60% { transform: translateX(7px); }
+  }
+  @keyframes brillo {
+    0% { transform: translateX(-120%) skewX(-18deg); }
+    60%, 100% { transform: translateX(260%) skewX(-18deg); }
+  }
+  @keyframes huella {
+    0%, 100% { opacity: 0; transform: scale(0.6) rotate(var(--giro, 0deg)); }
+    20%, 60% { opacity: 1; transform: scale(1) rotate(var(--giro, 0deg)); }
+  }
+}
+
+html, body, #root { min-height: 100%; }
+
+/* Paleta nocturna: los mismos acentos de PetID sobre un fondo cálido oscuro. */
+html.oscuro {
+  color-scheme: dark;
+  --color-crema: #1b1613;
+  --color-superficie: #251f1b;
+  --color-borde: #3b2f27;
+  --color-tinta: #f6eee8;
+  --color-secundario: #b9ada5;
+  --color-naranja-oscuro: #ffa766;
+  --color-naranja-suave: #3a2517;
+  --color-rosa-suave: #3d1e2a;
+  --color-amarillo-suave: #3a2f15;
+  --color-menta-suave: #10302a;
+  --color-rosa-texto: #ff9cbe;
+  --color-rosa-fuerte: #ff7aa8;
+  --color-menta-texto: #5ee6bd;
+  --color-amarillo-texto: #ffd27a;
+  --color-lila-texto: #c9b8ff;
+  --color-lila-suave: #2d2546;
+  --color-tenue: #7f756f;
+  --color-gris: #5c514a;
+  --color-gris-suave: #2f2824;
+  --color-durazno: #8a4b22;
+  --color-error: #ff8a80;
+  --shadow-clay: 8px 8px 0 rgb(0 0 0 / 0.35);
+  --shadow-clay-sm: 4px 4px 0 rgb(0 0 0 / 0.35);
+}
+/* Sobre los acentos de color el texto sigue oscuro para que se lea. */
+html.oscuro :is(.bg-naranja, .bg-rosa, .bg-amarillo, .bg-menta) {
+  --color-tinta: #2d3436;
+  --color-secundario: #4b5357;
+  --color-superficie: #ffffff;
+  --color-crema: #fff9f5;
+  --color-borde: #ffe4d6;
+  --color-naranja-oscuro: #ae4b04;
+  --color-naranja-suave: #fff0e5;
+  --color-rosa-suave: #ffe4ee;
+  --color-amarillo-suave: #fff4d6;
+  --color-menta-suave: #ddf8ef;
+  --color-lila-suave: #ece4ff;
+  --color-lila-texto: #5b3cc4;
+  --color-menta-texto: #0b6b50;
+  --color-rosa-texto: #9d1745;
+  --color-amarillo-texto: #7a5200;
+}
+html.oscuro .bg-tinta { background-color: #0d0a08; }
+/* Transición suave al cambiar de tema. */
+html.cambiando-tema, html.cambiando-tema * {
+  transition: background-color 0.35s ease, border-color 0.35s ease, color 0.35s ease, fill 0.35s ease !important;
+}
+
+body {
+  margin: 0;
+  background: var(--color-crema);
+  color: var(--color-tinta);
+  font-family: var(--font-texto);
+  font-weight: 600;
+  -webkit-font-smoothing: antialiased;
+}
+
+h1, h2, h3, h4, button { font-family: var(--font-titulo); }
+
+::selection { background: var(--color-naranja); color: white; }
+
+/* Tarjeta estilo "clay": borde de 3 px, esquinas redondeadas y sombra sólida */
+.clay {
+  background: var(--color-superficie);
+  border: 3px solid var(--color-borde);
+  border-radius: var(--radius-clay);
+  box-shadow: var(--shadow-clay);
+}
+
+/* Botón principal con efecto de tecla que se hunde */
+.boton-principal {
+  position: relative;
+  overflow: hidden;
+  background: var(--color-naranja);
+  color: var(--color-tinta-fija);
+  border-radius: 18px;
+  box-shadow: var(--shadow-boton);
+  transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
+}
+.boton-principal:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
+.boton-principal:active:not(:disabled) { transform: translateY(4px); box-shadow: var(--shadow-boton-hundido); }
+.boton-principal:disabled { cursor: not-allowed; filter: saturate(0.6); opacity: 0.8; }
+.boton-principal::after {
+  content: "";
+  position: absolute;
+  inset: 0 auto 0 0;
+  width: 40%;
+  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
+  animation: var(--animate-brillo);
+  pointer-events: none;
+}
+
+.campo {
+  background: var(--color-superficie);
+  border: 3px solid var(--color-borde);
+  border-radius: 18px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
+}
+.campo:focus-within {
+  border-color: var(--color-naranja);
+  box-shadow: 0 0 0 5px rgb(255 140 66 / 0.14);
+}
+.campo[data-error="true"] { border-color: var(--color-error); }
+
+.enlace {
+  color: var(--color-naranja-oscuro);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+  text-decoration-thickness: 2px;
+  transition: color 0.2s ease;
+}
+.enlace:hover { color: var(--color-naranja); }
+
+:focus-visible { outline: 3px solid var(--color-naranja); outline-offset: 3px; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* El mapa se atenúa un poco de noche sin perder los colores del calor. */
+html.oscuro .maplibregl-canvas { filter: brightness(0.82) saturate(0.9); }

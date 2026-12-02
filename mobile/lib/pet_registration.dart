@@ -1,6 +1,8 @@
 import 'dart:typed_data';
 
 import 'package:flutter/material.dart';
+
+import 'pet_palette.dart';
 import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
@@ -188,7 +190,10 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
                                   trailing: active
                                       ? const Icon(
                                           Icons.check_circle_rounded,
-                                          color: Color(0xFF00A985),
+                                          color: DualColor(
+                                            0xFF00A985,
+                                            0xFF70FFE1,
+                                          ),
                                         )
                                       : null,
                                   onTap: () =>
@@ -643,7 +648,7 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
       Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: petSurface,
           borderRadius: BorderRadius.circular(24),
           border: Border.all(color: accountBorder, width: 2),
         ),
@@ -734,7 +739,7 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
       Container(
         padding: const EdgeInsets.all(18),
         decoration: BoxDecoration(
-          color: Colors.white,
+          color: petSurface,
           borderRadius: BorderRadius.circular(22),
           border: Border.all(color: accountBorder, width: 2),
         ),
@@ -800,7 +805,7 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
               Text(
                 'Fotos procesadas: ${_uploaded.length}/4',
                 style: const TextStyle(
-                  color: Color(0xFF08735F),
+                  color: DualColor(0xFF08735F, 0xFF79F6DE),
                   fontWeight: FontWeight.w800,
                 ),
               ),
@@ -980,7 +985,9 @@ class _PhotoSlot extends StatelessWidget {
         borderRadius: BorderRadius.circular(22),
         child: Ink(
           decoration: BoxDecoration(
-            color: photo == null ? petCream : const Color(0xFFFFDDC5),
+            color: photo == null
+                ? petCream
+                : const DualColor(0xFFFFDDC5, 0xFF36261B),
             borderRadius: BorderRadius.circular(22),
             border: Border.all(
               color: photo == null ? const Color(0xFFFFC5A3) : accountBorder,
@@ -1051,7 +1058,7 @@ class _PhotoSlot extends StatelessWidget {
                   top: 7,
                   right: 7,
                   child: Material(
-                    color: Colors.white,
+                    color: petSurface,
                     shape: const CircleBorder(),
                     elevation: 3,
                     child: InkWell(
@@ -1088,7 +1095,7 @@ class _LocalPhoto extends StatelessWidget {
         return Image.memory(snapshot.data!, fit: BoxFit.cover);
       }
       return const ColoredBox(
-        color: Color(0xFFFFDDC5),
+        color: DualColor(0xFFFFDDC5, 0xFF36261B),
         child: Center(child: CircularProgressIndicator(strokeWidth: 2)),
       );
     },

@@ -17,6 +17,8 @@ import adopcionRoutes from './routes/adopcion.routes.js';
 import notificacionRoutes from './routes/notificacion.routes.js';
 import adminRoutes from './routes/admin.routes.js';
 import mapaRoutes from './routes/mapa.routes.js';
+import panelRoutes from './routes/panel.routes.js';
+import { avisoPanel } from './middlewares/avisoPanel.middleware.js';
 
 import authRoutes from './routes/auth.routes.js';
 
@@ -105,6 +107,9 @@ app.get('/api/health', (req, res) => {
 // ==========================================
 
 
+// Avisos en vivo al panel web cuando cambian datos del dashboard
+app.use(avisoPanel);
+
 // Autenticación
 app.use('/api/auth', authRoutes);
 
@@ -129,6 +134,7 @@ app.use('/api/adopciones', adopcionRoutes);
 app.use('/api/notificaciones', notificacionRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/mapas', mapaRoutes);
+app.use('/api/panel', panelRoutes);
 
 
 // ==========================================

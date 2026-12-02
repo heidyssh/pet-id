@@ -155,7 +155,7 @@ Actualmente está pendiente la configuración del servidor Express y su script d
 
 ### 7. Configurar el frontend web
 
-Cuando el proyecto React esté creado dentro de `web/`:
+El panel de aliados (React + Vite + Tailwind CSS) está en `web/`. Con el backend encendido:
 
 ```bash
 cd web
@@ -163,7 +163,20 @@ pnpm install
 pnpm dev
 ```
 
-El segundo comando iniciará el servidor de desarrollo de React una vez configurado Vite.
+Abre `http://localhost:5173`. La URL de la API se toma de `VITE_API_URL`
+(por defecto `http://localhost:3000/api`; ver `web/.env.example`). El backend debe tener
+`FRONTEND_ORIGIN=http://localhost:5173` para permitir las peticiones.
+
+La web es la entrada única de PetID: todas las cuentas inician sesión y se registran ahí
+(al registrarse se elige ciudadano o veterinaria/refugio). Después del login, la administración y
+el personal de organizaciones verificadas entran al panel, las organizaciones pendientes ven el estado
+de su solicitud y los ciudadanos reciben la indicación de usar la app móvil. Para crear el primer
+administrador, registra la cuenta desde la app y luego, en `backend/`:
+
+```bash
+pnpm db:migrate
+pnpm admin:asignar correo@dominio.com
+```
 
 ### 8. Configurar la aplicación móvil
 

@@ -97,7 +97,8 @@ probabilidad de identidad.
 - `GET|POST /organizaciones`.
 - `PATCH /organizaciones/:idOrganizacion`.
 - `GET|PUT /organizaciones/:idOrganizacion/miembros`.
-- `PATCH /organizaciones/:idOrganizacion/verificacion` — administrador.
+- `PATCH /organizaciones/:idOrganizacion/verificacion` — administrador. Al aprobar,
+  los miembros reciben el rol de su organización y un correo de aviso.
 - `GET /historial-clinico/mascotas/:idMascota` — propietario; devuelve una
   instantánea con `sincronizado_en` apta para caché offline.
 - `POST /historial-clinico/organizaciones/:idOrganizacion/mascotas/:idMascota`.
@@ -118,11 +119,14 @@ probabilidad de identidad.
 - `GET /notificaciones`, `PATCH /notificaciones/:idNotificacion/leer`.
 - Socket.IO: enviar el access token como `auth.token`; evento entrante
   `notificacion:nueva`. La API REST conserva el historial al reconectar.
-- `GET /admin/resumen`, `GET /admin/usuarios`.
+- `GET /admin/resumen`, `GET /admin/usuarios` (filtros `q` y `rol`).
 - `PATCH /admin/usuarios/:idUsuario/estado`.
-- `PUT /admin/usuarios/:idUsuario/roles`.
+- `PUT /admin/usuarios/:idUsuario/roles` (el admin no puede quitarse su propio rol).
 - `GET /admin/organizaciones` - incluye pendientes y admite `tipo` y
-  `verificada` como filtros.
+  `verificada` como filtros; cada organización trae sus `miembros` (contacto).
+- `POST /admin/organizaciones/:idOrganizacion/rechazo` - rechaza una solicitud
+  pendiente (`motivo` opcional): borra la organización y sus membresías, avisa
+  por correo y las cuentas quedan como ciudadanos.
 - `GET /admin/extravios` y `GET /admin/avistamientos` - listados moderables.
 - `PATCH /admin/avistamientos/:idAvistamiento/estado` - cambia entre
   `registrado`, `revisado` y `descartado`.
@@ -135,3 +139,41 @@ probabilidad de identidad.
 - Coincidencia: `pendiente`, `confirmada`, `descartada`.
 - Publicación: `disponible`, `cerrada`, `cancelada`.
 - Solicitud: `pendiente`, `aprobada`, `rechazada`, `cancelada`.
+
+## Panel web de aliados
+
+- `GET /panel/dashboard?dias=7|30|90|365` - administración, personal veterinario
+  y de refugio. Devuelve `indicadores` (reportes activos y nuevos, reencuentros,
+  tasa de reencuentro, mascotas, avistamientos, solicitudes de adopción),
+  `mapa` (puntos de extravíos y avistamientos redondeados a tres decimales),
+  `zonas` (barrios con más extravíos) y `recientes` (últimos 8 reportes).
+- Socket.IO: las cuentas del panel entran a la sala `panel` y reciben
+  `panel:actualizado` con `{ recurso }` cuando se crea o cambia un extravío,
+  avistamiento, mascota o adopción. El panel vuelve a pedir los datos por REST.
+- `GET /panel/mascotas?q=` - busca fichas por nombre, código `PET-0001`, o
+  nombre, DNI, teléfono o correo del dueño (máximo 30 resultados).
+- `GET /panel/mascotas/:idMascota` - expediente completo: datos de la mascota,
+  contacto del dueño y todos los registros clínicos (certificados o propios).
+- `GET /panel/organizaciones/mias` - organizaciones verificadas con las que el
+  usuario puede certificar registros en `/historial-clinico/organizaciones/...`.
+- `PATCH /panel/mascotas/:idMascota` - solo personal de una organización
+  verificada (la administración solo consulta) corrige raza, sexo, fecha de nacimiento, color,
+  tamaño y señas particulares. Nombre, especie y estado son del dueño.
+- `GET /panel/adopciones` - publicaciones (con foto, salud y conteo de
+  solicitudes) y solicitudes pendientes. El personal ve las de sus
+  organizaciones verificadas; la administración las ve todas en modo consulta.
+- Al aprobar una solicitud, la mascota pasa al adoptante (`id_dueno`) con
+  estado `a_salvo`, así aparece en su app.
+- `GET /panel/reportes?tipo=extravios|avistamientos&estado=&periodo=7|30|90|365|todo&q=`
+  - resumen por estado y listado con foto, zona, coordenadas redondeadas,
+  coincidencias visuales y (en extravíos) contacto del dueño. La moderación de
+  avistamientos sigue en `PATCH /admin/avistamientos/:id/estado` (solo admin).
+
+## Perfil
+
+- `PATCH /auth/me` (nombre, apellido, teléfono), `PUT|DELETE /auth/me/foto`.
+- `PUT /auth/me/contrasena` con `password_actual` y `password_nueva`: valida la
+  actual, guarda la nueva y cierra las demás sesiones (la actual sigue abierta).
+- `GET /auth/me/organizaciones` - organizaciones de la cuenta con `verificada`;
+  la web lo usa para mostrar "solicitud en revisión" a quien registró una
+  veterinaria o refugio que aún no se verifica.

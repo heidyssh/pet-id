@@ -62,7 +62,7 @@ function validarId(id) {
   return id;
 }
 
-async function validarEspecieRaza(
+export async function validarEspecieRaza(
   idEspecie,
   idRaza,
   transaction
