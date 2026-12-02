@@ -16,7 +16,7 @@ function BotonSalir() {
         setSaliendo(true);
         await cerrarSesion();
       }}
-      className="inline-flex items-center gap-2 rounded-2xl px-3 py-2 font-bold text-secundario transition hover:bg-rosa-suave hover:text-[#9d1745] disabled:opacity-60"
+      className="inline-flex items-center gap-2 rounded-2xl px-3 py-2 font-bold text-secundario transition hover:bg-rosa-suave hover:text-rosa-texto disabled:opacity-60"
     >
       <IconoSalir className="size-4" />
       {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
@@ -29,7 +29,7 @@ function Saludo({ usuario }) {
   return foto ? (
     <img src={foto} alt="" className="size-20 animate-aparecer rounded-[24px] object-cover shadow-clay" />
   ) : (
-    <span className="grid size-20 animate-aparecer place-items-center rounded-[24px] bg-[#ece4ff] font-titulo text-3xl font-black text-[#5b3cc4] shadow-clay">
+    <span className="grid size-20 animate-aparecer place-items-center rounded-[24px] bg-lila-suave font-titulo text-3xl font-black text-lila-texto shadow-clay">
       {`${usuario.nombre?.[0] ?? ''}${usuario.apellido?.[0] ?? ''}`.toUpperCase()}
     </span>
   );
@@ -56,7 +56,7 @@ export function CuentaCiudadano() {
       <div className="grid items-center gap-10 lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]">
         <div className="space-y-6">
           <Saludo usuario={usuario} />
-          <span className="inline-block animate-aparecer rounded-full bg-menta-suave px-4 py-1 text-sm font-bold text-[#0b6b50]">Cuenta de ciudadano</span>
+          <span className="inline-block animate-aparecer rounded-full bg-menta-suave px-4 py-1 text-sm font-bold text-menta-texto">Cuenta de ciudadano</span>
           <h1 className="animate-aparecer font-titulo text-5xl font-black leading-tight tracking-tight [animation-delay:80ms]">
             ¡Hola, {usuario.nombre}! Tu PetID vive en tu celular.
           </h1>
@@ -66,7 +66,7 @@ export function CuentaCiudadano() {
           <ul className="space-y-3">
             {funciones.map((f, i) => (
               <li key={f} className="flex animate-aparecer items-center gap-3" style={{ animationDelay: `${200 + i * 70}ms` }}>
-                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-menta-suave text-[#0b6b50]">
+                <span className="grid size-8 shrink-0 place-items-center rounded-full bg-menta-suave text-menta-texto">
                   <IconoCheck className="size-5" />
                 </span>
                 {f}
@@ -131,7 +131,7 @@ export function SolicitudEnRevision() {
   return (
     <EntradaLayout ancho="max-w-3xl">
       <div className="clay animate-aparecer p-10 text-center">
-        <div className="mx-auto grid size-24 place-items-center rounded-full bg-amarillo-suave text-[#b07a00] animate-respirar">
+        <div className="mx-auto grid size-24 place-items-center rounded-full bg-amarillo-suave text-amarillo-texto animate-respirar">
           <svg viewBox="0 0 24 24" className="size-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />
@@ -148,11 +148,11 @@ export function SolicitudEnRevision() {
             <li
               key={p.texto}
               className={`flex animate-aparecer items-center gap-3 rounded-2xl px-4 py-3 font-bold ${
-                p.estado === 'listo' ? 'bg-menta-suave text-[#0b6b50]' : p.estado === 'pendiente' ? 'bg-amarillo-suave text-[#7a5200]' : 'bg-[#f1eeec] text-secundario'
+                p.estado === 'listo' ? 'bg-menta-suave text-menta-texto' : p.estado === 'pendiente' ? 'bg-amarillo-suave text-amarillo-texto' : 'bg-gris-suave text-secundario'
               }`}
               style={{ animationDelay: `${150 + i * 90}ms` }}
             >
-              <span className={`size-3 rounded-full ${p.estado === 'listo' ? 'bg-menta' : p.estado === 'pendiente' ? 'animate-respirar bg-amarillo' : 'bg-[#c9c2bd]'}`} />
+              <span className={`size-3 rounded-full ${p.estado === 'listo' ? 'bg-menta' : p.estado === 'pendiente' ? 'animate-respirar bg-amarillo' : 'bg-gris'}`} />
               {p.texto}
             </li>
           ))}

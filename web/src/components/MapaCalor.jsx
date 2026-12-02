@@ -142,7 +142,7 @@ export default function MapaCalor({ puntos = [], verExtravios = true, verAvistam
   );
 
   return (
-    <div className="relative h-full min-h-[360px] overflow-hidden rounded-2xl border-[3px] border-borde bg-[#f3ede6]">
+    <div className="relative h-full min-h-[360px] overflow-hidden rounded-2xl border-[3px] border-borde bg-gris-suave">
       {/* maplibre-gl.css fuerza position: relative en el contenedor, por eso se usa tamaño completo. */}
       <div ref={contenedor} className="h-full w-full" />
       {!listo && !error && (
@@ -155,7 +155,7 @@ export default function MapaCalor({ puntos = [], verExtravios = true, verAvistam
       )}
       {sinPuntos && (
         <div className="pointer-events-none absolute inset-x-0 bottom-4 flex justify-center">
-          <span className="animate-aparecer rounded-full border-[3px] border-borde bg-white/95 px-4 py-2 text-sm text-secundario shadow-clay-sm">
+          <span className="animate-aparecer rounded-full border-[3px] border-borde bg-superficie/95 px-4 py-2 text-sm text-secundario shadow-clay-sm">
             Sin reportes con ubicación en este periodo
           </span>
         </div>

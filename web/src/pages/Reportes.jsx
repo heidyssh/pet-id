@@ -23,12 +23,12 @@ const ESTADOS = {
 };
 
 const ETIQUETA = {
-  activo: { texto: 'Perdido', clase: 'bg-rosa-suave text-[#9d1745]', punto: 'bg-rosa' },
-  resuelto: { texto: 'Reencontrado', clase: 'bg-menta-suave text-[#0b6b50]', punto: 'bg-menta' },
-  cancelado: { texto: 'Cancelado', clase: 'bg-[#f1eeec] text-secundario', punto: 'bg-[#c9c2bd]' },
-  registrado: { texto: 'Nuevo', clase: 'bg-amarillo-suave text-[#7a5200]', punto: 'bg-amarillo' },
-  revisado: { texto: 'Revisado', clase: 'bg-menta-suave text-[#0b6b50]', punto: 'bg-menta' },
-  descartado: { texto: 'Descartado', clase: 'bg-[#f1eeec] text-secundario', punto: 'bg-[#c9c2bd]' },
+  activo: { texto: 'Perdido', clase: 'bg-rosa-suave text-rosa-texto', punto: 'bg-rosa' },
+  resuelto: { texto: 'Reencontrado', clase: 'bg-menta-suave text-menta-texto', punto: 'bg-menta' },
+  cancelado: { texto: 'Cancelado', clase: 'bg-gris-suave text-secundario', punto: 'bg-gris' },
+  registrado: { texto: 'Nuevo', clase: 'bg-amarillo-suave text-amarillo-texto', punto: 'bg-amarillo' },
+  revisado: { texto: 'Revisado', clase: 'bg-menta-suave text-menta-texto', punto: 'bg-menta' },
+  descartado: { texto: 'Descartado', clase: 'bg-gris-suave text-secundario', punto: 'bg-gris' },
 };
 
 const PERIODOS = [
@@ -80,7 +80,7 @@ function Aviso({ aviso, onFin }) {
   }, [aviso, onFin]);
   const error = aviso.tipo === 'error';
   return (
-    <div role={error ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-white px-5 py-4 font-bold shadow-clay ${error ? 'border-rosa/40 text-[#9d1745]' : 'border-menta/40 text-[#0b6b50]'}`}>
+    <div role={error ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'}`}>
       {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
       {aviso.texto}
     </div>
@@ -176,8 +176,8 @@ function Detalle({ r, esAdmin, onModerar, trabajando }) {
                   r.estado === o.valor
                     ? 'border-naranja bg-naranja-suave text-naranja-oscuro'
                     : o.valor === 'descartado'
-                      ? 'border-rosa/50 bg-white text-[#9d1745] hover:bg-rosa-suave'
-                      : 'border-borde bg-white hover:border-naranja'
+                      ? 'border-rosa/50 bg-superficie text-rosa-texto hover:bg-rosa-suave'
+                      : 'border-borde bg-superficie hover:border-naranja'
                 }`}
               >
                 {o.texto}
@@ -265,9 +265,9 @@ export default function Reportes() {
 
   const tarjetas = res
     ? [
-        { texto: 'Perdidos ahora', valor: res.extravios_activos, clase: 'text-[#d93a6e]' },
-        { texto: 'Reencontrados', valor: res.extravios_resueltos, clase: 'text-[#0b9a74]' },
-        { texto: 'Avistamientos nuevos', valor: res.avistamientos_nuevos, clase: 'text-[#b07a00]' },
+        { texto: 'Perdidos ahora', valor: res.extravios_activos, clase: 'text-rosa-fuerte' },
+        { texto: 'Reencontrados', valor: res.extravios_resueltos, clase: 'text-menta-texto' },
+        { texto: 'Avistamientos nuevos', valor: res.avistamientos_nuevos, clase: 'text-amarillo-texto' },
         { texto: 'Avistamientos revisados', valor: res.avistamientos_revisados, clase: '' },
       ]
     : [];
@@ -280,10 +280,10 @@ export default function Reportes() {
           <p className="mt-2 flex flex-wrap items-center gap-2 text-lg text-secundario">
             Extravíos y avistamientos en La Ceiba
             <span aria-hidden="true">·</span>
-            <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${enVivo ? 'text-[#0b6b50]' : ''}`}>
+            <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${enVivo ? 'text-menta-texto' : ''}`}>
               <span className="relative flex size-2.5">
                 {enVivo && <span className="absolute inline-flex size-full animate-ping rounded-full bg-menta opacity-75" />}
-                <span className={`relative inline-flex size-2.5 rounded-full ${enVivo ? 'bg-menta' : 'bg-[#c9c2bd]'}`} />
+                <span className={`relative inline-flex size-2.5 rounded-full ${enVivo ? 'bg-menta' : 'bg-gris'}`} />
               </span>
               {enVivo ? 'En vivo' : 'Sin conexión en vivo'}
             </span>
@@ -338,7 +338,7 @@ export default function Reportes() {
               value={busqueda}
               onChange={(e) => setBusqueda(e.target.value)}
               placeholder={tipo === 'extravios' ? 'Buscar mascota, barrio o dueño' : 'Buscar barrio, color o especie'}
-              className="h-12 w-full bg-transparent outline-none placeholder:text-[#9aa3a6]"
+              className="h-12 w-full bg-transparent outline-none placeholder:text-tenue"
             />
             {cargando && datos && <span className="size-4 shrink-0 rounded-full border-2 border-naranja/30 border-t-naranja animate-girar" aria-hidden="true" />}
           </label>
@@ -352,7 +352,7 @@ export default function Reportes() {
               aria-pressed={estado === e.valor}
               onClick={() => setEstado(e.valor)}
               className={`rounded-full border-[3px] px-4 py-1.5 text-sm font-bold transition-all ${
-                estado === e.valor ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-white text-secundario hover:border-naranja/50'
+                estado === e.valor ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-superficie text-secundario hover:border-naranja/50'
               }`}
             >
               {e.texto}
@@ -362,7 +362,7 @@ export default function Reportes() {
 
         {error && !datos ? (
           <div className="flex flex-col items-center py-14 text-center">
-            <IconoAlerta className="size-10 text-[#9d1745]" />
+            <IconoAlerta className="size-10 text-rosa-texto" />
             <p className="mt-3 font-titulo text-xl font-extrabold">No pudimos cargar los reportes</p>
             <p className="mt-1 text-secundario">{error}</p>
             <button type="button" onClick={cargar} className="enlace mt-4 font-bold">Reintentar</button>
@@ -393,11 +393,11 @@ export default function Reportes() {
                         <button
                           type="button"
                           onClick={() => setSeleccion(r)}
-                          className="group flex w-full items-center gap-4 rounded-[20px] border-[3px] border-borde bg-white p-3 text-left transition-all hover:-translate-y-0.5 hover:border-naranja/60 hover:shadow-clay-sm"
+                          className="group flex w-full items-center gap-4 rounded-[20px] border-[3px] border-borde bg-superficie p-3 text-left transition-all hover:-translate-y-0.5 hover:border-naranja/60 hover:shadow-clay-sm"
                         >
                           <span className="relative">
                             <Foto url={r.foto_url} className="size-16 shrink-0 rounded-2xl" />
-                            <span className={`absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-white ${etiqueta?.punto} ${r.estado === 'activo' || r.estado === 'registrado' ? 'animate-respirar' : ''}`} />
+                            <span className={`absolute -right-1 -top-1 size-3.5 rounded-full border-2 border-superficie ${etiqueta?.punto} ${r.estado === 'activo' || r.estado === 'registrado' ? 'animate-respirar' : ''}`} />
                           </span>
                           <span className="min-w-0 flex-1">
                             <span className="flex items-center gap-2">

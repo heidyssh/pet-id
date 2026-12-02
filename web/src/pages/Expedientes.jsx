@@ -16,10 +16,10 @@ const PESTANAS = [
 
 const COLORES_AVATAR = [
   'bg-naranja-suave text-naranja-oscuro',
-  'bg-[#ece4ff] text-[#5b3cc4]',
-  'bg-menta-suave text-[#0b6b50]',
-  'bg-amarillo-suave text-[#7a5200]',
-  'bg-rosa-suave text-[#9d1745]',
+  'bg-lila-suave text-lila-texto',
+  'bg-menta-suave text-menta-texto',
+  'bg-amarillo-suave text-amarillo-texto',
+  'bg-rosa-suave text-rosa-texto',
 ];
 
 function Avatar({ mascota, tamano = 'size-14', texto = 'text-xl' }) {
@@ -42,7 +42,7 @@ function Aviso({ mensaje, onFin }) {
     return () => clearTimeout(t);
   }, [onFin]);
   return (
-    <div role="status" className="fixed bottom-6 right-6 z-50 flex animate-aparecer items-center gap-3 rounded-2xl border-[3px] border-menta/40 bg-white px-5 py-4 font-bold text-[#0b6b50] shadow-clay">
+    <div role="status" className="fixed bottom-6 right-6 z-50 flex animate-aparecer items-center gap-3 rounded-2xl border-[3px] border-menta/40 bg-superficie px-5 py-4 font-bold text-menta-texto shadow-clay">
       <IconoCheck className="size-6" />
       {mensaje}
     </div>
@@ -52,9 +52,9 @@ function Aviso({ mensaje, onFin }) {
 function estadoProxima(fecha) {
   if (!fecha) return null;
   const hoy = hoyIso();
-  if (fecha < hoy) return { texto: 'Vencida', clase: 'bg-rosa-suave text-[#9d1745]' };
+  if (fecha < hoy) return { texto: 'Vencida', clase: 'bg-rosa-suave text-rosa-texto' };
   const dias = (new Date(fecha) - new Date(hoy)) / 86400000;
-  if (dias <= 30) return { texto: 'Próxima', clase: 'bg-amarillo-suave text-[#7a5200]' };
+  if (dias <= 30) return { texto: 'Próxima', clase: 'bg-amarillo-suave text-amarillo-texto' };
   return null;
 }
 
@@ -115,7 +115,7 @@ function Lista({ resultados, cargando, seleccionada, onSeleccionar, busqueda }) 
                 </span>
               </span>
               {m.registros > 0 && (
-                <span className="rounded-full bg-white px-2 py-0.5 text-xs font-bold text-secundario" title="Registros clínicos">
+                <span className="rounded-full bg-superficie px-2 py-0.5 text-xs font-bold text-secundario" title="Registros clínicos">
                   {m.registros}
                 </span>
               )}
@@ -183,7 +183,7 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
           disabled={!puedeEditarFicha}
           title={puedeEditarFicha ? undefined : 'Solo el personal de una veterinaria o refugio verificado'}
           onClick={onEditarFicha}
-          className="h-12 rounded-[18px] border-[3px] border-naranja bg-white px-6 text-base font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
+          className="h-12 rounded-[18px] border-[3px] border-naranja bg-superficie px-6 text-base font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0"
         >
           Editar ficha
         </button>
@@ -266,9 +266,9 @@ function Ficha({ expediente, organizaciones, onRegistrar, onEditar, puedeEditarF
                     </td>
                     <td className="px-3 py-4">
                       {r.id_organizacion ? (
-                        <span className="whitespace-nowrap rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-[#0b6b50]">Certificada</span>
+                        <span className="whitespace-nowrap rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-menta-texto">Certificada</span>
                       ) : (
-                        <span className="rounded-full bg-amarillo-suave px-3 py-1 text-sm font-bold text-[#7a5200]" title="Registrada por el dueño desde la app; ninguna veterinaria la ha certificado">
+                        <span className="rounded-full bg-amarillo-suave px-3 py-1 text-sm font-bold text-amarillo-texto" title="Registrada por el dueño desde la app; ninguna veterinaria la ha certificado">
                           Sin certificar
                         </span>
                       )}
@@ -384,7 +384,7 @@ export default function Expedientes() {
             value={busqueda}
             onChange={(e) => setBusqueda(e.target.value)}
             placeholder="Buscar por nombre, código PET o dueño"
-            className="h-14 w-full bg-transparent text-base outline-none placeholder:text-[#9aa3a6]"
+            className="h-14 w-full bg-transparent text-base outline-none placeholder:text-tenue"
           />
           {cargandoLista && resultados && (
             <span className="size-4 shrink-0 rounded-full border-2 border-naranja/30 border-t-naranja animate-girar" aria-hidden="true" />
@@ -406,7 +406,7 @@ export default function Expedientes() {
         <article className={`clay min-h-[420px] animate-aparecer p-7 transition-opacity [animation-delay:200ms] ${cargandoFicha && expediente ? 'opacity-60' : ''}`}>
           {errorFicha ? (
             <div className="flex flex-col items-center py-16 text-center">
-              <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-[#9d1745]">
+              <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-rosa-texto">
                 <IconoAlerta className="size-8" />
               </div>
               <p className="mt-4 font-titulo text-xl font-extrabold">No pudimos abrir el expediente</p>

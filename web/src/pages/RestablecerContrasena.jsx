@@ -1,3 +1,4 @@
+import BotonTema from '../components/BotonTema.jsx';
 import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
@@ -78,6 +79,7 @@ export default function RestablecerContrasena() {
 
   return (
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-12">
+      <BotonTema compacto className="absolute right-5 top-5 z-10" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
         <Huella className="absolute -right-6 top-12 size-32 rotate-12 text-naranja/10 animate-flotar" />
         <Huella className="absolute -left-8 bottom-16 size-28 -rotate-12 text-rosa/10 animate-flotar [animation-delay:2s]" />
@@ -90,7 +92,7 @@ export default function RestablecerContrasena() {
 
         {!token ? (
           <div className="clay animate-aparecer p-8">
-            <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-[#9d1745]">
+            <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-rosa-texto">
               <IconoAlerta className="size-8" />
             </div>
             <h1 className="mt-5 font-titulo text-3xl font-black">Enlace no válido</h1>
@@ -103,7 +105,7 @@ export default function RestablecerContrasena() {
           </div>
         ) : listo ? (
           <div className="clay animate-aparecer p-8 text-center">
-            <div className="mx-auto grid size-20 place-items-center rounded-full bg-menta-suave text-[#0b6b50] animate-respirar">
+            <div className="mx-auto grid size-20 place-items-center rounded-full bg-menta-suave text-menta-texto animate-respirar">
               <IconoCheck className="size-10" />
             </div>
             <h1 className="mt-5 font-titulo text-3xl font-black">¡Contraseña actualizada!</h1>
@@ -125,7 +127,7 @@ export default function RestablecerContrasena() {
               <div
                 key={intento}
                 role="alert"
-                className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-[#9d1745]"
+                className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto"
               >
                 <IconoAlerta className="mt-0.5 size-5 shrink-0" />
                 <p>{errorGeneral}</p>
@@ -163,11 +165,11 @@ export default function RestablecerContrasena() {
                   return (
                     <li
                       key={regla.texto}
-                      className={`flex items-center gap-2 transition-colors duration-300 ${ok ? 'text-[#0b6b50]' : 'text-secundario'}`}
+                      className={`flex items-center gap-2 transition-colors duration-300 ${ok ? 'text-menta-texto' : 'text-secundario'}`}
                     >
                       <span
                         className={`grid size-5 place-items-center rounded-full border-2 transition-all duration-300 ${
-                          ok ? 'scale-110 border-menta bg-menta text-white' : 'border-borde bg-white'
+                          ok ? 'scale-110 border-menta bg-menta text-white' : 'border-borde bg-superficie'
                         }`}
                       >
                         {ok && (

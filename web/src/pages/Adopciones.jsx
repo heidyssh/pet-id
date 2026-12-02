@@ -6,7 +6,7 @@ import { api } from '../lib/api.js';
 import { usePanelEnVivo } from '../lib/realtime.js';
 import { edad, urlImagen } from '../lib/formato.js';
 
-const FONDOS = ['bg-naranja-suave text-naranja-oscuro', 'bg-[#ece4ff] text-[#5b3cc4]', 'bg-menta-suave text-[#0b6b50]', 'bg-amarillo-suave text-[#7a5200]'];
+const FONDOS = ['bg-naranja-suave text-naranja-oscuro', 'bg-lila-suave text-lila-texto', 'bg-menta-suave text-menta-texto', 'bg-amarillo-suave text-amarillo-texto'];
 const TAMANO = { pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande' };
 const FILTROS = [
   { id: 'activas', texto: 'Disponibles' },
@@ -17,11 +17,11 @@ const FILTROS = [
 function estadoPublicacion(p) {
   if (p.estado === 'disponible') {
     return p.pendientes > 0
-      ? { texto: 'En proceso', clase: 'bg-amarillo-suave text-[#7a5200]' }
-      : { texto: 'Disponible', clase: 'bg-menta-suave text-[#0b6b50]' };
+      ? { texto: 'En proceso', clase: 'bg-amarillo-suave text-amarillo-texto' }
+      : { texto: 'Disponible', clase: 'bg-menta-suave text-menta-texto' };
   }
-  if (p.adoptada) return { texto: 'Adoptado', clase: 'bg-[#ece4ff] text-[#5b3cc4]' };
-  return { texto: p.estado === 'cancelada' ? 'Cancelada' : 'Cerrada', clase: 'bg-[#f1eeec] text-secundario' };
+  if (p.adoptada) return { texto: 'Adoptado', clase: 'bg-lila-suave text-lila-texto' };
+  return { texto: p.estado === 'cancelada' ? 'Cancelada' : 'Cerrada', clase: 'bg-gris-suave text-secundario' };
 }
 
 function hace(fecha) {
@@ -41,8 +41,8 @@ function Aviso({ aviso, onFin }) {
   return (
     <div
       role={error ? 'alert' : 'status'}
-      className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-white px-5 py-4 font-bold shadow-clay ${
-        error ? 'border-rosa/40 text-[#9d1745]' : 'border-menta/40 text-[#0b6b50]'
+      className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${
+        error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'
       }`}
     >
       {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
@@ -134,7 +134,7 @@ function Perfil({ s, puedeGestionar, onRevisar, trabajando }) {
             type="button"
             disabled={trabajando}
             onClick={() => onRevisar(s, 'rechazada')}
-            className="h-12 rounded-2xl border-[3px] border-rosa/50 bg-white font-extrabold text-[#9d1745] transition hover:bg-rosa-suave disabled:opacity-60"
+            className="h-12 rounded-2xl border-[3px] border-rosa/50 bg-superficie font-extrabold text-rosa-texto transition hover:bg-rosa-suave disabled:opacity-60"
           >
             Rechazar
           </button>
@@ -237,14 +237,14 @@ export default function Adopciones() {
       </header>
 
       {datos && !puedeGestionar && (
-        <p className="mt-6 animate-aparecer rounded-2xl border-[3px] border-dashed border-borde bg-white px-5 py-4 text-secundario">
+        <p className="mt-6 animate-aparecer rounded-2xl border-[3px] border-dashed border-borde bg-superficie px-5 py-4 text-secundario">
           Estás en modo consulta. Solo el personal de un refugio o veterinaria verificado puede publicar animales y aprobar solicitudes.
         </p>
       )}
 
       {error && !datos ? (
         <div className="clay mt-8 flex flex-col items-center px-8 py-14 text-center">
-          <IconoAlerta className="size-10 text-[#9d1745]" />
+          <IconoAlerta className="size-10 text-rosa-texto" />
           <p className="mt-3 font-titulo text-xl font-extrabold">No pudimos cargar las adopciones</p>
           <p className="mt-1 text-secundario">{error}</p>
           <button type="button" onClick={cargar} className="enlace mt-4 font-bold">Reintentar</button>
@@ -260,7 +260,7 @@ export default function Adopciones() {
                   aria-pressed={filtro === f.id}
                   onClick={() => setFiltro(f.id)}
                   className={`rounded-full border-[3px] px-4 py-1.5 text-sm font-bold transition-all ${
-                    filtro === f.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-white text-secundario hover:border-naranja/50'
+                    filtro === f.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-superficie text-secundario hover:border-naranja/50'
                   }`}
                 >
                   {f.texto}
@@ -336,7 +336,7 @@ export default function Adopciones() {
                       <button
                         type="button"
                         onClick={() => setModal({ tipo: 'perfil', s })}
-                        className="h-11 rounded-2xl border-[3px] border-borde bg-white font-extrabold transition hover:border-naranja"
+                        className="h-11 rounded-2xl border-[3px] border-borde bg-superficie font-extrabold transition hover:border-naranja"
                       >
                         Ver perfil
                       </button>
@@ -403,7 +403,7 @@ export default function Adopciones() {
                 type="button"
                 disabled={trabajando}
                 onClick={() => cerrar(modal.p)}
-                className="h-12 w-full rounded-2xl border-[3px] border-rosa/50 bg-white font-extrabold text-[#9d1745] transition hover:bg-rosa-suave disabled:opacity-60"
+                className="h-12 w-full rounded-2xl border-[3px] border-rosa/50 bg-superficie font-extrabold text-rosa-texto transition hover:bg-rosa-suave disabled:opacity-60"
               >
                 {trabajando ? 'Retirando…' : 'Retirar publicación'}
               </button>

@@ -1,5 +1,6 @@
 import { Link } from 'react-router-dom';
 import Logo from './Logo.jsx';
+import BotonTema from './BotonTema.jsx';
 import { Huella, IconoAtras } from './Iconos.jsx';
 
 // Marco común de las pantallas de entrada (registro, cuenta de ciudadano, solicitud en revisión).
@@ -15,14 +16,17 @@ export default function EntradaLayout({ children, volver, textoVolver = 'Volver'
         <div className="animate-aparecer">
           <Logo subtitulo="La Ceiba, Atlántida" />
         </div>
-        {volver && (
-          <Link
-            to={volver}
-            className="flex animate-aparecer items-center gap-2 rounded-2xl px-3 py-2 font-bold text-naranja-oscuro transition hover:-translate-x-1 hover:bg-naranja-suave"
-          >
-            <IconoAtras className="size-5" /> {textoVolver}
-          </Link>
-        )}
+        <div className="flex items-center gap-2">
+          {volver && (
+            <Link
+              to={volver}
+              className="flex animate-aparecer items-center gap-2 rounded-2xl px-3 py-2 font-bold text-naranja-oscuro transition hover:-translate-x-1 hover:bg-naranja-suave"
+            >
+              <IconoAtras className="size-5" /> {textoVolver}
+            </Link>
+          )}
+          <BotonTema compacto />
+        </div>
       </header>
       <main className={`relative mx-auto w-full ${ancho} px-6 pb-16 pt-10`}>{children}</main>
     </div>

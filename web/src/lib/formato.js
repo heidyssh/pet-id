@@ -36,7 +36,7 @@ const SEXOS = { macho: 'Macho', hembra: 'Hembra' };
 export const textoSexo = (s) => (s ? SEXOS[s.toLowerCase()] ?? s : null);
 
 export const ESTADO_MASCOTA = {
-  a_salvo: { texto: 'En casa', clase: 'bg-menta-suave text-[#0b6b50]' },
-  perdido: { texto: 'Perdido', clase: 'bg-rosa-suave text-[#9d1745]' },
-  en_adopcion: { texto: 'En adopción', clase: 'bg-[#ece4ff] text-[#5b3cc4]' },
+  a_salvo: { texto: 'En casa', clase: 'bg-menta-suave text-menta-texto' },
+  perdido: { texto: 'Perdido', clase: 'bg-rosa-suave text-rosa-texto' },
+  en_adopcion: { texto: 'En adopción', clase: 'bg-lila-suave text-lila-texto' },
 };

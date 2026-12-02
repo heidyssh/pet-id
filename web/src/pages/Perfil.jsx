@@ -36,7 +36,7 @@ function Aviso({ aviso, onFin }) {
   }, [aviso, onFin]);
   const error = aviso.tipo === 'error';
   return (
-    <div role={error ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-white px-5 py-4 font-bold shadow-clay ${error ? 'border-rosa/40 text-[#9d1745]' : 'border-menta/40 text-[#0b6b50]'}`}>
+    <div role={error ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'}`}>
       {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
       {aviso.texto}
     </div>
@@ -97,10 +97,10 @@ function Foto({ usuario, onAviso, onActualizado }) {
           {foto ? (
             <img key={foto} src={foto} alt="Tu foto de perfil" className="size-36 animate-aparecer rounded-[32px] object-cover shadow-clay" />
           ) : (
-            <span className="grid size-36 place-items-center rounded-[32px] bg-[#ece4ff] font-titulo text-5xl font-black text-[#5b3cc4] shadow-clay">{iniciales}</span>
+            <span className="grid size-36 place-items-center rounded-[32px] bg-lila-suave font-titulo text-5xl font-black text-lila-texto shadow-clay">{iniciales}</span>
           )}
           {subiendo && (
-            <span className="absolute inset-0 grid place-items-center rounded-[32px] bg-white/70">
+            <span className="absolute inset-0 grid place-items-center rounded-[32px] bg-superficie/70">
               <span className="size-8 rounded-full border-4 border-naranja/30 border-t-naranja animate-girar" aria-hidden="true" />
             </span>
           )}
@@ -117,7 +117,7 @@ function Foto({ usuario, onAviso, onActualizado }) {
               type="button"
               disabled={Boolean(subiendo)}
               onClick={quitar}
-              className="h-11 rounded-[18px] border-[3px] border-rosa/50 bg-white px-5 font-extrabold text-[#9d1745] transition hover:bg-rosa-suave disabled:opacity-60"
+              className="h-11 rounded-[18px] border-[3px] border-rosa/50 bg-superficie px-5 font-extrabold text-rosa-texto transition hover:bg-rosa-suave disabled:opacity-60"
             >
               Quitar
             </button>
@@ -153,7 +153,7 @@ function Foto({ usuario, onAviso, onActualizado }) {
               >
                 <img src={ruta} alt="" loading="lazy" className="size-full object-cover" />
                 {subiendo === ruta && (
-                  <span className="absolute inset-0 grid place-items-center bg-white/60">
+                  <span className="absolute inset-0 grid place-items-center bg-superficie/60">
                     <span className="size-5 rounded-full border-[3px] border-naranja/30 border-t-naranja animate-girar" />
                   </span>
                 )}
@@ -335,8 +335,8 @@ function CambiarContrasena({ onAviso }) {
         {REGLAS.map((r) => {
           const ok = r.cumple(nueva);
           return (
-            <li key={r.texto} className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-bold transition-all duration-300 ${ok ? 'bg-menta-suave text-[#0b6b50]' : 'bg-crema text-secundario'}`}>
-              <span className={`size-2 rounded-full transition-all ${ok ? 'scale-125 bg-menta' : 'bg-[#d9d2cd]'}`} />
+            <li key={r.texto} className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-bold transition-all duration-300 ${ok ? 'bg-menta-suave text-menta-texto' : 'bg-crema text-secundario'}`}>
+              <span className={`size-2 rounded-full transition-all ${ok ? 'scale-125 bg-menta' : 'bg-gris'}`} />
               {r.texto}
             </li>
           );
@@ -368,7 +368,7 @@ function MisOrganizaciones() {
                 {o.cargo ? ` · ${o.cargo}` : ''}
               </p>
             </div>
-            <span className="flex items-center gap-1 rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-[#0b6b50]">
+            <span className="flex items-center gap-1 rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-menta-texto">
               <IconoEscudo className="size-4" /> Verificada
             </span>
           </li>

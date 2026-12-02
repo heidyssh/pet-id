@@ -23,7 +23,7 @@ export default function Modal({ abierto, titulo, descripcion, onCerrar, children
 
   return createPortal(
     <div className="fixed inset-0 z-50 grid place-items-center p-4" role="presentation">
-      <div className="absolute inset-0 animate-[aparecer_.25s_ease-out_both] bg-tinta/35 backdrop-blur-[2px]" onClick={onCerrar} />
+      <div className="absolute inset-0 animate-[aparecer_.25s_ease-out_both] bg-tinta-fija/35 dark:bg-black/60 backdrop-blur-[2px]" onClick={onCerrar} />
       <div
         ref={panel}
         role="dialog"

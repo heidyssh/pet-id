@@ -37,8 +37,8 @@ function Elegir() {
       titulo: 'Tengo mascotas o quiero ayudar',
       texto: 'Registra a tus mascotas, reporta si se pierden, avisa si ves un animal en la calle y adopta.',
       chips: [
-        { texto: 'Cuenta de ciudadano', clase: 'bg-menta-suave text-[#0b6b50]' },
-        { texto: 'Se usa en la app móvil', clase: 'bg-amarillo-suave text-[#7a5200]' },
+        { texto: 'Cuenta de ciudadano', clase: 'bg-menta-suave text-menta-texto' },
+        { texto: 'Se usa en la app móvil', clase: 'bg-amarillo-suave text-amarillo-texto' },
       ],
       boton: 'Continuar como ciudadano',
       principal: true,
@@ -50,20 +50,20 @@ function Elegir() {
       titulo: 'Soy veterinaria o refugio',
       texto: 'Certifica vacunas y consultas, publica animales en adopción y sigue los reportes de la ciudad.',
       chips: [
-        { texto: 'Cuenta de aliado', clase: 'bg-rosa-suave text-[#9d1745]' },
-        { texto: 'Se usa en la web', clase: 'bg-[#ece4ff] text-[#5b3cc4]' },
-        { texto: 'Requiere verificación', clase: 'bg-[#f1eeec] text-secundario' },
+        { texto: 'Cuenta de aliado', clase: 'bg-rosa-suave text-rosa-texto' },
+        { texto: 'Se usa en la web', clase: 'bg-lila-suave text-lila-texto' },
+        { texto: 'Requiere verificación', clase: 'bg-gris-suave text-secundario' },
       ],
       boton: 'Continuar como veterinaria o refugio',
       icono: <IconoEscudo className="size-10" />,
-      fondo: 'bg-rosa-suave text-[#d93a6e]',
+      fondo: 'bg-rosa-suave text-rosa-fuerte',
     },
   ];
 
   return (
     <div>
       <div className="animate-aparecer text-center">
-        <span className="inline-block rounded-full border-[3px] border-borde bg-white px-4 py-1 text-sm text-naranja-oscuro">Paso 1 de 2</span>
+        <span className="inline-block rounded-full border-[3px] border-borde bg-superficie px-4 py-1 text-sm text-naranja-oscuro">Paso 1 de 2</span>
         <h1 className="mt-4 font-titulo text-5xl font-black tracking-tight">¿Cómo vas a usar PetID?</h1>
         <p className="mx-auto mt-3 max-w-xl text-lg text-secundario">Elige una opción. Así PetID sabe qué pantallas mostrarte cuando inicies sesión.</p>
       </div>
@@ -194,8 +194,8 @@ function Formulario({ organizacion }) {
         {REGLAS.map((r) => {
           const ok = r.cumple(valores.password);
           return (
-            <li key={r.texto} className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-bold transition-all duration-300 ${ok ? 'bg-menta-suave text-[#0b6b50]' : 'bg-white text-secundario'}`}>
-              <span className={`size-2 rounded-full transition-all ${ok ? 'scale-125 bg-menta' : 'bg-[#d9d2cd]'}`} />
+            <li key={r.texto} className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-bold transition-all duration-300 ${ok ? 'bg-menta-suave text-menta-texto' : 'bg-superficie text-secundario'}`}>
+              <span className={`size-2 rounded-full transition-all ${ok ? 'scale-125 bg-menta' : 'bg-gris'}`} />
               {r.texto}
             </li>
           );
@@ -207,7 +207,7 @@ function Formulario({ organizacion }) {
   return (
     <form onSubmit={enviar} noValidate>
       <div className="animate-aparecer">
-        <span className={`inline-block rounded-full px-4 py-1 text-sm font-bold ${organizacion ? 'bg-rosa-suave text-[#9d1745]' : 'bg-menta-suave text-[#0b6b50]'}`}>
+        <span className={`inline-block rounded-full px-4 py-1 text-sm font-bold ${organizacion ? 'bg-rosa-suave text-rosa-texto' : 'bg-menta-suave text-menta-texto'}`}>
           Paso 2 de 2 · {organizacion ? 'Veterinaria o refugio' : 'Ciudadano'}
         </span>
         <h1 className="mt-4 font-titulo text-5xl font-black tracking-tight">{organizacion ? 'Registra a tu organización' : 'Crea tu cuenta'}</h1>
@@ -219,7 +219,7 @@ function Formulario({ organizacion }) {
       </div>
 
       {errorGeneral && (
-        <div key={intento} role="alert" className="mt-6 flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-[#9d1745]">
+        <div key={intento} role="alert" className="mt-6 flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-rosa-texto">
           <IconoAlerta className="mt-0.5 size-5 shrink-0" />
           <p>{errorGeneral}</p>
         </div>
@@ -246,7 +246,7 @@ function Formulario({ organizacion }) {
                     aria-pressed={valores.tipo === t.valor}
                     onClick={() => setValores((v) => ({ ...v, tipo: t.valor }))}
                     className={`h-12 rounded-2xl border-[3px] font-extrabold transition-all ${
-                      valores.tipo === t.valor ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm' : 'border-borde bg-white text-secundario hover:border-naranja/60'
+                      valores.tipo === t.valor ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm' : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
                     }`}
                   >
                     {t.texto}
@@ -257,7 +257,7 @@ function Formulario({ organizacion }) {
             <Campo etiqueta={valores.tipo === 'veterinaria' ? 'Nombre de la clínica' : 'Nombre del refugio'} value={valores.orgNombre} onChange={poner('orgNombre')} error={errores.orgNombre} sacudir={intento} maxLength={150} placeholder={valores.tipo === 'veterinaria' ? 'Ej.: Clínica Veterinaria Patitas' : 'Ej.: Refugio Huellitas'} />
             <Campo etiqueta="Teléfono de la organización (opcional)" value={valores.orgTelefono} onChange={poner('orgTelefono')} error={errores.orgTelefono} sacudir={intento} maxLength={20} placeholder="Ej.: 2440-0000" />
             <Campo etiqueta="Dirección (opcional)" value={valores.orgDireccion} onChange={poner('orgDireccion')} maxLength={1000} placeholder="Barrio o colonia y una referencia" />
-            <p className="rounded-2xl bg-amarillo-suave px-4 py-3 text-sm text-[#7a5200]">
+            <p className="rounded-2xl bg-amarillo-suave px-4 py-3 text-sm text-amarillo-texto">
               Mientras esté en revisión puedes iniciar sesión, pero verás el estado de tu solicitud en lugar del panel.
             </p>
           </section>

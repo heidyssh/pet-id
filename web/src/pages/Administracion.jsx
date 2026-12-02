@@ -6,10 +6,10 @@ import { api } from '../lib/api.js';
 import { usePanelEnVivo } from '../lib/realtime.js';
 
 const ROLES = [
-  { valor: 'ciudadano', texto: 'Ciudadano', detalle: 'Usa la app móvil: mascotas, reportes y avistamientos.', clase: 'bg-[#f1eeec] text-secundario' },
-  { valor: 'personal_veterinario', texto: 'Veterinaria', detalle: 'Entra al panel y certifica expedientes de su clínica verificada.', clase: 'bg-menta-suave text-[#0b6b50]' },
-  { valor: 'personal_refugio', texto: 'Refugio', detalle: 'Entra al panel y gestiona adopciones de su refugio verificado.', clase: 'bg-amarillo-suave text-[#7a5200]' },
-  { valor: 'administrador', texto: 'Administrador', detalle: 'Equipo de TI: aprueba aliados, gestiona cuentas y consulta todo. No edita fichas ni certifica.', clase: 'bg-[#ece4ff] text-[#5b3cc4]' },
+  { valor: 'ciudadano', texto: 'Ciudadano', detalle: 'Usa la app móvil: mascotas, reportes y avistamientos.', clase: 'bg-gris-suave text-secundario' },
+  { valor: 'personal_veterinario', texto: 'Veterinaria', detalle: 'Entra al panel y certifica expedientes de su clínica verificada.', clase: 'bg-menta-suave text-menta-texto' },
+  { valor: 'personal_refugio', texto: 'Refugio', detalle: 'Entra al panel y gestiona adopciones de su refugio verificado.', clase: 'bg-amarillo-suave text-amarillo-texto' },
+  { valor: 'administrador', texto: 'Administrador', detalle: 'Equipo de TI: aprueba aliados, gestiona cuentas y consulta todo. No edita fichas ni certifica.', clase: 'bg-lila-suave text-lila-texto' },
 ];
 const ROL = Object.fromEntries(ROLES.map((r) => [r.valor, r]));
 const numero = new Intl.NumberFormat('es-HN');
@@ -23,8 +23,8 @@ function Aviso({ aviso, onFin }) {
   return (
     <div
       role={error ? 'alert' : 'status'}
-      className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-white px-5 py-4 font-bold shadow-clay ${
-        error ? 'border-rosa/40 text-[#9d1745]' : 'border-menta/40 text-[#0b6b50]'
+      className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${
+        error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'
       }`}
     >
       {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
@@ -52,7 +52,7 @@ function Chip({ activo, onClick, children, contador }) {
       aria-pressed={activo}
       onClick={onClick}
       className={`flex items-center gap-2 rounded-full border-[3px] px-4 py-1.5 text-sm font-bold transition-all ${
-        activo ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-white text-secundario hover:border-naranja/50'
+        activo ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-superficie text-secundario hover:border-naranja/50'
       }`}
     >
       {children}
@@ -66,8 +66,8 @@ function BotonSecundario({ children, peligro = false, ...props }) {
     <button
       type="button"
       {...props}
-      className={`rounded-2xl border-[3px] bg-white px-4 py-2 text-sm font-extrabold transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
-        peligro ? 'border-rosa/50 text-[#9d1745] hover:bg-rosa-suave' : 'border-naranja text-naranja-oscuro hover:bg-naranja-suave'
+      className={`rounded-2xl border-[3px] bg-superficie px-4 py-2 text-sm font-extrabold transition-all hover:-translate-y-0.5 disabled:cursor-not-allowed disabled:opacity-50 disabled:hover:translate-y-0 ${
+        peligro ? 'border-rosa/50 text-rosa-texto hover:bg-rosa-suave' : 'border-naranja text-naranja-oscuro hover:bg-naranja-suave'
       } ${props.className ?? ''}`}
     >
       {children}
@@ -91,7 +91,7 @@ function Confirmar({ confirmacion, onCerrar }) {
             rows={3}
             onChange={(e) => setMotivo(e.target.value)}
             placeholder="Ej.: no pudimos confirmar el permiso de funcionamiento."
-            className="campo w-full resize-none px-4 py-3 outline-none focus-visible:outline-none placeholder:text-[#9aa3a6]"
+            className="campo w-full resize-none px-4 py-3 outline-none focus-visible:outline-none placeholder:text-tenue"
           />
           <span className="mt-1 block text-right text-xs text-secundario">{motivo.length}/300</span>
         </label>
@@ -199,7 +199,7 @@ function Organizaciones({ onAviso, onConfirmar, version, onCambio }) {
       </div>
 
       {error ? (
-        <p className="mt-8 text-center text-[#9d1745]">{error}</p>
+        <p className="mt-8 text-center text-rosa-texto">{error}</p>
       ) : !datos ? (
         <div className="mt-6 grid gap-4 md:grid-cols-2">
           {[0, 1].map((i) => <div key={i} className="h-44 animate-pulse rounded-[20px] bg-borde/50" />)}
@@ -218,7 +218,7 @@ function Organizaciones({ onAviso, onConfirmar, version, onCambio }) {
           {datos.map((org, i) => (
             <li
               key={org.id_organizacion}
-              className="flex animate-aparecer flex-col rounded-[20px] border-[3px] border-borde bg-white p-5 transition-transform hover:-translate-y-1"
+              className="flex animate-aparecer flex-col rounded-[20px] border-[3px] border-borde bg-superficie p-5 transition-transform hover:-translate-y-1"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -228,7 +228,7 @@ function Organizaciones({ onAviso, onConfirmar, version, onCambio }) {
                 </div>
                 <span
                   className={`shrink-0 rounded-full px-3 py-1 text-sm font-bold ${
-                    org.verificada ? 'bg-menta-suave text-[#0b6b50]' : 'bg-amarillo-suave text-[#7a5200]'
+                    org.verificada ? 'bg-menta-suave text-menta-texto' : 'bg-amarillo-suave text-amarillo-texto'
                   }`}
                 >
                   {org.verificada ? 'Verificada' : 'Pendiente'}
@@ -316,11 +316,11 @@ function EditorRoles({ usuario, esYo, onGuardado, onAviso }) {
           <label
             key={r.valor}
             className={`flex cursor-pointer items-start gap-3 rounded-2xl border-[3px] p-3 transition-all ${
-              marcado ? 'border-naranja bg-naranja-suave' : 'border-borde bg-white hover:border-naranja/50'
+              marcado ? 'border-naranja bg-naranja-suave' : 'border-borde bg-superficie hover:border-naranja/50'
             } ${bloqueado ? 'cursor-not-allowed opacity-70' : ''}`}
           >
             <input type="checkbox" className="peer sr-only" checked={marcado} disabled={bloqueado} onChange={() => alternar(r.valor)} />
-            <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-[3px] transition ${marcado ? 'border-naranja bg-naranja' : 'border-borde bg-white'} peer-focus-visible:outline-3 peer-focus-visible:outline-naranja`}>
+            <span className={`mt-0.5 grid size-6 shrink-0 place-items-center rounded-lg border-[3px] transition ${marcado ? 'border-naranja bg-naranja' : 'border-borde bg-superficie'} peer-focus-visible:outline-3 peer-focus-visible:outline-naranja`}>
               <svg viewBox="0 0 16 16" className={`size-3.5 text-tinta transition ${marcado ? 'scale-100' : 'scale-0'}`} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                 <path d="m3.5 8.5 3 3 6-7" />
               </svg>
@@ -413,7 +413,7 @@ function Usuarios({ onAviso, onConfirmar, version, onCambio }) {
               setPagina(1);
             }}
             placeholder="Buscar por nombre, correo o teléfono"
-            className="h-12 w-full bg-transparent outline-none focus-visible:outline-none placeholder:text-[#9aa3a6]"
+            className="h-12 w-full bg-transparent outline-none focus-visible:outline-none placeholder:text-tenue"
           />
           {cargando && datos && <span className="size-4 shrink-0 rounded-full border-2 border-naranja/30 border-t-naranja animate-girar" aria-hidden="true" />}
         </label>
@@ -470,7 +470,7 @@ function Usuarios({ onAviso, onConfirmar, version, onCambio }) {
                           </p>
                           <p className="truncate text-sm text-secundario">
                             {u.correo}
-                            {!u.correo_verificado && <span className="ml-1 text-xs text-[#8a5a00]" title="Correo sin verificar">· sin verificar</span>}
+                            {!u.correo_verificado && <span className="ml-1 text-xs text-amarillo-texto" title="Correo sin verificar">· sin verificar</span>}
                           </p>
                         </div>
                       </div>
@@ -486,7 +486,7 @@ function Usuarios({ onAviso, onConfirmar, version, onCambio }) {
                       </div>
                     </td>
                     <td className="px-3 py-3">
-                      <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${u.activo ? 'text-[#0b6b50]' : 'text-[#9d1745]'}`}>
+                      <span className={`inline-flex items-center gap-1.5 text-sm font-bold ${u.activo ? 'text-menta-texto' : 'text-rosa-texto'}`}>
                         <span className={`size-2 rounded-full ${u.activo ? 'bg-menta' : 'bg-rosa'}`} />
                         {u.activo ? 'Activo' : 'Desactivado'}
                       </span>
@@ -594,7 +594,7 @@ export default function Administracion() {
           ? tarjetas.map((t, i) => (
               <article key={t.titulo} className="clay animate-aparecer p-5 transition-transform hover:-translate-y-1" style={{ animationDelay: `${100 + i * 60}ms` }}>
                 <p className="text-secundario">{t.titulo}</p>
-                <p className={`mt-1 font-titulo text-4xl font-black ${t.alerta ? 'text-[#d93a6e]' : ''}`}>{numero.format(t.valor)}</p>
+                <p className={`mt-1 font-titulo text-4xl font-black ${t.alerta ? 'text-rosa-fuerte' : ''}`}>{numero.format(t.valor)}</p>
               </article>
             ))
           : [0, 1, 2, 3].map((i) => <div key={i} className="h-28 animate-pulse rounded-[20px] bg-borde/50" />)}

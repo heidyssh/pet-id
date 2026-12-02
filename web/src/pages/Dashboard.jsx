@@ -64,11 +64,11 @@ function Contador({ valor }) {
 }
 
 const TONOS = {
-  rosa: 'bg-rosa-suave text-[#9d1745]',
-  menta: 'bg-menta-suave text-[#0b6b50]',
+  rosa: 'bg-rosa-suave text-rosa-texto',
+  menta: 'bg-menta-suave text-menta-texto',
   naranja: 'bg-naranja-suave text-naranja-oscuro',
-  morado: 'bg-[#ece4ff] text-[#5b3cc4]',
-  gris: 'bg-[#f1eeec] text-secundario',
+  morado: 'bg-lila-suave text-lila-texto',
+  gris: 'bg-gris-suave text-secundario',
 };
 
 function TarjetaKpi({ titulo, valor, etiqueta, tono, orden }) {
@@ -128,12 +128,12 @@ const ESTADOS = {
   extravio: {
     activo: { texto: 'Perdido', punto: 'bg-rosa' },
     resuelto: { texto: 'Reencontrado', punto: 'bg-menta' },
-    cancelado: { texto: 'Cancelado', punto: 'bg-[#c9c2bd]' },
+    cancelado: { texto: 'Cancelado', punto: 'bg-gris' },
   },
   avistamiento: {
     registrado: { texto: 'Avistado', punto: 'bg-amarillo' },
     revisado: { texto: 'Avistado · revisado', punto: 'bg-amarillo' },
-    descartado: { texto: 'Descartado', punto: 'bg-[#c9c2bd]' },
+    descartado: { texto: 'Descartado', punto: 'bg-gris' },
   },
 };
 
@@ -160,7 +160,7 @@ function Recientes({ items }) {
   return (
     <ul className="flex-1 divide-y-[3px] divide-borde/70">
       {items.map((r, i) => {
-        const estado = ESTADOS[r.tipo]?.[r.estado] ?? { texto: r.estado, punto: 'bg-[#c9c2bd]' };
+        const estado = ESTADOS[r.tipo]?.[r.estado] ?? { texto: r.estado, punto: 'bg-gris' };
         return (
           <li
             key={`${r.tipo}-${r.id}-${r.fecha}`}
@@ -225,7 +225,7 @@ function Interruptor({ activo, onClick, color, children }) {
       onClick={onClick}
       aria-pressed={activo}
       className={`flex items-center gap-2 rounded-full border-[3px] px-3 py-1 text-sm font-bold transition ${
-        activo ? 'border-borde bg-white text-tinta' : 'border-transparent bg-transparent text-secundario/70 line-through'
+        activo ? 'border-borde bg-superficie text-tinta' : 'border-transparent bg-transparent text-secundario/70 line-through'
       }`}
     >
       <span className={`size-2.5 rounded-full ${color}`} />
@@ -295,12 +295,12 @@ export default function Dashboard() {
             <span aria-hidden="true">·</span>
             <span
               key={destello}
-              className={`inline-flex items-center gap-1.5 text-sm font-bold ${enVivo ? 'text-[#0b6b50]' : 'text-secundario'} ${destello ? 'animate-aparecer' : ''}`}
+              className={`inline-flex items-center gap-1.5 text-sm font-bold ${enVivo ? 'text-menta-texto' : 'text-secundario'} ${destello ? 'animate-aparecer' : ''}`}
               title={enVivo ? 'Conectado: se actualiza solo cuando llegan reportes de la app' : 'Sin conexión en vivo'}
             >
               <span className="relative flex size-2.5">
                 {enVivo && <span className="absolute inline-flex size-full animate-ping rounded-full bg-menta opacity-75" />}
-                <span className={`relative inline-flex size-2.5 rounded-full ${enVivo ? 'bg-menta' : 'bg-[#c9c2bd]'}`} />
+                <span className={`relative inline-flex size-2.5 rounded-full ${enVivo ? 'bg-menta' : 'bg-gris'}`} />
               </span>
               {enVivo ? 'En vivo' : 'Sin conexión en vivo'}
               {datos && ` · actualizado ${hace(datos.periodo.generado_en)}`}
@@ -339,7 +339,7 @@ export default function Dashboard() {
 
       {error && !datos ? (
         <div className="clay mt-8 flex animate-aparecer flex-col items-center px-8 py-14 text-center">
-          <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-[#9d1745]">
+          <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-rosa-texto">
             <IconoAlerta className="size-8" />
           </div>
           <p className="mt-4 font-titulo text-xl font-extrabold">No pudimos cargar el dashboard</p>
@@ -368,7 +368,7 @@ export default function Dashboard() {
                 <h2 className="font-titulo text-2xl font-extrabold">Mapa de calor de extravíos</h2>
                 <div className="flex items-center gap-2 text-sm text-secundario">
                   Menos
-                  <span className="h-2.5 w-28 rounded-full bg-gradient-to-r from-[#ffd1aa] via-naranja to-[#D93A6E]" />
+                  <span className="h-2.5 w-28 rounded-full bg-gradient-to-r from-durazno via-naranja to-rosa-fuerte" />
                   Más
                 </div>
               </div>
@@ -395,7 +395,7 @@ export default function Dashboard() {
                       >
                         <IconoPin className="size-4 text-naranja-oscuro" />
                         {z.zona}
-                        <span className="rounded-full bg-rosa-suave px-2 text-xs text-[#9d1745]">{z.extravios}</span>
+                        <span className="rounded-full bg-rosa-suave px-2 text-xs text-rosa-texto">{z.extravios}</span>
                       </li>
                     ))}
                   </ul>

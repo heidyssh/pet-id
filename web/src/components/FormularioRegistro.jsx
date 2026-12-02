@@ -20,7 +20,7 @@ const SUGERENCIAS = {
 };
 
 const campoBase =
-  'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-[#9aa3a6] focus:border-naranja';
+  'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-tenue focus:border-naranja';
 
 // Crea (POST) o edita (PATCH) un registro clínico certificado por una organización verificada.
 export default function FormularioRegistro({ idMascota, organizaciones, registro, tipoInicial = 'vacuna', onGuardado }) {
@@ -68,7 +68,7 @@ export default function FormularioRegistro({ idMascota, organizaciones, registro
   return (
     <form onSubmit={guardar} noValidate className="space-y-5">
       {error && (
-        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-[#9d1745]">
+        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
           <IconoAlerta className="mt-0.5 size-5 shrink-0" />
           <p>{error}</p>
         </div>
@@ -97,7 +97,7 @@ export default function FormularioRegistro({ idMascota, organizaciones, registro
               className={`rounded-2xl border-[3px] px-3 py-2.5 text-sm font-bold transition-all ${
                 tipo === t.valor
                   ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm'
-                  : 'border-borde bg-white text-secundario hover:border-naranja/60'
+                  : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
               }`}
             >
               {t.texto}

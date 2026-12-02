@@ -1,3 +1,4 @@
+import BotonTema from '../components/BotonTema.jsx';
 import { useEffect, useRef, useState } from 'react';
 import { Link, Navigate, useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -71,7 +72,7 @@ function PanelMarca() {
           {MODULOS.map(({ icono: I, titulo, texto }, i) => (
             <li
               key={titulo}
-              className="group flex animate-aparecer items-center gap-4 rounded-[20px] border-[3px] border-white/50 bg-white/85 p-4 shadow-[6px_6px_0_rgb(45_52_54/0.12)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-0.5deg]"
+              className="group flex animate-aparecer items-center gap-4 rounded-[20px] border-[3px] border-superficie/50 bg-superficie/85 p-4 shadow-[6px_6px_0_rgb(45_52_54/0.12)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-0.5deg]"
               style={{ animationDelay: `${300 + i * 110}ms` }}
             >
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-naranja-suave text-naranja-oscuro transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
@@ -96,10 +97,10 @@ function PanelMarca() {
 function Aviso({ tipo = 'error', children, sacudir = 0 }) {
   const estilos =
     tipo === 'error'
-      ? 'border-rosa/40 bg-rosa-suave text-[#9d1745]'
+      ? 'border-rosa/40 bg-rosa-suave text-rosa-texto'
       : tipo === 'info'
-        ? 'border-amarillo bg-amarillo-suave text-[#7a5200]'
-        : 'border-menta/40 bg-menta-suave text-[#0b6b50]';
+        ? 'border-amarillo bg-amarillo-suave text-amarillo-texto'
+        : 'border-menta/40 bg-menta-suave text-menta-texto';
   const I = tipo === 'exito' ? IconoCheck : IconoAlerta;
   return (
     <div
@@ -245,7 +246,8 @@ export default function Login() {
   const detectarMayusculas = (e) => setMayusculas(e.getModifierState?.('CapsLock') ?? false);
 
   return (
-    <div className="flex min-h-screen">
+    <div className="relative flex min-h-screen">
+      <BotonTema compacto className="absolute right-5 top-5 z-10" />
       <PanelMarca />
 
       <main className="relative flex flex-1 items-center justify-center px-6 py-12 sm:px-10">
@@ -263,7 +265,7 @@ export default function Login() {
             <FormularioRecuperar correoInicial={correo} onVolver={() => setModo('login')} />
           ) : exito ? (
             <div className="clay animate-aparecer p-8 text-center">
-              <div className="mx-auto grid size-20 place-items-center rounded-full bg-menta-suave text-[#0b6b50] animate-respirar">
+              <div className="mx-auto grid size-20 place-items-center rounded-full bg-menta-suave text-menta-texto animate-respirar">
                 <IconoCheck className="size-10" />
               </div>
               <h1 className="mt-5 font-titulo text-3xl font-black">¡Hola, {exito.nombre}!</h1>
@@ -272,7 +274,7 @@ export default function Login() {
           ) : (
             <form onSubmit={enviar} noValidate className="space-y-6">
               <div className="animate-aparecer">
-                <span className="inline-flex items-center gap-2 rounded-full border-[3px] border-borde bg-white px-3 py-1 text-xs text-naranja-oscuro">
+                <span className="inline-flex items-center gap-2 rounded-full border-[3px] border-borde bg-superficie px-3 py-1 text-xs text-naranja-oscuro">
                   <IconoEscudo className="size-4" /> Una sola entrada para todo PetID
                 </span>
                 <h1 className="mt-5 font-titulo text-4xl font-black tracking-tight sm:text-5xl">¡Hola de nuevo!</h1>
@@ -340,7 +342,7 @@ export default function Login() {
                     onChange={(e) => setRecordar(e.target.checked)}
                     className="peer sr-only"
                   />
-                  <span className="grid size-6 place-items-center rounded-lg border-[3px] border-borde bg-white transition peer-checked:border-naranja peer-checked:bg-naranja peer-focus-visible:outline-3 peer-focus-visible:outline-naranja group-hover:border-naranja">
+                  <span className="grid size-6 place-items-center rounded-lg border-[3px] border-borde bg-superficie transition peer-checked:border-naranja peer-checked:bg-naranja peer-focus-visible:outline-3 peer-focus-visible:outline-naranja group-hover:border-naranja">
                     <svg viewBox="0 0 16 16" className={`size-3.5 text-tinta transition ${recordar ? 'scale-100' : 'scale-0'}`} fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
                       <path d="m3.5 8.5 3 3 6-7" />
                     </svg>
@@ -366,7 +368,7 @@ export default function Login() {
                 </div>
                 <Link
                   to="/registro"
-                  className="flex h-14 items-center justify-center rounded-[18px] border-[3px] border-naranja bg-white font-titulo text-lg font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5"
+                  className="flex h-14 items-center justify-center rounded-[18px] border-[3px] border-naranja bg-superficie font-titulo text-lg font-extrabold text-naranja-oscuro transition-all hover:-translate-y-0.5 hover:bg-naranja-suave active:translate-y-0.5"
                 >
                   Crear una cuenta
                 </Link>

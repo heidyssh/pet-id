@@ -37,7 +37,7 @@ const Campo = forwardRef(function Campo(
           id={id}
           aria-invalid={Boolean(error)}
           aria-describedby={mensaje ? idMensaje : undefined}
-          className="h-14 w-full min-w-0 bg-transparent text-base text-tinta outline-none placeholder:text-[#9aa3a6]"
+          className="h-14 w-full min-w-0 bg-transparent text-base text-tinta outline-none placeholder:text-tenue"
           {...props}
         />
         {accion}
@@ -45,7 +45,7 @@ const Campo = forwardRef(function Campo(
       {mensaje && (
         <p
           id={idMensaje}
-          className={`mt-2 animate-aparecer text-sm ${error ? 'text-error' : 'text-[#8a5a00]'}`}
+          className={`mt-2 animate-aparecer text-sm ${error ? 'text-error' : 'text-amarillo-texto'}`}
         >
           {mensaje}
         </p>

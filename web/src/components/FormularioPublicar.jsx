@@ -5,7 +5,7 @@ import { api } from '../lib/api.js';
 import { hoyIso } from '../lib/formato.js';
 
 const campoBase =
-  'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-[#9aa3a6] focus:border-naranja';
+  'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-tenue focus:border-naranja';
 
 function Opciones({ etiqueta, opciones, valor, onCambio }) {
   return (
@@ -21,7 +21,7 @@ function Opciones({ etiqueta, opciones, valor, onCambio }) {
             className={`rounded-2xl border-[3px] px-4 py-2 text-sm font-bold transition-all ${
               valor === o.valor
                 ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm'
-                : 'border-borde bg-white text-secundario hover:border-naranja/60'
+                : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
             }`}
           >
             {o.texto}
@@ -133,7 +133,7 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
   return (
     <form onSubmit={publicar} noValidate className="space-y-5">
       {error && (
-        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-[#9d1745]">
+        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
           <IconoAlerta className="mt-0.5 size-5 shrink-0" />
           <p>{error}</p>
         </div>
@@ -232,7 +232,7 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
           rows={4}
           onChange={(e) => setDescripcion(e.target.value)}
           placeholder="Personalidad, cómo se lleva con niños u otras mascotas, qué tipo de hogar necesita…"
-          className="campo w-full resize-y px-4 py-3 text-base outline-none placeholder:text-[#9aa3a6] focus:border-naranja"
+          className="campo w-full resize-y px-4 py-3 text-base outline-none placeholder:text-tenue focus:border-naranja"
         />
       </label>
 
