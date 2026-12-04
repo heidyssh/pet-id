@@ -7,8 +7,10 @@ plugins {
 
 android {
     namespace = "hn.petid.petid"
-    compileSdk = flutter.compileSdkVersion
-    ndkVersion = flutter.ndkVersion
+    // MapLibre y sus dependencias Android requieren compilar con API 36.
+    compileSdk = 36
+    // Se usa la versión más alta requerida por los plugins nativos.
+    ndkVersion = "28.2.13676358"
 
     compileOptions {
         sourceCompatibility = JavaVersion.VERSION_11
