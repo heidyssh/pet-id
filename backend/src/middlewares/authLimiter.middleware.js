@@ -1,17 +1,15 @@
 
 import { rateLimit } from 'express-rate-limit';
 
-const respuesta = {
-  success: false,
-  message: 'Demasiados intentos. Intentá nuevamente más tarde.',
-};
-
 export const registroLimiter = rateLimit({
   windowMs: 60 * 60 * 1000,
   limit: 5,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: respuesta,
+  message: {
+    success: false,
+    message: 'Se alcanzó el límite de registros. Intenta nuevamente dentro de una hora.',
+  },
 });
 
 export const loginLimiter = rateLimit({
@@ -20,5 +18,8 @@ export const loginLimiter = rateLimit({
   skipSuccessfulRequests: true,
   standardHeaders: 'draft-8',
   legacyHeaders: false,
-  message: respuesta,
+  message: {
+    success: false,
+    message: 'Demasiados intentos de inicio de sesión. Espera 15 minutos antes de intentarlo otra vez.',
+  },
 });

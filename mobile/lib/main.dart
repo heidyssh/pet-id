@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 
@@ -27,6 +29,14 @@ class PetIdApp extends StatefulWidget {
 class _PetIdAppState extends State<PetIdApp> {
   final _client = http.Client();
   late final _api = PetIdApi(_client);
+
+  @override
+  void initState() {
+    super.initState();
+    // Render empieza a despertar mientras la persona ve la bienvenida y
+    // completa sus datos, en vez de esperar hasta que pulse iniciar sesión.
+    unawaited(_api.warmUp());
+  }
 
   @override
   void dispose() {

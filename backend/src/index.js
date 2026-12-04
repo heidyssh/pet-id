@@ -15,6 +15,13 @@ async function iniciarServidor() {
     await verificarConexion();
 
     const servidor = createServer(app);
+    // Evita conexiones incompletas retenidas indefinidamente y mantiene las
+    // conexiones HTTPS reutilizables detrás del proxy de Render.
+    servidor.requestTimeout = 120_000;
+    servidor.keepAliveTimeout = 65_000;
+    servidor.headersTimeout = 66_000;
+    servidor.maxHeadersCount = 100;
+
     const io = new Server(servidor, {
       cors: {
         origin: env.FRONTEND_ORIGIN.split(',').map((origen) => origen.trim()),

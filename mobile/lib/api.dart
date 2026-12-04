@@ -1,4 +1,6 @@
+import 'dart:async';
 import 'dart:convert';
+import 'dart:io';
 
 import 'package:flutter/foundation.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
@@ -7,14 +9,37 @@ import 'package:http_parser/http_parser.dart';
 import 'package:image_picker/image_picker.dart';
 
 class ApiError implements Exception {
-  const ApiError(this.message, [this.status]);
+  const ApiError(this.message, [this.status, this.temporary = false]);
   final String message;
   final int? status;
+  final bool temporary;
 }
 
 class PetIdApi {
   PetIdApi(this.client);
   final http.Client client;
+  Future<void>? _warmingUp;
+
+  /// Despierta el backend gratuito al abrir la aplicación. Si ya existe una
+  /// comprobación en curso, todos esperan la misma solicitud.
+  Future<void> warmUp() {
+    final current = _warmingUp;
+    if (current != null) return current;
+    final future = _runWarmUp();
+    _warmingUp = future;
+    return future.whenComplete(() {
+      if (identical(_warmingUp, future)) _warmingUp = null;
+    });
+  }
+
+  Future<void> _runWarmUp() async {
+    try {
+      await request('GET', '/health');
+    } catch (_) {
+      // El arranque no se bloquea: la siguiente acción mostrará un mensaje
+      // específico si la conexión continúa sin estar disponible.
+    }
+  }
 
   Uri _uri(String path) {
     const configured = String.fromEnvironment('PETID_API_URL');
@@ -98,16 +123,59 @@ class PetIdApi {
     }
     request.headers['Accept'] = 'application/json';
     if (token != null) request.headers['Authorization'] = 'Bearer $token';
-    final response = await client
-        .send(request)
-        .then(http.Response.fromStream)
-        // Render puede tardar cerca de un minuto en despertar una instancia
-        // gratuita. La primera solicitud no debe fallar antes de que responda.
-        .timeout(Duration(seconds: photo == null ? 75 : 120));
+    final http.Response response;
+    try {
+      response = await client
+          .send(request)
+          .then(http.Response.fromStream)
+          // Render puede tardar cerca de un minuto en despertar una instancia
+          // gratuita. La primera solicitud no debe fallar antes de que responda.
+          .timeout(Duration(seconds: photo == null ? 75 : 120));
+    } on TimeoutException {
+      throw const ApiError(
+        'PetID está tardando en iniciar. Espera un momento e inténtalo de nuevo.',
+        null,
+        true,
+      );
+    } on HandshakeException {
+      throw const ApiError(
+        'No pudimos establecer una conexión segura con PetID. Revisa la fecha y hora del celular.',
+        null,
+        true,
+      );
+    } on SocketException {
+      throw const ApiError(
+        'No hay conexión con PetID. Revisa tu internet e inténtalo de nuevo.',
+        null,
+        true,
+      );
+    } on http.ClientException {
+      throw const ApiError(
+        'No pudimos comunicarnos con PetID. Revisa tu conexión e inténtalo de nuevo.',
+        null,
+        true,
+      );
+    }
+    if (response.statusCode == 502 ||
+        response.statusCode == 503 ||
+        response.statusCode == 504) {
+      throw ApiError(
+        'PetID se está preparando. Espera unos segundos e inténtalo de nuevo.',
+        response.statusCode,
+        true,
+      );
+    }
     final Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(response.bodyBytes));
     } on FormatException {
+      if (response.statusCode >= 500) {
+        throw ApiError(
+          'PetID no está disponible temporalmente. Inténtalo de nuevo en unos minutos.',
+          response.statusCode,
+          true,
+        );
+      }
       throw ApiError(
         'PetID devolvió una respuesta inesperada.',
         response.statusCode,
@@ -225,7 +293,9 @@ class Session extends ChangeNotifier {
           restoreError = 'No se pudo borrar la sesión vencida.';
         }
       } else {
-        restoreError = 'No se pudo recuperar tu sesión.';
+        restoreError = error.temporary
+            ? error.message
+            : 'No se pudo recuperar tu sesión.';
       }
     } catch (_) {
       restoreError = 'No se pudo recuperar tu sesión.';

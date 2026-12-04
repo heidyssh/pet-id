@@ -16,6 +16,49 @@ let renovacionEnCurso = null;
 let alExpirar = () => {};
 const CLAVE_MARCADOR = 'petid.web.activa';
 const CLAVE_ANTERIOR = 'petid.web.sesion';
+const TIEMPO_ESPERA_MS = 75_000;
+
+async function petFetch(url, opciones = {}) {
+  const controlador = new AbortController();
+  const temporizador = setTimeout(() => controlador.abort(), TIEMPO_ESPERA_MS);
+  try {
+    return await fetch(url, { ...opciones, signal: controlador.signal });
+  } catch (error) {
+    if (error?.name === 'AbortError') {
+      throw new ErrorApi(
+        'PetID está tardando en iniciar. Espera un momento e intenta nuevamente.',
+        0
+      );
+    }
+    throw new ErrorApi(
+      'No pudimos conectar con PetID. Revisa tu conexión e intenta nuevamente.',
+      0
+    );
+  } finally {
+    clearTimeout(temporizador);
+  }
+}
+
+function validarDisponibilidad(respuesta) {
+  if ([502, 503, 504].includes(respuesta.status)) {
+    throw new ErrorApi(
+      'PetID se está preparando. Espera unos segundos e intenta nuevamente.',
+      respuesta.status
+    );
+  }
+}
+
+export async function prepararApi() {
+  try {
+    const respuesta = await petFetch(`${API_URL}/health`, {
+      headers: { 'X-PetID-Client': 'web' },
+    });
+    validarDisponibilidad(respuesta);
+  } catch {
+    // La interfaz abre de inmediato; cualquier acción posterior presentará
+    // el mensaje específico si el servicio continúa sin responder.
+  }
+}
 
 // Elimina sesiones de versiones anteriores que guardaban tokens en el navegador.
 try {
@@ -55,7 +98,7 @@ export function alExpirarSesion(callback) {
 }
 
 async function renovarTokens() {
-  renovacionEnCurso ??= fetch(`${API_URL}/sesiones/renovar`, {
+  renovacionEnCurso ??= petFetch(`${API_URL}/sesiones/renovar`, {
     method: 'POST',
     credentials: 'include',
     headers: {
@@ -65,6 +108,7 @@ async function renovarTokens() {
     body: '{}',
   })
     .then(async (respuesta) => {
+      validarDisponibilidad(respuesta);
       const cuerpo = await respuesta.json().catch(() => ({}));
       if (!respuesta.ok) {
         throw new ErrorApi(cuerpo.message ?? 'Sesión expirada', respuesta.status);
@@ -102,17 +146,13 @@ export async function api(ruta, { metodo = 'GET', cuerpo, autenticado = true, re
   if (cuerpo !== undefined && !esFormulario) cabeceras['Content-Type'] = 'application/json';
   if (autenticado && accessToken) cabeceras.Authorization = `Bearer ${accessToken}`;
 
-  let respuesta;
-  try {
-    respuesta = await fetch(`${API_URL}${ruta}`, {
-      method: metodo,
-      credentials: 'include',
-      headers: cabeceras,
-      body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
-    });
-  } catch {
-    throw new ErrorApi('No pudimos conectar con PetID. Revisa tu conexión e intenta de nuevo.', 0);
-  }
+  const respuesta = await petFetch(`${API_URL}${ruta}`, {
+    method: metodo,
+    credentials: 'include',
+    headers: cabeceras,
+    body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
+  });
+  validarDisponibilidad(respuesta);
 
   if (respuesta.status === 401 && autenticado && reintento) {
     try {

@@ -26,6 +26,9 @@ String _errorMessage(Object error) => switch (error) {
     'No se pudo completar la acción. Verifica la conexión e inténtalo de nuevo.',
 };
 
+bool _isTemporaryError(Object error) =>
+    error is TimeoutException || error is ApiError && error.temporary;
+
 String? _required(String? value) =>
     value == null || value.trim().isEmpty ? 'Completa este campo.' : null;
 
@@ -71,53 +74,53 @@ class _PasswordRequirements extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-        animation: Listenable.merge([
-          controller,
-          focusNode,
-          if (confirmController != null) confirmController!,
-        ]),
-        builder: (context, _) {
-          final password = controller.text;
-          if (!focusNode.hasFocus && password.isEmpty) {
-            return const SizedBox.shrink();
-          }
-          final confirmation = confirmController?.text ?? '';
-          final started = password.isNotEmpty;
-          final requirements = <(String, bool)>[
-            ('Al menos 8 caracteres', password.length >= 8),
-            ('Una mayúscula', RegExp(r'[A-Z]').hasMatch(password)),
-            ('Una minúscula', RegExp(r'[a-z]').hasMatch(password)),
-            ('Un número', RegExp(r'[0-9]').hasMatch(password)),
-            (
-              'Al menos un símbolo: #, \$, -, @ o !',
-              RegExp(r'[^\p{L}\p{N}\s]', unicode: true).hasMatch(password),
-            ),
-            if (confirmController != null)
-              (
-                'Escrita igual en Confirmar contraseña',
-                confirmation.isNotEmpty && confirmation == password,
-              ),
-          ];
-          return Semantics(
-            liveRegion: true,
-            label: 'Requisitos de contraseña',
-            child: Padding(
-              padding: const EdgeInsets.fromLTRB(4, 2, 4, 18),
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.stretch,
-                children: [
-                  for (final requirement in requirements)
-                    _PasswordRequirementChip(
-                      label: requirement.$1,
-                      valid: requirement.$2,
-                      started: started,
-                    ),
-                ],
-              ),
-            ),
-          );
-        },
+    animation: Listenable.merge([
+      controller,
+      focusNode,
+      if (confirmController != null) confirmController!,
+    ]),
+    builder: (context, _) {
+      final password = controller.text;
+      if (!focusNode.hasFocus && password.isEmpty) {
+        return const SizedBox.shrink();
+      }
+      final confirmation = confirmController?.text ?? '';
+      final started = password.isNotEmpty;
+      final requirements = <(String, bool)>[
+        ('Al menos 8 caracteres', password.length >= 8),
+        ('Una mayúscula', RegExp(r'[A-Z]').hasMatch(password)),
+        ('Una minúscula', RegExp(r'[a-z]').hasMatch(password)),
+        ('Un número', RegExp(r'[0-9]').hasMatch(password)),
+        (
+          'Al menos un símbolo: #, \$, -, @ o !',
+          RegExp(r'[^\p{L}\p{N}\s]', unicode: true).hasMatch(password),
+        ),
+        if (confirmController != null)
+          (
+            'Escrita igual en Confirmar contraseña',
+            confirmation.isNotEmpty && confirmation == password,
+          ),
+      ];
+      return Semantics(
+        liveRegion: true,
+        label: 'Requisitos de contraseña',
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(4, 2, 4, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              for (final requirement in requirements)
+                _PasswordRequirementChip(
+                  label: requirement.$1,
+                  valid: requirement.$2,
+                  started: started,
+                ),
+            ],
+          ),
+        ),
       );
+    },
+  );
 }
 
 class _PasswordRequirementChip extends StatelessWidget {
@@ -250,7 +253,7 @@ abstract class _FormState<T extends StatefulWidget> extends State<T> {
         showPetToast(
           context,
           message,
-          type: exception is TimeoutException
+          type: _isTemporaryError(exception)
               ? PetToastType.warning
               : PetToastType.error,
         );
@@ -759,7 +762,11 @@ class _AccountFormState extends _FormState<AccountForm> {
         if (error case final message?) accountError(context, message),
         const SizedBox(height: 12),
         AccountButton(
-          busy ? 'Un momento…' : submitLabel,
+          busy
+              ? register
+                    ? 'Creando tu cuenta…'
+                    : 'Conectando con PetID…'
+              : submitLabel,
           loading: busy,
           onPressed: busy ? null : _submitValidated,
         ),

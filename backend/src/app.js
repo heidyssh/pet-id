@@ -108,6 +108,7 @@ app.use(
 // ==========================================
 
 app.get('/api/health', (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
   return res.status(200).json({
     success: true,
     message: 'API PetID funcionando correctamente',
