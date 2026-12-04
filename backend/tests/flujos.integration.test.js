@@ -19,7 +19,9 @@ import { crearOrganizacion, guardarMembresia, verificarOrganizacion } from '../s
 import {
   crearRegistroClinico, crearRegistroClinicoPropio, historialDeMascota,
 } from '../src/services/historial.service.js';
-import { crearPublicacion, solicitarAdopcion, revisarSolicitud } from '../src/services/adopcion.service.js';
+import {
+  crearPublicacion, listarPublicaciones, solicitarAdopcion, revisarSolicitud,
+} from '../src/services/adopcion.service.js';
 import {
   actualizarUbicacionAlertas, obtenerUbicacionAlertas,
 } from '../src/services/alertaUbicacion.service.js';
@@ -27,7 +29,7 @@ import { registrarDispositivoPush, eliminarDispositivoPush } from '../src/servic
 import { extraviosCercanos, avistamientosCercanos } from '../src/services/geografia.service.js';
 
 const sufijo = `${Date.now()}-${Math.random().toString(16).slice(2)}`;
-const correos = [`prueba-a-${sufijo}@petid.local`, `prueba-b-${sufijo}@petid.local`];
+const correos = ['a', 'b', 'c', 'd'].map((letra) => `prueba-${letra}-${sufijo}@petid.local`);
 const archivos = [];
 let usuarios = [];
 let servidor;
@@ -192,7 +194,7 @@ try {
       true,
       true
     ),
-    /(reconocimiento visual no está disponible|proveedor de detección visual no está configurado)/i
+    /(reconocimiento visual no está disponible|proveedor de detección visual no está configurado|no se detectó claramente un perro o gato)/i
   );
   assert.equal(
     await modelos.FotoMascota.count({ where: { id_mascota: mascota.id_mascota } }),
@@ -235,6 +237,13 @@ try {
   }
 
   await resolverExtravio(reporte.id_reporte, usuarios[0].id_usuario);
+  await assert.rejects(
+    () => crearPublicacion({
+      id_mascota: mascota.id_mascota,
+      descripcion: 'Intento de publicación personal fuera de un refugio.',
+    }, usuarios[0].id_usuario),
+    /Solo un refugio verificado puede publicar/i
+  );
   const organizacion = await crearOrganizacion({ nombre: 'Veterinaria de prueba', tipo: 'veterinaria', cargo: 'administrador' }, usuarios[0].id_usuario);
   await verificarOrganizacion(String(organizacion.id_organizacion), true);
   const rolVeterinario = await modelos.Rol.findOne({ where: { nombre: 'personal_veterinario' } });
@@ -249,6 +258,14 @@ try {
   assert.ok(await modelos.UsuarioRol.findOne({
     where: { id_usuario: usuarios[1].id_usuario, id_rol: rolVeterinario.id_rol },
   }));
+  await assert.rejects(
+    () => crearPublicacion({
+      id_mascota: mascota.id_mascota,
+      id_organizacion: organizacion.id_organizacion,
+      descripcion: 'Una veterinaria no debe publicar en el portal de refugios.',
+    }, usuarios[0].id_usuario),
+    /Solo un refugio verificado puede publicar/i
+  );
   await crearRegistroClinico({ tipo_registro: 'vacuna', descripcion: 'Vacuna de prueba', fecha_aplicacion: '2026-11-11' }, mascota.id_mascota, organizacion, usuarios[0].id_usuario);
   const registroPropio = await crearRegistroClinicoPropio({
     tipo_registro: 'desparasitacion',
@@ -267,10 +284,45 @@ try {
   const historial = await historialDeMascota(String(mascota.id_mascota), usuarios[0].id_usuario);
   assert.equal(historial.items.length, 2);
 
-  const publicacion = await crearPublicacion({ id_mascota: mascota.id_mascota, descripcion: 'Mascota de prueba disponible para un hogar responsable.' }, usuarios[0].id_usuario);
+  const refugio = await crearOrganizacion({ nombre: 'Refugio de prueba', tipo: 'refugio', cargo: 'administrador' }, usuarios[0].id_usuario);
+  await verificarOrganizacion(String(refugio.id_organizacion), true);
+  await guardarMembresia(refugio.id_organizacion, {
+    id_usuario: usuarios[3].id_usuario,
+    cargo: 'encargado',
+    activo: true,
+  });
+  const rolRefugio = await modelos.Rol.findOne({ where: { nombre: 'personal_refugio' } });
+  assert.ok(await modelos.UsuarioRol.findOne({
+    where: { id_usuario: usuarios[3].id_usuario, id_rol: rolRefugio.id_rol },
+  }));
+
+  const publicacion = await crearPublicacion({
+    id_mascota: mascota.id_mascota,
+    id_organizacion: refugio.id_organizacion,
+    descripcion: 'Mascota de prueba disponible para un hogar responsable.',
+  }, usuarios[0].id_usuario);
+  assert.ok((await listarPublicaciones()).some(
+    (item) => String(item.id_publicacion) === String(publicacion.id_publicacion)
+  ));
   const solicitud = await solicitarAdopcion(publicacion.id_publicacion, usuarios[1].id_usuario, 'Solicitud de prueba');
-  await revisarSolicitud(solicitud.id_solicitud, usuarios[0].id_usuario, 'aprobada');
+  const otraSolicitud = await solicitarAdopcion(publicacion.id_publicacion, usuarios[2].id_usuario, 'Otra familia interesada');
+  // Cualquier integrante activo del mismo refugio puede atender la solicitud,
+  // no solamente quien registró la ficha del animal.
+  await revisarSolicitud(solicitud.id_solicitud, usuarios[3].id_usuario, 'aprobada');
   assert.equal((await publicacion.reload()).estado, 'cerrada');
+  assert.equal((await otraSolicitud.reload()).estado, 'rechazada');
+  assert.equal((await mascota.reload()).id_dueno, usuarios[1].id_usuario);
+  assert.ok(await modelos.Notificacion.findOne({
+    where: {
+      id_usuario: usuarios[2].id_usuario,
+      tipo: 'solicitud_adopcion_actualizada',
+    },
+  }), 'Las otras familias deben recibir el cambio de estado');
+
+  await verificarOrganizacion(String(refugio.id_organizacion), false);
+  assert.equal(await modelos.UsuarioRol.count({
+    where: { id_usuario: usuarios[3].id_usuario, id_rol: rolRefugio.id_rol },
+  }), 0, 'Al retirar la verificación no debe quedar un rol de panel obsoleto');
 
   console.log('Flujo integrado PetID: OK');
 } finally {
@@ -295,7 +347,7 @@ try {
     await modelos.Coincidencia.destroy({ where: { id_avistamiento: avistamientos.map((item) => item.id_avistamiento) } });
     await modelos.Avistamiento.destroy({ where: { id_usuario: ids } });
     await modelos.UsuarioOrganizacion.destroy({ where: { id_usuario: ids } });
-    await modelos.Organizacion.destroy({ where: { nombre: 'Veterinaria de prueba' } });
+    await modelos.Organizacion.destroy({ where: { nombre: ['Veterinaria de prueba', 'Refugio de prueba'] } });
     await modelos.SesionUsuario.destroy({ where: { id_usuario: ids } });
     await modelos.UsuarioRol.destroy({ where: { id_usuario: ids } });
     await modelos.Usuario.destroy({ where: { id_usuario: ids } });

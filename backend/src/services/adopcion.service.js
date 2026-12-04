@@ -23,21 +23,22 @@ const incluirPublicacion = [
 
 async function puedeGestionar(publicacion, idUsuario, transaction) {
   const mascota = await Mascota.findByPk(publicacion.id_mascota, { transaction });
-  if (!mascota || String(mascota.id_dueno) !== String(idUsuario)) {
-    throw new AppError('Publicacion no encontrada', 404);
-  }
+  if (!mascota) throw new AppError('Publicacion no encontrada', 404);
+
   if (publicacion.id_organizacion) {
     const membresia = await UsuarioOrganizacion.findOne({
       where: { id_usuario: idUsuario, id_organizacion: publicacion.id_organizacion, activo: true },
       transaction,
     });
     const organizacion = membresia && await Organizacion.findOne({
-      where: { id_organizacion: publicacion.id_organizacion, verificada: true },
+      where: { id_organizacion: publicacion.id_organizacion, tipo: 'refugio', verificada: true },
       transaction,
     });
     if (!membresia || !organizacion) {
       throw new AppError('Publicacion no encontrada', 404);
     }
+  } else if (String(mascota.id_dueno) !== String(idUsuario)) {
+    throw new AppError('Publicacion no encontrada', 404);
   }
   return mascota;
 }
@@ -48,14 +49,17 @@ export async function crearPublicacion(datos, idUsuario) {
     if (!mascota) throw new AppError('Mascota no encontrada', 404);
     const autorizado = String(mascota.id_dueno) === String(idUsuario);
     if (!autorizado) throw new AppError('Mascota no encontrada', 404);
-    if (datos.id_organizacion) {
-      const organizacion = await Organizacion.findOne({
-        where: { id_organizacion: datos.id_organizacion, verificada: true }, transaction,
-      });
-      const membresia = organizacion && await UsuarioOrganizacion.findOne({
-        where: { id_usuario: idUsuario, id_organizacion: datos.id_organizacion, activo: true }, transaction,
-      });
-      if (!organizacion || !membresia) throw new AppError('Organización no disponible', 403);
+    if (!datos.id_organizacion) {
+      throw new AppError('Solo un refugio verificado puede publicar mascotas en adopción', 403);
+    }
+    const organizacion = await Organizacion.findOne({
+      where: { id_organizacion: datos.id_organizacion, tipo: 'refugio', verificada: true }, transaction,
+    });
+    const membresia = organizacion && await UsuarioOrganizacion.findOne({
+      where: { id_usuario: idUsuario, id_organizacion: datos.id_organizacion, activo: true }, transaction,
+    });
+    if (!organizacion || !membresia) {
+      throw new AppError('Solo un refugio verificado puede publicar mascotas en adopción', 403);
     }
     if (mascota.estado === 'perdido') throw new AppError('Una mascota perdida no puede publicarse en adopción', 409);
     try {
@@ -76,7 +80,12 @@ export async function crearPublicacion(datos, idUsuario) {
 
 export async function listarPublicaciones() {
   return PublicacionAdopcion.findAll({
-    where: { estado: 'disponible' }, include: incluirPublicacion,
+    where: {
+      estado: 'disponible',
+      '$organizacion.verificada$': true,
+      '$organizacion.tipo$': 'refugio',
+    },
+    include: incluirPublicacion,
     order: [['fecha_publicacion', 'DESC']],
   });
 }
@@ -84,7 +93,13 @@ export async function listarPublicaciones() {
 export async function detallePublicacion(idPublicacion) {
   if (!validarIdPositivo(idPublicacion)) throw new AppError('Identificador inválido', 400);
   const item = await PublicacionAdopcion.findOne({
-    where: { id_publicacion: idPublicacion, estado: 'disponible' }, include: incluirPublicacion,
+    where: {
+      id_publicacion: idPublicacion,
+      estado: 'disponible',
+      '$organizacion.verificada$': true,
+      '$organizacion.tipo$': 'refugio',
+    },
+    include: incluirPublicacion,
   });
   if (!item) throw new AppError('Publicación no encontrada', 404);
   return item;
@@ -133,18 +148,46 @@ export async function solicitudesPublicacion(idPublicacion, idUsuario) {
 }
 
 export async function revisarSolicitud(idSolicitud, idUsuario, estado) {
-  const solicitud = await sequelize.transaction(async (transaction) => {
+  return sequelize.transaction(async (transaction) => {
     const solicitud = await SolicitudAdopcion.findByPk(idSolicitud, { transaction, lock: transaction.LOCK.UPDATE });
     if (!solicitud) throw new AppError('Solicitud no encontrada', 404);
     const publicacion = await PublicacionAdopcion.findByPk(solicitud.id_publicacion, { transaction, lock: transaction.LOCK.UPDATE });
     await puedeGestionar(publicacion, idUsuario, transaction);
     if (solicitud.estado !== 'pendiente' || publicacion.estado !== 'disponible') throw new AppError('La solicitud ya no puede revisarse', 409);
     await solicitud.update({ estado }, { transaction });
+
+    await crearNotificacion({
+      id_usuario: solicitud.id_usuario,
+      tipo: 'solicitud_adopcion_actualizada',
+      titulo: 'Solicitud de adopción actualizada',
+      mensaje: `Tu solicitud fue ${estado}.`,
+      datos: { id_solicitud: solicitud.id_solicitud, estado },
+    }, transaction);
+
     if (estado === 'aprobada') {
+      const solicitudesRechazadas = await SolicitudAdopcion.findAll({
+        where: {
+          id_publicacion: publicacion.id_publicacion,
+          id_solicitud: { [Op.ne]: solicitud.id_solicitud },
+          estado: 'pendiente',
+        },
+        attributes: ['id_solicitud', 'id_usuario'],
+        transaction,
+        lock: transaction.LOCK.UPDATE,
+      });
       await PublicacionAdopcion.update({ estado: 'cerrada' }, { where: { id_publicacion: publicacion.id_publicacion }, transaction });
       await SolicitudAdopcion.update({ estado: 'rechazada' }, {
         where: { id_publicacion: publicacion.id_publicacion, id_solicitud: { [Op.ne]: solicitud.id_solicitud }, estado: 'pendiente' }, transaction,
       });
+      for (const rechazada of solicitudesRechazadas) {
+        await crearNotificacion({
+          id_usuario: rechazada.id_usuario,
+          tipo: 'solicitud_adopcion_actualizada',
+          titulo: 'Solicitud de adopción actualizada',
+          mensaje: 'La mascota fue adoptada por otra familia.',
+          datos: { id_solicitud: rechazada.id_solicitud, estado: 'rechazada' },
+        }, transaction);
+      }
       // La mascota pasa a su nueva familia: aparece en la app del adoptante.
       await Mascota.update(
         { id_dueno: solicitud.id_usuario, estado: 'a_salvo' },
@@ -153,16 +196,6 @@ export async function revisarSolicitud(idSolicitud, idUsuario, estado) {
     }
     return solicitud;
   });
-
-  await crearNotificacion({
-    id_usuario: solicitud.id_usuario,
-    tipo: 'solicitud_adopcion_actualizada',
-    titulo: 'Solicitud de adopción actualizada',
-    mensaje: `Tu solicitud fue ${estado}.`,
-    datos: { id_solicitud: solicitud.id_solicitud, estado },
-  });
-
-  return solicitud;
 }
 
 export async function cancelarSolicitud(idSolicitud, idUsuario) {
@@ -178,9 +211,24 @@ export async function cerrarPublicacion(idPublicacion, idUsuario, estado) {
     if (!publicacion) throw new AppError('Publicación no encontrada', 404);
     const mascota = await puedeGestionar(publicacion, idUsuario, transaction);
     if (publicacion.estado !== 'disponible') throw new AppError('La publicación ya está cerrada', 409);
+    const pendientes = await SolicitudAdopcion.findAll({
+      where: { id_publicacion: idPublicacion, estado: 'pendiente' },
+      attributes: ['id_solicitud', 'id_usuario'],
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
     await publicacion.update({ estado }, { transaction });
     await SolicitudAdopcion.update({ estado: 'rechazada' }, { where: { id_publicacion: idPublicacion, estado: 'pendiente' }, transaction });
     await mascota.update({ estado: 'a_salvo' }, { transaction });
+    for (const solicitud of pendientes) {
+      await crearNotificacion({
+        id_usuario: solicitud.id_usuario,
+        tipo: 'solicitud_adopcion_actualizada',
+        titulo: 'Publicación de adopción cerrada',
+        mensaje: 'La publicación ya no está disponible.',
+        datos: { id_solicitud: solicitud.id_solicitud, estado: 'rechazada' },
+      }, transaction);
+    }
     return publicacion;
   });
 }

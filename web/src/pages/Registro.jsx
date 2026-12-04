@@ -47,7 +47,7 @@ function Elegir() {
     {
       ruta: '/registro/organizacion',
       titulo: 'Veterinaria o refugio',
-      texto: 'Para gestionar expedientes, vacunas, adopciones y reportes.',
+      texto: 'Veterinarias para expedientes clínicos; refugios para adopciones. Ambos pueden consultar reportes.',
       chips: [
         { texto: 'Requiere verificación', clase: 'bg-rosa-suave text-rosa-texto' },
       ],

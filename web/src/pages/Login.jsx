@@ -35,7 +35,7 @@ const HUELLAS = [
 
 const MODULOS = [
   { icono: IconoPin, titulo: 'Ciudadanos', texto: 'Mascotas, reportes y alertas.' },
-  { icono: IconoCarpeta, titulo: 'Veterinarias y refugios', texto: 'Expedientes, vacunas y adopciones.' },
+  { icono: IconoCarpeta, titulo: 'Aliados verificados', texto: 'Clínica para veterinarias y adopciones para refugios.' },
   { icono: IconoCorazon, titulo: 'Administración', texto: 'Organizaciones y reportes.' },
 ];
 

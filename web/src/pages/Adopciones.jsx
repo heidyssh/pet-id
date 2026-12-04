@@ -239,7 +239,7 @@ export default function Adopciones() {
 
       {datos && !puedeGestionar && (
         <p className="mt-6 animate-aparecer rounded-2xl border-[3px] border-dashed border-borde bg-superficie px-5 py-4 text-secundario">
-          Estás en modo consulta. Solo el personal de un refugio o veterinaria verificado puede publicar animales y aprobar solicitudes.
+          Estás en modo consulta. Solo el personal de un refugio verificado puede publicar animales y revisar solicitudes.
         </p>
       )}
 

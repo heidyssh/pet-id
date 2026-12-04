@@ -1,3 +1,4 @@
+import { Op } from 'sequelize';
 import { sequelize } from '../config/sequelize.js';
 import {
   Organizacion,
@@ -10,6 +11,46 @@ import { ROLES } from '../constants/roles.js';
 import { AppError } from '../utils/AppError.js';
 import { validarIdPositivo } from '../utils/ubicacion.js';
 import { enviarCorreo } from './email.service.js';
+
+const rolPorTipo = (tipo) => tipo === 'veterinaria'
+  ? ROLES.PERSONAL_VETERINARIO
+  : ROLES.PERSONAL_REFUGIO;
+
+// Los roles del panel reflejan membresías activas en organizaciones verificadas.
+// Así una cuenta no queda apuntando a un panel inaccesible cuando se retira una
+// verificación o una persona deja de pertenecer a la organización.
+async function sincronizarRolOrganizacion(idUsuario, tipo, transaction) {
+  const rol = await Rol.findOne({ where: { nombre: rolPorTipo(tipo) }, transaction });
+  if (!rol) return;
+
+  const organizaciones = await Organizacion.findAll({
+    where: { tipo, verificada: true },
+    attributes: ['id_organizacion'],
+    transaction,
+  });
+  const ids = organizaciones.map(({ id_organizacion }) => id_organizacion);
+  const tieneAcceso = ids.length > 0 && await UsuarioOrganizacion.count({
+    where: {
+      id_usuario: idUsuario,
+      id_organizacion: { [Op.in]: ids },
+      activo: true,
+    },
+    transaction,
+  }) > 0;
+
+  if (tieneAcceso) {
+    await UsuarioRol.findOrCreate({
+      where: { id_usuario: idUsuario, id_rol: rol.id_rol },
+      defaults: { id_usuario: idUsuario, id_rol: rol.id_rol },
+      transaction,
+    });
+  } else {
+    await UsuarioRol.destroy({
+      where: { id_usuario: idUsuario, id_rol: rol.id_rol },
+      transaction,
+    });
+  }
+}
 
 export async function crearOrganizacion(datos, idUsuario) {
   return sequelize.transaction((transaction) =>
@@ -65,19 +106,7 @@ export async function guardarMembresia(idOrganizacion, datos) {
       activo: datos.activo,
     }, { transaction });
 
-    if (datos.activo && organizacion.verificada) {
-      const nombreRol = organizacion.tipo === 'veterinaria'
-        ? ROLES.PERSONAL_VETERINARIO
-        : ROLES.PERSONAL_REFUGIO;
-      const rol = await Rol.findOne({ where: { nombre: nombreRol }, transaction });
-      if (rol) {
-        await UsuarioRol.findOrCreate({
-          where: { id_usuario: datos.id_usuario, id_rol: rol.id_rol },
-          defaults: { id_usuario: datos.id_usuario, id_rol: rol.id_rol },
-          transaction,
-        });
-      }
-    }
+    await sincronizarRolOrganizacion(datos.id_usuario, organizacion.tipo, transaction);
 
     return membresia;
   });
@@ -106,27 +135,13 @@ export async function verificarOrganizacion(idOrganizacion, verificada) {
 
     estabaVerificada = organizacion.verificada;
     await organizacion.update({ verificada }, { transaction });
-
-    if (verificada) {
-      const nombreRol = organizacion.tipo === 'veterinaria'
-        ? ROLES.PERSONAL_VETERINARIO
-        : ROLES.PERSONAL_REFUGIO;
-      const rol = await Rol.findOne({ where: { nombre: nombreRol }, transaction });
-      const membresias = await UsuarioOrganizacion.findAll({
-        where: { id_organizacion: idOrganizacion, activo: true },
-        attributes: ['id_usuario'],
-        transaction,
-      });
-
-      if (rol && membresias.length) {
-        await UsuarioRol.bulkCreate(
-          membresias.map(({ id_usuario }) => ({
-            id_usuario,
-            id_rol: rol.id_rol,
-          })),
-          { transaction, ignoreDuplicates: true }
-        );
-      }
+    const membresias = await UsuarioOrganizacion.findAll({
+      where: { id_organizacion: idOrganizacion },
+      attributes: ['id_usuario'],
+      transaction,
+    });
+    for (const { id_usuario } of membresias) {
+      await sincronizarRolOrganizacion(id_usuario, organizacion.tipo, transaction);
     }
 
     return organizacion;

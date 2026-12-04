@@ -4,7 +4,7 @@ const id = z.union([z.number().int().positive().safe(), z.string().regex(/^[1-9]
 
 export const crearPublicacionSchema = z.strictObject({
   id_mascota: id,
-  id_organizacion: id.nullable().optional(),
+  id_organizacion: id,
   descripcion: z.string().trim().min(10).max(5000),
 });
 
