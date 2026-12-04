@@ -101,7 +101,9 @@ class PetIdApi {
     final response = await client
         .send(request)
         .then(http.Response.fromStream)
-        .timeout(Duration(seconds: photo == null ? 20 : 90));
+        // Render puede tardar cerca de un minuto en despertar una instancia
+        // gratuita. La primera solicitud no debe fallar antes de que responda.
+        .timeout(Duration(seconds: photo == null ? 75 : 120));
     final Object? decoded;
     try {
       decoded = jsonDecode(utf8.decode(response.bodyBytes));

@@ -20,7 +20,7 @@ import 'welcome.dart';
 String _errorMessage(Object error) => switch (error) {
   ApiError() => error.message,
   TimeoutException() =>
-    'No pudimos conectar con PetID. Comprueba que el celular y la computadora estén en la misma red.',
+    'PetID tardó más de lo esperado en responder. Espera un momento e inténtalo de nuevo.',
   PlatformException() => 'No se pudo acceder a la cámara o galería.',
   _ =>
     'No se pudo completar la acción. Verifica la conexión e inténtalo de nuevo.',
