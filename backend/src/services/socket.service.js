@@ -1,5 +1,5 @@
 import jwt from 'jsonwebtoken';
-import { Rol, SesionUsuario, Usuario, UsuarioRol } from '../models/index.js';
+import { Organizacion, Rol, SesionUsuario, Usuario, UsuarioRol } from '../models/index.js';
 import { ROLES, ROLES_PERSONAL } from '../constants/roles.js';
 import { SALA_PANEL } from './realtime.service.js';
 
@@ -24,7 +24,27 @@ export async function autenticarSocket(socket, next) {
       where: { id_usuario: usuario.id_usuario },
       include: [{ model: Rol, as: 'rol', attributes: ['nombre'], required: true }],
     });
-    socket.data.panel = relaciones.some((r) => ROLES_PANEL.includes(r.rol.nombre));
+    const roles = relaciones.map((r) => r.rol.nombre);
+    let panel = roles.includes(ROLES.ADMINISTRADOR);
+    if (!panel && roles.some((rol) => ROLES_PANEL.includes(rol))) {
+      const cuenta = await Usuario.findByPk(usuario.id_usuario, {
+        attributes: ['id_usuario'],
+        include: [{
+          model: Organizacion,
+          as: 'organizaciones',
+          attributes: ['tipo'],
+          where: { verificada: true },
+          through: { where: { activo: true }, attributes: [] },
+          required: false,
+        }],
+      });
+      panel = (cuenta?.organizaciones ?? []).some((organizacion) =>
+        organizacion.tipo === 'veterinaria'
+          ? roles.includes(ROLES.PERSONAL_VETERINARIO)
+          : roles.includes(ROLES.PERSONAL_REFUGIO)
+      );
+    }
+    socket.data.panel = panel;
     return next();
   } catch {
     return next(new Error('no autorizado'));

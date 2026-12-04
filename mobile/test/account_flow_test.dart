@@ -63,11 +63,13 @@ void main() {
       await openForm(tester, client, register: true);
       expect(find.text('Veterinaria o refugio'), findsNothing);
       expect(find.textContaining('Regístrate desde la web'), findsOneWidget);
+      expect(find.text('Al menos 8 caracteres'), findsNothing);
       final inputs = find.byType(TextFormField);
       await type(tester, inputs.at(0), 'María19  José');
       await type(tester, inputs.at(1), 'Pérez López');
       await type(tester, inputs.at(2), '9876-5432');
       await type(tester, inputs.at(4), 'PetId123!');
+      expect(find.text('Al menos 8 caracteres'), findsOneWidget);
       await type(tester, inputs.at(5), 'PetId123!');
       await press(tester, find.text('Crear cuenta'));
 

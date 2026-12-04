@@ -16,7 +16,11 @@ async function iniciarServidor() {
 
     const servidor = createServer(app);
     const io = new Server(servidor, {
-      cors: { origin: env.FRONTEND_ORIGIN, methods: ['GET', 'POST'] },
+      cors: {
+        origin: env.FRONTEND_ORIGIN.split(',').map((origen) => origen.trim()),
+        methods: ['GET', 'POST'],
+        credentials: true,
+      },
     });
     io.use(autenticarSocket);
     io.on('connection', conectarSocket);

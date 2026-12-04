@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'pet_palette.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:provider/provider.dart';
 
 import 'account_layout.dart';
 import 'api.dart';
+import 'map_config.dart';
 import 'welcome.dart';
 
 class LocationSelection {
@@ -42,7 +43,7 @@ class LocationPickerPage extends StatefulWidget {
 
 class _LocationPickerPageState extends State<LocationPickerPage> {
   static const _fallback = LatLng(15.7835, -86.7918);
-  final _map = MapController();
+  ml.MapLibreMapController? _map;
   final _search = TextEditingController();
   final _focus = FocusNode();
   Timer? _searchTimer;
@@ -101,7 +102,7 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       if (!mounted) return;
       final point = LatLng(position.latitude, position.longitude);
       setState(() => _point = point);
-      _map.move(point, 16);
+      _moveTo(point);
       await _reverse(point);
     } catch (_) {
       // El usuario todavía puede elegir el punto moviendo el mapa.
@@ -151,20 +152,27 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
       _results = const [];
     });
     _focus.unfocus();
-    _map.move(point, 16);
+    _moveTo(point);
   }
 
-  void _mapMoved(MapCamera camera, bool gesture) {
-    if (!gesture) return;
+  void _moveTo(LatLng point) {
+    _map?.animateCamera(ml.CameraUpdate.newLatLngZoom(mapPoint(point), 16));
+  }
+
+  void _mapMoved(ml.CameraPosition camera) {
+    final point = geoPoint(camera.target);
     setState(() {
-      _point = camera.center;
+      _point = point;
       _label = 'Buscando dirección...';
       _results = const [];
     });
+  }
+
+  void _mapIdle() {
     _reverseTimer?.cancel();
     _reverseTimer = Timer(
-      const Duration(milliseconds: 650),
-      () => _reverse(camera.center),
+      const Duration(milliseconds: 350),
+      () => _reverse(_point),
     );
   }
 
@@ -202,27 +210,27 @@ class _LocationPickerPageState extends State<LocationPickerPage> {
     body: Stack(
       children: [
         Positioned.fill(
-          child: FlutterMap(
-            mapController: _map,
-            options: MapOptions(
-              initialCenter: _point,
-              initialZoom: 16,
-              minZoom: 6,
-              maxZoom: 19,
-              onPositionChanged: _mapMoved,
-            ),
-            children: [
-              TileLayer(
-                urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-                userAgentPackageName: 'com.petid.app',
-              ),
-              const RichAttributionWidget(
-                attributions: [
-                  TextSourceAttribution('OpenStreetMap contributors'),
-                ],
-              ),
-            ],
-          ),
+          child: isAutomatedFlutterTest
+              ? const ColoredBox(color: Color(0xFFE8E3DD))
+              : ml.MapLibreMap(
+                  styleString: petMapStyleUrl,
+                  initialCameraPosition: ml.CameraPosition(
+                    target: mapPoint(_point),
+                    zoom: 16,
+                  ),
+                  minMaxZoomPreference: const ml.MinMaxZoomPreference(6, 19),
+                  rotateGesturesEnabled: false,
+                  tiltGesturesEnabled: false,
+                  compassEnabled: false,
+                  logoEnabled: false,
+                  trackCameraPosition: true,
+                  onMapCreated: (controller) {
+                    _map = controller;
+                    _moveTo(_point);
+                  },
+                  onCameraMove: _mapMoved,
+                  onCameraIdle: _mapIdle,
+                ),
         ),
         const Center(
           child: Padding(

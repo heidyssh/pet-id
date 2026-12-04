@@ -184,7 +184,7 @@ function Detalle({ r, esAdmin, onModerar, trabajando }) {
               </button>
             ))}
           </div>
-          <p className="mt-2 text-xs text-secundario">Descarta reportes falsos o repetidos; dejan de mostrarse en el mapa del dashboard.</p>
+          <p className="mt-2 text-xs text-secundario">Descarta reportes falsos o repetidos; dejan de mostrarse en el mapa de Inicio.</p>
         </div>
       )}
     </div>

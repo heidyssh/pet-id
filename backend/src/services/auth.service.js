@@ -237,9 +237,27 @@ export async function obtenerPerfil(idUsuario) {
     throw new AppError('Usuario no autorizado', 401);
   }
 
+  const [organizacionesVerificadas] = await sequelize.query(
+    `SELECT DISTINCT o.tipo
+     FROM usuario_organizaciones uo
+     JOIN organizaciones o ON o.id_organizacion = uo.id_organizacion
+     WHERE uo.id_usuario = :idUsuario
+       AND uo.activo = TRUE
+       AND o.verificada = TRUE`,
+    { replacements: { idUsuario } }
+  );
+  const tipos = new Set(organizacionesVerificadas.map((item) => item.tipo));
+  const roles = usuario.roles
+    .map((rol) => rol.nombre)
+    .filter((rol) => {
+      if (rol === 'personal_veterinario') return tipos.has('veterinaria');
+      if (rol === 'personal_refugio') return tipos.has('refugio');
+      return true;
+    });
+
   return {
     ...datosPublicos(usuario),
-    roles: usuario.roles.map((rol) => rol.nombre),
+    roles,
   };
 }
 

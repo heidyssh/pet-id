@@ -10,7 +10,7 @@ export default function Boton({ children, cargando = false, textoCargando = 'Car
     >
       {cargando ? (
         <>
-          <span className="size-5 rounded-full border-[3px] border-tinta/25 border-t-tinta animate-girar" aria-hidden="true" />
+          <span className="size-5 rounded-full border-2 border-white/35 border-t-white animate-girar" aria-hidden="true" />
           {textoCargando}
         </>
       ) : (

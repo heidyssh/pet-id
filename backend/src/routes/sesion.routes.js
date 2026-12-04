@@ -8,6 +8,7 @@ import {
   cerrarActual,
   cerrarDispositivo,
   cerrarTodas,
+  cerrarWeb,
 } from '../controllers/sesion.controller.js';
 
 import {
@@ -17,6 +18,7 @@ import {
 
 import { validar } from '../middlewares/validate.middleware.js';
 import { verificarToken } from '../middlewares/auth.middleware.js';
+import { verificarOrigenWeb } from '../middlewares/webOrigin.middleware.js';
 
 const router = Router();
 
@@ -35,9 +37,12 @@ const refreshLimiter = rateLimit({
 router.post(
   '/renovar',
   refreshLimiter,
+  verificarOrigenWeb,
   validar(renovarSesionSchema),
   renovar
 );
+
+router.post('/cerrar-web', refreshLimiter, verificarOrigenWeb, cerrarWeb);
 
 // Las demás rutas necesitan un JWT válido.
 router.use(verificarToken);

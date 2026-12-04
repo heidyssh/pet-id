@@ -18,6 +18,17 @@ import {
 
 import { asyncHandler } from '../utils/asyncHandler.js';
 import { iniciarSesionGoogle } from '../services/googleAuth.service.js';
+import {
+  esClienteWeb,
+  guardarRefreshWeb,
+} from '../utils/webSession.js';
+
+function prepararTokensWeb(req, res, resultado) {
+  if (!esClienteWeb(req)) return resultado;
+  guardarRefreshWeb(res, resultado.refresh_token, req.body.recordar);
+  const { refresh_token, ...respuesta } = resultado;
+  return respuesta;
+}
 
 export const registro = asyncHandler(async (req, res) => {
   const resultado = await registrarUsuario(req.body);
@@ -32,10 +43,12 @@ export const registro = asyncHandler(async (req, res) => {
 });
 
 export const login = asyncHandler(async (req, res) => {
-  const resultado = await iniciarSesion(
+  let resultado = await iniciarSesion(
   req.body,
   req.get('user-agent') ?? ''
 );
+
+  resultado = prepararTokensWeb(req, res, resultado);
 
   res.setHeader('Cache-Control', 'no-store');
 
@@ -47,7 +60,8 @@ export const login = asyncHandler(async (req, res) => {
 });
 
 export const loginGoogle = asyncHandler(async (req, res) => {
-  const data = await iniciarSesionGoogle(req.body.id_token, req.get('user-agent') ?? '');
+  let data = await iniciarSesionGoogle(req.body.id_token, req.get('user-agent') ?? '');
+  data = prepararTokensWeb(req, res, data);
   res.setHeader('Cache-Control', 'no-store');
   return res.status(200).json({ success: true, data });
 });

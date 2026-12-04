@@ -224,14 +224,15 @@ export default function Adopciones() {
 
   return (
     <section className="mx-auto max-w-7xl">
-      <header className="flex flex-wrap items-start justify-between gap-4">
+      <header className="flex flex-wrap items-center justify-between gap-5">
         <div className="animate-aparecer">
-          <h1 className="font-titulo text-5xl font-black tracking-tight">Portal de adopciones</h1>
-          <p className="mt-2 text-lg text-secundario">Animales rescatados listos para un hogar responsable</p>
+          <h1 className="font-titulo text-4xl font-black tracking-tight md:text-5xl">Portal de adopciones</h1>
+          <p className="mt-2 text-base text-secundario md:text-lg">Gestiona las mascotas que buscan una nueva familia.</p>
         </div>
         {puedeGestionar && (
-          <button type="button" onClick={() => setModal({ tipo: 'publicar' })} className="boton-principal h-14 animate-aparecer px-7 text-lg font-extrabold [animation-delay:80ms]">
-            + Publicar animal
+          <button type="button" onClick={() => setModal({ tipo: 'publicar' })} className="boton-principal flex h-12 animate-aparecer items-center gap-2 px-5 font-extrabold [animation-delay:80ms]">
+            <span className="grid size-6 place-items-center rounded-full bg-white/15 text-lg leading-none">+</span>
+            Publicar mascota
           </button>
         )}
       </header>
@@ -250,102 +251,132 @@ export default function Adopciones() {
           <button type="button" onClick={cargar} className="enlace mt-4 font-bold">Reintentar</button>
         </div>
       ) : (
-        <div className="mt-8 grid items-start gap-6 xl:grid-cols-[minmax(0,1fr)_380px]">
-          <div>
-            <div className="mb-5 flex flex-wrap gap-2 animate-aparecer [animation-delay:100ms]">
+        <div className="mt-8 animate-aparecer overflow-hidden rounded-[24px] border border-borde bg-superficie shadow-clay [animation-delay:100ms]">
+          <div className="flex flex-wrap items-center justify-between gap-4 border-b border-borde px-5 py-5 md:px-7">
+            <div>
+              <h2 className="font-titulo text-xl font-extrabold">Mascotas publicadas</h2>
+              <p className="mt-0.5 text-sm text-secundario">
+                {datos ? `${publicaciones.length} ${publicaciones.length === 1 ? 'resultado' : 'resultados'} en esta vista` : 'Cargando publicaciones…'}
+              </p>
+            </div>
+            <div className="flex flex-wrap gap-2" aria-label="Filtrar publicaciones">
               {FILTROS.map((f) => (
                 <button
                   key={f.id}
                   type="button"
                   aria-pressed={filtro === f.id}
                   onClick={() => setFiltro(f.id)}
-                  className={`rounded-full border-[3px] px-4 py-1.5 text-sm font-bold transition-all ${
-                    filtro === f.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-superficie text-secundario hover:border-naranja/50'
+                  className={`rounded-full border px-4 py-2 text-sm font-bold transition-all ${
+                    filtro === f.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-crema text-secundario hover:border-naranja/50 hover:text-tinta'
                   }`}
                 >
                   {f.texto}
                 </button>
               ))}
             </div>
-
-            {!datos ? (
-              <div className="grid gap-6 md:grid-cols-2">
-                {[0, 1].map((i) => <div key={i} className="h-80 animate-pulse rounded-[20px] bg-borde/50" />)}
-              </div>
-            ) : publicaciones.length === 0 ? (
-              <div className="clay flex animate-aparecer flex-col items-center px-8 py-14 text-center">
-                <div className="grid size-20 place-items-center rounded-[26px] bg-naranja-suave text-naranja animate-flotar">
-                  <Huella className="size-10" />
-                </div>
-                <p className="mt-5 font-titulo text-xl font-extrabold">
-                  {filtro === 'activas' ? 'No hay animales publicados' : 'Nada por aquí'}
-                </p>
-                <p className="mt-1 max-w-sm text-secundario">
-                  {puedeGestionar && filtro === 'activas'
-                    ? 'Publica al primer animal rescatado con el botón «+ Publicar animal». Los ciudadanos lo verán en la app.'
-                    : 'Cuando los refugios publiquen animales, aparecerán aquí.'}
-                </p>
-              </div>
-            ) : (
-              <div className="grid gap-6 md:grid-cols-2">
-                {publicaciones.map((p, i) => (
-                  <Tarjeta key={p.id_publicacion} p={p} orden={i} onAbrir={(pub) => setModal({ tipo: 'publicacion', p: pub })} />
-                ))}
-              </div>
-            )}
           </div>
 
-          <aside className="clay animate-aparecer p-6 [animation-delay:250ms] xl:sticky xl:top-6">
-            <h2 className="flex items-center gap-2 font-titulo text-2xl font-extrabold">
-              Solicitudes nuevas
-              {solicitudes.length > 0 && <span className="rounded-full bg-rosa px-2.5 text-sm text-white">{solicitudes.length}</span>}
-            </h2>
-            {!datos ? (
-              <div className="mt-4 space-y-3">{[0, 1].map((i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-borde/50" />)}</div>
-            ) : solicitudes.length === 0 ? (
-              <div className="py-10 text-center">
-                <Huella className="mx-auto size-10 text-naranja/40 animate-respirar" />
-                <p className="mt-3 font-bold">Sin solicitudes pendientes</p>
-                <p className="mt-1 text-sm text-secundario">Cuando alguien pida adoptar desde la app, llegará aquí al instante.</p>
-              </div>
-            ) : (
-              <ul className="mt-4 space-y-3">
-                {solicitudes.map((s, i) => (
-                  <li
-                    key={s.id_solicitud}
-                    className="animate-aparecer rounded-[20px] border-[3px] border-borde bg-crema p-4 transition-transform hover:-translate-y-0.5"
-                    style={{ animationDelay: `${300 + i * 60}ms` }}
-                  >
-                    <p className="font-bold">
-                      {s.nombre} {s.apellido} <span className="font-semibold text-secundario">quiere adoptar a</span> {s.mascota}
+          <div className="grid min-h-[360px] xl:grid-cols-[minmax(0,1fr)_330px]">
+            <div className="p-5 md:p-7">
+              {!datos ? (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {[0, 1].map((i) => <div key={i} className="h-80 animate-pulse rounded-[20px] bg-borde/50" />)}
+                </div>
+              ) : publicaciones.length === 0 ? (
+                <div className="flex min-h-[305px] items-center justify-center rounded-[20px] border border-dashed border-borde bg-crema/60 px-8 py-10 text-center">
+                  <div className="max-w-md">
+                    <div className="mx-auto grid size-16 place-items-center rounded-2xl bg-naranja-suave text-naranja">
+                      <Huella className="size-8" />
+                    </div>
+                    <p className="mt-5 font-titulo text-2xl font-extrabold">
+                      {filtro === 'activas' ? 'Aún no hay mascotas disponibles' : 'No hay publicaciones en esta categoría'}
                     </p>
-                    <p className="mt-1 line-clamp-2 text-sm text-secundario">{s.mensaje || 'Sin mensaje'} · {hace(s.fecha_solicitud)}</p>
-                    <div className="mt-3 grid grid-cols-2 gap-2">
-                      {puedeGestionar ? (
-                        <button
-                          type="button"
-                          disabled={trabajando}
-                          onClick={() => revisar(s, 'aprobada')}
-                          className="h-11 rounded-2xl bg-menta font-extrabold text-tinta shadow-[0_4px_0_#05a87e] transition active:translate-y-1 active:shadow-none disabled:opacity-60"
-                        >
-                          Aprobar
-                        </button>
-                      ) : (
-                        <span />
-                      )}
+                    <p className="mx-auto mt-2 max-w-sm text-sm leading-relaxed text-secundario">
+                      {puedeGestionar && filtro === 'activas'
+                        ? 'Crea la primera publicación y aparecerá automáticamente en la sección de adopciones de la app.'
+                        : 'Las nuevas publicaciones aparecerán aquí cuando un refugio las registre.'}
+                    </p>
+                    {puedeGestionar && filtro === 'activas' && (
                       <button
                         type="button"
-                        onClick={() => setModal({ tipo: 'perfil', s })}
-                        className="h-11 rounded-2xl border-[3px] border-borde bg-superficie font-extrabold transition hover:border-naranja"
+                        onClick={() => setModal({ tipo: 'publicar' })}
+                        className="boton-principal mt-6 h-11 px-5 font-extrabold"
                       >
-                        Ver perfil
+                        Publicar primera mascota
                       </button>
-                    </div>
-                  </li>
-                ))}
-              </ul>
-            )}
-          </aside>
+                    )}
+                  </div>
+                </div>
+              ) : (
+                <div className="grid gap-6 md:grid-cols-2">
+                  {publicaciones.map((p, i) => (
+                    <Tarjeta key={p.id_publicacion} p={p} orden={i} onAbrir={(pub) => setModal({ tipo: 'publicacion', p: pub })} />
+                  ))}
+                </div>
+              )}
+            </div>
+
+            <aside className="border-t border-borde bg-crema/55 p-5 md:p-7 xl:border-l xl:border-t-0">
+              <div className="flex items-start justify-between gap-3">
+                <div>
+                  <h2 className="font-titulo text-xl font-extrabold">Solicitudes</h2>
+                  <p className="mt-0.5 text-sm text-secundario">Pendientes de revisión</p>
+                </div>
+                <span className={`grid min-w-9 place-items-center rounded-full px-2.5 py-1 text-sm font-extrabold ${solicitudes.length > 0 ? 'bg-rosa text-white' : 'bg-gris-suave text-secundario'}`}>
+                  {solicitudes.length}
+                </span>
+              </div>
+              {!datos ? (
+                <div className="mt-5 space-y-3">{[0, 1].map((i) => <div key={i} className="h-28 animate-pulse rounded-2xl bg-borde/50" />)}</div>
+              ) : solicitudes.length === 0 ? (
+                <div className="flex min-h-[270px] flex-col items-center justify-center text-center">
+                  <div className="grid size-12 place-items-center rounded-2xl bg-superficie text-naranja/70 shadow-clay-sm">
+                    <IconoCorreo className="size-6" />
+                  </div>
+                  <p className="mt-4 font-bold">Todo al día</p>
+                  <p className="mt-1 max-w-[240px] text-sm leading-relaxed text-secundario">
+                    Las solicitudes enviadas desde la app aparecerán en este espacio.
+                  </p>
+                </div>
+              ) : (
+                <ul className="mt-5 space-y-3">
+                  {solicitudes.map((s, i) => (
+                    <li
+                      key={s.id_solicitud}
+                      className="animate-aparecer rounded-[18px] border border-borde bg-superficie p-4 transition-transform hover:-translate-y-0.5"
+                      style={{ animationDelay: `${200 + i * 60}ms` }}
+                    >
+                      <p className="font-bold">
+                        {s.nombre} {s.apellido} <span className="font-semibold text-secundario">quiere adoptar a</span> {s.mascota}
+                      </p>
+                      <p className="mt-1 line-clamp-2 text-sm text-secundario">{s.mensaje || 'Sin mensaje'} · {hace(s.fecha_solicitud)}</p>
+                      <div className="mt-3 grid grid-cols-2 gap-2">
+                        {puedeGestionar ? (
+                          <button
+                            type="button"
+                            disabled={trabajando}
+                            onClick={() => revisar(s, 'aprobada')}
+                            className="h-10 rounded-xl bg-menta font-extrabold text-tinta transition hover:brightness-95 disabled:opacity-60"
+                          >
+                            Aprobar
+                          </button>
+                        ) : (
+                          <span />
+                        )}
+                        <button
+                          type="button"
+                          onClick={() => setModal({ tipo: 'perfil', s })}
+                          className="h-10 rounded-xl border border-borde bg-superficie font-extrabold transition hover:border-naranja"
+                        >
+                          Ver perfil
+                        </button>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              )}
+            </aside>
+          </div>
         </div>
       )}
 

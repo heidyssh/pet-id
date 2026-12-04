@@ -3,14 +3,15 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'pet_palette.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:provider/provider.dart';
 
 import 'account_layout.dart';
 import 'api.dart';
 import 'entry_forms.dart';
+import 'map_config.dart';
 import 'motion.dart';
 import 'welcome.dart';
 
@@ -39,8 +40,9 @@ class NearbyMapPage extends StatefulWidget {
 
 class _NearbyMapPageState extends State<NearbyMapPage>
     with AutomaticKeepAliveClientMixin {
-  static const _fallback = LatLng(15.7835, -86.7918);
-  final _map = MapController();
+  ml.MapLibreMapController? _map;
+  bool _mapStyleReady = false;
+  bool _markerImagesReady = false;
   _LoadState _state = _LoadState.loading;
   _Filter _filter = _Filter.all;
   LatLng? _userPoint;
@@ -95,7 +97,8 @@ class _NearbyMapPageState extends State<NearbyMapPage>
         _sighted = _maps((responses[1]['data'] as Map?)?['items']);
         _state = _LoadState.ready;
       });
-      _map.move(point, 14.5);
+      _moveTo(point, 14.5);
+      unawaited(_refreshMarkers());
     } on TimeoutException {
       if (mounted) setState(() => _state = _LoadState.error);
     } catch (_) {
@@ -156,7 +159,12 @@ class _NearbyMapPageState extends State<NearbyMapPage>
   void _select(Map<String, dynamic> item) {
     setState(() => _selected = _keyOf(item));
     final point = _pointOf(item);
-    if (point != null) _map.move(point, 16);
+    if (point != null) _moveTo(point, 16);
+    unawaited(_refreshMarkers());
+  }
+
+  void _moveTo(LatLng point, double zoom) {
+    _map?.animateCamera(ml.CameraUpdate.newLatLngZoom(mapPoint(point), zoom));
   }
 
   Future<void> _openAlert(Map<String, dynamic> item) async {
@@ -224,7 +232,7 @@ class _NearbyMapPageState extends State<NearbyMapPage>
                     ? null
                     : () {
                         if (_userPoint case final point?) {
-                          _map.move(point, 15);
+                          _moveTo(point, 15);
                         } else {
                           _load(askPermission: true);
                         }
@@ -251,54 +259,89 @@ class _NearbyMapPageState extends State<NearbyMapPage>
     );
   }
 
-  Widget _mapView() => FlutterMap(
-    mapController: _map,
-    options: const MapOptions(
-      initialCenter: _fallback,
-      initialZoom: 12,
-      minZoom: 6,
-      maxZoom: 19,
-    ),
-    children: [
-      TileLayer(
-        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        userAgentPackageName: 'com.petid.app',
-      ),
-      MarkerLayer(markers: _markers()),
-      const RichAttributionWidget(
-        attributions: [TextSourceAttribution('OpenStreetMap contributors')],
-      ),
-    ],
-  );
-
-  List<Marker> _markers() {
-    final result = <Marker>[];
-    if (_userPoint case final point?) {
-      result.add(
-        Marker(point: point, width: 52, height: 52, child: const _UserMarker()),
-      );
-    }
-    for (final item in _items) {
-      final point = _pointOf(item);
-      if (point == null) continue;
-      final sighted = item['tipo_alerta'] == 'avistado';
-      result.add(
-        Marker(
-          point: point,
-          width: 62,
-          height: 72,
-          alignment: Alignment.topCenter,
-          child: GestureDetector(
-            onTap: () => _select(item),
-            child: _PetMarker(
-              color: sighted ? _yellow : _pink,
-              selected: _selected == _keyOf(item),
-            ),
+  Widget _mapView() => isAutomatedFlutterTest
+      ? const ColoredBox(color: Color(0xFFE8E3DD))
+      : ml.MapLibreMap(
+          styleString: petMapStyleUrl,
+          initialCameraPosition: const ml.CameraPosition(
+            target: ml.LatLng(15.7835, -86.7918),
+            zoom: 12,
           ),
+          minMaxZoomPreference: const ml.MinMaxZoomPreference(6, 19),
+          rotateGesturesEnabled: false,
+          tiltGesturesEnabled: false,
+          compassEnabled: false,
+          logoEnabled: false,
+          onMapCreated: (controller) {
+            _map = controller;
+            controller.onSymbolTapped.add(_markerTapped);
+            if (_userPoint case final point?) _moveTo(point, 14.5);
+          },
+          onStyleLoadedCallback: () {
+            _mapStyleReady = true;
+            _markerImagesReady = false;
+            unawaited(_prepareMapMarkers());
+          },
+        );
+
+  Future<void> _prepareMapMarkers() async {
+    final map = _map;
+    if (!_mapStyleReady || map == null) return;
+    await map.addImage('petid-lost', await petMarkerPng(_pink));
+    await map.addImage('petid-sighted', await petMarkerPng(_yellow));
+    _markerImagesReady = true;
+    await _refreshMarkers();
+  }
+
+  Future<void> _refreshMarkers() async {
+    final map = _map;
+    if (!_mapStyleReady || !_markerImagesReady || map == null) return;
+    await map.clearCircles();
+    await map.clearSymbols();
+
+    if (_userPoint case final point?) {
+      await map.addCircle(
+        ml.CircleOptions(
+          geometry: mapPoint(point),
+          circleRadius: 8,
+          circleColor: '#0B8A76',
+          circleStrokeColor: '#FFFFFF',
+          circleStrokeWidth: 3,
         ),
       );
     }
-    return result;
+
+    final options = <ml.SymbolOptions>[];
+    final data = <Map<String, dynamic>>[];
+    for (final item in _items) {
+      final point = _pointOf(item);
+      if (point == null) continue;
+      final key = _keyOf(item);
+      final sighted = item['tipo_alerta'] == 'avistado';
+      final selected = key == _selected;
+      options.add(
+        ml.SymbolOptions(
+          geometry: mapPoint(point),
+          iconImage: sighted ? 'petid-sighted' : 'petid-lost',
+          iconSize: selected ? .72 : .6,
+          iconAnchor: 'bottom',
+          zIndex: selected ? 2 : 1,
+        ),
+      );
+      data.add({'kind': 'alert', 'key': key});
+    }
+    if (options.isNotEmpty) await map.addSymbols(options, data);
+  }
+
+  void _markerTapped(ml.Symbol symbol) {
+    final key = symbol.data?['key'];
+    if (key == null) return;
+    for (final item in _items) {
+      if (_keyOf(item) == key) {
+        _select(item);
+        return;
+      }
+    }
   }
 
   Widget _title() => _FloatingBox(
@@ -340,10 +383,13 @@ class _NearbyMapPageState extends State<NearbyMapPage>
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(99),
-        onTap: () => setState(() {
-          _filter = value;
-          _selected = null;
-        }),
+        onTap: () {
+          setState(() {
+            _filter = value;
+            _selected = null;
+          });
+          unawaited(_refreshMarkers());
+        },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 11, horizontal: 5),
           child: Row(
@@ -893,57 +939,6 @@ class _FloatingBox extends StatelessWidget {
       ],
     ),
     child: child,
-  );
-}
-
-class _PetMarker extends StatelessWidget {
-  const _PetMarker({required this.color, required this.selected});
-  final Color color;
-  final bool selected;
-  @override
-  Widget build(BuildContext context) => AnimatedScale(
-    duration: const Duration(milliseconds: 180),
-    scale: selected ? 1.18 : 1,
-    child: Stack(
-      alignment: Alignment.topCenter,
-      children: [
-        Icon(
-          Icons.location_on_rounded,
-          color: color,
-          size: 61,
-          shadows: const [
-            Shadow(
-              color: Color(0x55000000),
-              blurRadius: 4,
-              offset: Offset(3, 4),
-            ),
-          ],
-        ),
-        const Positioned(
-          top: 12,
-          child: Icon(Icons.pets_rounded, color: petInk, size: 22),
-        ),
-      ],
-    ),
-  );
-}
-
-class _UserMarker extends StatelessWidget {
-  const _UserMarker();
-  @override
-  Widget build(BuildContext context) => Container(
-    decoration: BoxDecoration(
-      color: const Color(0x553C91F5),
-      shape: BoxShape.circle,
-      border: Border.all(color: Colors.white, width: 3),
-    ),
-    padding: const EdgeInsets.all(10),
-    child: const DecoratedBox(
-      decoration: BoxDecoration(
-        color: Color(0xFF4C97F2),
-        shape: BoxShape.circle,
-      ),
-    ),
   );
 }
 

@@ -1,9 +1,7 @@
-// Cliente de la API REST de PetID. Guarda la sesión, adjunta el access token
-// y lo renueva con el refresh token cuando el backend responde 401.
+// Cliente REST web. El access token vive solo en memoria y el refresh token
+// permanece en una cookie HttpOnly administrada por el backend.
 
 export const API_URL = (import.meta.env.VITE_API_URL ?? 'http://localhost:3000/api').replace(/\/$/, '');
-
-const CLAVE_SESION = 'petid.web.sesion';
 
 export class ErrorApi extends Error {
   constructor(mensaje, estado, detalles) {
@@ -13,57 +11,66 @@ export class ErrorApi extends Error {
   }
 }
 
-// "Recordarme" decide si la sesión vive en localStorage o solo en esta pestaña.
+let accessToken = null;
+let renovacionEnCurso = null;
+let alExpirar = () => {};
+const CLAVE_MARCADOR = 'petid.web.activa';
+const CLAVE_ANTERIOR = 'petid.web.sesion';
+
+// Elimina sesiones de versiones anteriores que guardaban tokens en el navegador.
+try {
+  localStorage.removeItem(CLAVE_ANTERIOR);
+  sessionStorage.removeItem(CLAVE_ANTERIOR);
+} catch {
+  // El navegador puede bloquear almacenamiento en modos privados estrictos.
+}
+
 export function leerSesion() {
-  const crudo = localStorage.getItem(CLAVE_SESION) ?? sessionStorage.getItem(CLAVE_SESION);
-  if (!crudo) return null;
+  return accessToken ? { access_token: accessToken } : null;
+}
+
+export function guardarSesion(sesion, recordar = false) {
+  accessToken = sesion?.access_token ?? null;
   try {
-    return JSON.parse(crudo);
+    localStorage.removeItem(CLAVE_MARCADOR);
+    sessionStorage.removeItem(CLAVE_MARCADOR);
+    (recordar ? localStorage : sessionStorage).setItem(CLAVE_MARCADOR, '1');
   } catch {
-    borrarSesion();
-    return null;
+    // La cookie HttpOnly sigue protegiendo la sesion aunque no haya marcador.
   }
 }
 
-export function guardarSesion(sesion, recordar) {
-  borrarSesion();
-  (recordar ? localStorage : sessionStorage).setItem(CLAVE_SESION, JSON.stringify({ ...sesion, recordar }));
-}
-
-function actualizarSesion(cambios) {
-  const actual = leerSesion();
-  if (!actual) return;
-  guardarSesion({ ...actual, ...cambios }, actual.recordar);
-}
-
 export function borrarSesion() {
-  localStorage.removeItem(CLAVE_SESION);
-  sessionStorage.removeItem(CLAVE_SESION);
+  accessToken = null;
+  try {
+    localStorage.removeItem(CLAVE_MARCADOR);
+    sessionStorage.removeItem(CLAVE_MARCADOR);
+  } catch {
+    // Sin almacenamiento disponible basta con limpiar la memoria.
+  }
 }
-
-let renovacionEnCurso = null;
-let alExpirar = () => {};
 
 export function alExpirarSesion(callback) {
   alExpirar = callback;
 }
 
 async function renovarTokens() {
-  const sesion = leerSesion();
-  if (!sesion?.refresh_token) throw new ErrorApi('Sesión expirada', 401);
-
   renovacionEnCurso ??= fetch(`${API_URL}/sesiones/renovar`, {
     method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ refresh_token: sesion.refresh_token }),
+    credentials: 'include',
+    headers: {
+      'Content-Type': 'application/json',
+      'X-PetID-Client': 'web',
+    },
+    body: '{}',
   })
     .then(async (respuesta) => {
       const cuerpo = await respuesta.json().catch(() => ({}));
-      if (!respuesta.ok) throw new ErrorApi(cuerpo.message ?? 'Sesión expirada', 401);
-      actualizarSesion({
-        access_token: cuerpo.data.access_token,
-        refresh_token: cuerpo.data.refresh_token,
-      });
+      if (!respuesta.ok) {
+        throw new ErrorApi(cuerpo.message ?? 'Sesión expirada', respuesta.status);
+      }
+      accessToken = cuerpo.data.access_token;
+      return accessToken;
     })
     .finally(() => {
       renovacionEnCurso = null;
@@ -72,25 +79,42 @@ async function renovarTokens() {
   return renovacionEnCurso;
 }
 
+export async function restaurarSesion() {
+  try {
+    if (!localStorage.getItem(CLAVE_MARCADOR) && !sessionStorage.getItem(CLAVE_MARCADOR)) {
+      return false;
+    }
+  } catch {
+    return false;
+  }
+  try {
+    await renovarTokens();
+    return true;
+  } catch {
+    borrarSesion();
+    return false;
+  }
+}
+
 export async function api(ruta, { metodo = 'GET', cuerpo, autenticado = true, reintento = true } = {}) {
-  const sesion = leerSesion();
-  const cabeceras = {};
+  const cabeceras = { 'X-PetID-Client': 'web' };
   const esFormulario = typeof FormData !== 'undefined' && cuerpo instanceof FormData;
   if (cuerpo !== undefined && !esFormulario) cabeceras['Content-Type'] = 'application/json';
-  if (autenticado && sesion?.access_token) cabeceras.Authorization = `Bearer ${sesion.access_token}`;
+  if (autenticado && accessToken) cabeceras.Authorization = `Bearer ${accessToken}`;
 
   let respuesta;
   try {
     respuesta = await fetch(`${API_URL}${ruta}`, {
       method: metodo,
+      credentials: 'include',
       headers: cabeceras,
       body: cuerpo === undefined ? undefined : esFormulario ? cuerpo : JSON.stringify(cuerpo),
     });
   } catch {
-    throw new ErrorApi('No pudimos conectar con PetID. Revisa que el servidor esté encendido.', 0);
+    throw new ErrorApi('No pudimos conectar con PetID. Revisa tu conexión e intenta de nuevo.', 0);
   }
 
-  if (respuesta.status === 401 && autenticado && reintento && sesion?.refresh_token) {
+  if (respuesta.status === 401 && autenticado && reintento) {
     try {
       await renovarTokens();
     } catch (error) {

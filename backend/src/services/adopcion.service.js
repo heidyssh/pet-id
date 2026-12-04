@@ -2,7 +2,7 @@ import { Op } from 'sequelize';
 import { sequelize } from '../config/sequelize.js';
 import {
   PublicacionAdopcion, SolicitudAdopcion, Mascota,
-  Organizacion, UsuarioOrganizacion, Usuario, FotoMascota,
+  Organizacion, UsuarioOrganizacion, Usuario, FotoMascota, Especie, Raza,
 } from '../models/index.js';
 import { AppError } from '../utils/AppError.js';
 import { validarIdPositivo } from '../utils/ubicacion.js';
@@ -11,30 +11,43 @@ import { crearNotificacion } from './notificacion.service.js';
 const incluirPublicacion = [
   {
     model: Mascota, as: 'mascota',
-    attributes: ['id_mascota', 'nombre', 'id_especie', 'id_raza', 'sexo', 'color_principal', 'tamano', 'senas_particulares'],
-    include: [{ model: FotoMascota, as: 'fotos', attributes: ['url_original', 'url_recorte', 'es_principal'], required: false }],
+    attributes: ['id_mascota', 'nombre', 'id_especie', 'id_raza', 'sexo', 'color_principal', 'tamano', 'senas_particulares', 'fecha_nacimiento'],
+    include: [
+      { model: FotoMascota, as: 'fotos', attributes: ['url_original', 'url_recorte', 'es_principal'], required: false },
+      { model: Especie, as: 'especie', attributes: ['nombre'], required: false },
+      { model: Raza, as: 'raza', attributes: ['nombre'], required: false },
+    ],
   },
-  { model: Organizacion, as: 'organizacion', attributes: ['id_organizacion', 'nombre', 'tipo'], required: false },
+  { model: Organizacion, as: 'organizacion', attributes: ['id_organizacion', 'nombre', 'tipo', 'direccion'], required: false },
 ];
 
 async function puedeGestionar(publicacion, idUsuario, transaction) {
   const mascota = await Mascota.findByPk(publicacion.id_mascota, { transaction });
-  if (String(mascota.id_dueno) === String(idUsuario)) return mascota;
+  if (!mascota || String(mascota.id_dueno) !== String(idUsuario)) {
+    throw new AppError('Publicacion no encontrada', 404);
+  }
   if (publicacion.id_organizacion) {
     const membresia = await UsuarioOrganizacion.findOne({
       where: { id_usuario: idUsuario, id_organizacion: publicacion.id_organizacion, activo: true },
       transaction,
     });
-    if (membresia) return mascota;
+    const organizacion = membresia && await Organizacion.findOne({
+      where: { id_organizacion: publicacion.id_organizacion, verificada: true },
+      transaction,
+    });
+    if (!membresia || !organizacion) {
+      throw new AppError('Publicacion no encontrada', 404);
+    }
   }
-  throw new AppError('Publicación no encontrada', 404);
+  return mascota;
 }
 
 export async function crearPublicacion(datos, idUsuario) {
   return sequelize.transaction(async (transaction) => {
     const mascota = await Mascota.findByPk(datos.id_mascota, { transaction, lock: transaction.LOCK.UPDATE });
     if (!mascota) throw new AppError('Mascota no encontrada', 404);
-    let autorizado = String(mascota.id_dueno) === String(idUsuario);
+    const autorizado = String(mascota.id_dueno) === String(idUsuario);
+    if (!autorizado) throw new AppError('Mascota no encontrada', 404);
     if (datos.id_organizacion) {
       const organizacion = await Organizacion.findOne({
         where: { id_organizacion: datos.id_organizacion, verificada: true }, transaction,
@@ -42,10 +55,8 @@ export async function crearPublicacion(datos, idUsuario) {
       const membresia = organizacion && await UsuarioOrganizacion.findOne({
         where: { id_usuario: idUsuario, id_organizacion: datos.id_organizacion, activo: true }, transaction,
       });
-      autorizado ||= Boolean(membresia);
       if (!organizacion || !membresia) throw new AppError('Organización no disponible', 403);
     }
-    if (!autorizado) throw new AppError('Mascota no encontrada', 404);
     if (mascota.estado === 'perdido') throw new AppError('Una mascota perdida no puede publicarse en adopción', 409);
     try {
       const publicacion = await PublicacionAdopcion.create({

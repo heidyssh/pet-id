@@ -21,8 +21,18 @@ const envSchema = z.object({
 
   FRONTEND_ORIGIN: z
     .string()
-    .url()
-    .default('http://localhost:5173'),
+    .default('http://localhost:5173')
+    .refine(
+      (valor) => valor.split(',').every((origen) => {
+        try {
+          new URL(origen.trim());
+          return true;
+        } catch {
+          return false;
+        }
+      }),
+      'FRONTEND_ORIGIN debe contener URLs validas separadas por comas'
+    ),
 
   DB_POOL_MAX: z.coerce.number().int().positive().default(5),
 

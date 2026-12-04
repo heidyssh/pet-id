@@ -15,7 +15,7 @@
   --color-menta: #06d6a0;
   --color-menta-suave: #ddf8ef;
   --color-crema: #fff9f5;
-  --color-borde: #ffe4d6;
+  --color-borde: #efe5e0;
   --color-tinta: #2d3436;
   --color-secundario: #636e72;
   --color-error: #b42318;
@@ -36,10 +36,10 @@
   --font-texto: "Quicksand", ui-sans-serif, system-ui, sans-serif;
 
   --radius-clay: 20px;
-  --shadow-clay: 8px 8px 0 rgb(255 140 66 / 0.15);
-  --shadow-clay-sm: 4px 4px 0 rgb(255 140 66 / 0.18);
-  --shadow-boton: 0 5px 0 #e0702a;
-  --shadow-boton-hundido: 0 1px 0 #e0702a;
+  --shadow-clay: 0 16px 40px rgb(45 52 54 / 0.08);
+  --shadow-clay-sm: 0 8px 24px rgb(45 52 54 / 0.07);
+  --shadow-boton: 0 8px 20px rgb(174 75 4 / 0.22);
+  --shadow-boton-hundido: 0 3px 10px rgb(174 75 4 / 0.18);
 
   --animate-aparecer: aparecer 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-flotar: flotar 6s ease-in-out infinite;
@@ -141,12 +141,18 @@ body {
 
 h1, h2, h3, h4, button { font-family: var(--font-titulo); }
 
+/* Hace evidente qué elementos son interactivos en escritorio. */
+:is(a[href], button:not(:disabled), label[for], select, input[type="checkbox"], input[type="radio"], [role="button"]) {
+  cursor: pointer;
+}
+button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
+
 ::selection { background: var(--color-naranja); color: white; }
 
 /* Tarjeta estilo "clay": borde de 3 px, esquinas redondeadas y sombra sólida */
 .clay {
   background: var(--color-superficie);
-  border: 3px solid var(--color-borde);
+  border: 1px solid var(--color-borde);
   border-radius: var(--radius-clay);
   box-shadow: var(--shadow-clay);
 }
@@ -155,29 +161,24 @@ h1, h2, h3, h4, button { font-family: var(--font-titulo); }
 .boton-principal {
   position: relative;
   overflow: hidden;
-  background: var(--color-naranja);
-  color: var(--color-tinta-fija);
-  border-radius: 18px;
+  background: var(--color-naranja-oscuro);
+  color: white;
+  border: 1px solid transparent;
+  border-radius: 16px;
   box-shadow: var(--shadow-boton);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
 }
-.boton-principal:hover:not(:disabled) { filter: brightness(1.04); transform: translateY(-1px); }
-.boton-principal:active:not(:disabled) { transform: translateY(4px); box-shadow: var(--shadow-boton-hundido); }
+.boton-principal:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
+.boton-principal:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--shadow-boton-hundido); }
 .boton-principal:disabled { cursor: not-allowed; filter: saturate(0.6); opacity: 0.8; }
 .boton-principal::after {
-  content: "";
-  position: absolute;
-  inset: 0 auto 0 0;
-  width: 40%;
-  background: linear-gradient(90deg, transparent, rgb(255 255 255 / 0.45), transparent);
-  animation: var(--animate-brillo);
-  pointer-events: none;
+  content: none;
 }
 
 .campo {
   background: var(--color-superficie);
-  border: 3px solid var(--color-borde);
-  border-radius: 18px;
+  border: 1.5px solid var(--color-borde);
+  border-radius: 16px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 .campo:focus-within {
@@ -186,16 +187,19 @@ h1, h2, h3, h4, button { font-family: var(--font-titulo); }
 }
 .campo[data-error="true"] { border-color: var(--color-error); }
 
+/* Los componentes antiguos heredan el borde fino del sistema visual actual. */
+.border-\[3px\] { border-width: 1px; }
+
 .enlace {
   color: var(--color-naranja-oscuro);
-  text-decoration: underline;
-  text-underline-offset: 3px;
-  text-decoration-thickness: 2px;
-  transition: color 0.2s ease;
+  text-decoration: none;
+  transition: color 0.2s ease, opacity 0.2s ease;
 }
-.enlace:hover { color: var(--color-naranja); }
+.enlace:hover { color: var(--color-naranja); opacity: 0.9; }
 
 :focus-visible { outline: 3px solid var(--color-naranja); outline-offset: 3px; }
+/* La caja del campo ya muestra el foco; evita un segundo rectángulo dentro. */
+.campo :focus-visible { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after {

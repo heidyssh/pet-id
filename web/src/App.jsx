@@ -1,17 +1,19 @@
+import { lazy, Suspense } from 'react';
 import { Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { rolPrincipal, useAuth } from './auth/AuthContext.jsx';
 import { Huella } from './components/Iconos.jsx';
-import PanelLayout from './layout/PanelLayout.jsx';
-import Login from './pages/Login.jsx';
-import Dashboard from './pages/Dashboard.jsx';
-import Expedientes from './pages/Expedientes.jsx';
-import Adopciones from './pages/Adopciones.jsx';
-import Reportes from './pages/Reportes.jsx';
-import Perfil from './pages/Perfil.jsx';
-import Administracion from './pages/Administracion.jsx';
-import RestablecerContrasena from './pages/RestablecerContrasena.jsx';
-import Registro from './pages/Registro.jsx';
-import { CuentaCiudadano, SolicitudEnRevision } from './pages/EntradaCuenta.jsx';
+
+const PanelLayout = lazy(() => import('./layout/PanelLayout.jsx'));
+const Login = lazy(() => import('./pages/Login.jsx'));
+const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
+const Expedientes = lazy(() => import('./pages/Expedientes.jsx'));
+const Adopciones = lazy(() => import('./pages/Adopciones.jsx'));
+const Reportes = lazy(() => import('./pages/Reportes.jsx'));
+const Perfil = lazy(() => import('./pages/Perfil.jsx'));
+const Administracion = lazy(() => import('./pages/Administracion.jsx'));
+const RestablecerContrasena = lazy(() => import('./pages/RestablecerContrasena.jsx'));
+const Registro = lazy(() => import('./pages/Registro.jsx'));
+const EntradaCuenta = lazy(() => import('./pages/EntradaCuenta.jsx'));
 
 function Cargando() {
   return (
@@ -31,22 +33,23 @@ function RutaProtegida({ children, panel = false }) {
   return children;
 }
 
-// Solo la administración (equipo de TI) entra; el resto vuelve al inicio del panel.
-function SoloAdmin({ children }) {
+// Evita que una URL escrita a mano abra módulos ajenos al rol de la cuenta.
+function SoloRoles({ permitidos, children }) {
   const { usuario } = useAuth();
-  if (!usuario?.roles?.includes('administrador')) return <Navigate to="/" replace />;
+  if (!permitidos.some((rol) => usuario?.roles?.includes(rol))) return <Navigate to="/" replace />;
   return children;
 }
 
 export default function App() {
   return (
-    <Routes>
+    <Suspense fallback={<Cargando />}>
+      <Routes>
       <Route path="/login" element={<Login />} />
       <Route path="/restablecer-contrasena" element={<RestablecerContrasena />} />
       <Route path="/registro" element={<Registro />} />
       <Route path="/registro/:tipo" element={<Registro />} />
-      <Route path="/mi-cuenta" element={<RutaProtegida><CuentaCiudadano /></RutaProtegida>} />
-      <Route path="/en-revision" element={<RutaProtegida><SolicitudEnRevision /></RutaProtegida>} />
+      <Route path="/mi-cuenta" element={<RutaProtegida><EntradaCuenta vista="ciudadano" /></RutaProtegida>} />
+      <Route path="/en-revision" element={<RutaProtegida><EntradaCuenta vista="revision" /></RutaProtegida>} />
       <Route
         element={
           <RutaProtegida panel>
@@ -55,13 +58,14 @@ export default function App() {
         }
       >
         <Route index element={<Dashboard />} />
-        <Route path="expedientes" element={<Expedientes />} />
-        <Route path="adopciones" element={<Adopciones />} />
+        <Route path="expedientes" element={<SoloRoles permitidos={['administrador', 'personal_veterinario']}><Expedientes /></SoloRoles>} />
+        <Route path="adopciones" element={<SoloRoles permitidos={['administrador', 'personal_refugio']}><Adopciones /></SoloRoles>} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="perfil" element={<Perfil />} />
-        <Route path="administracion" element={<SoloAdmin><Administracion /></SoloAdmin>} />
+        <Route path="administracion" element={<SoloRoles permitidos={['administrador']}><Administracion /></SoloRoles>} />
       </Route>
       <Route path="*" element={<Navigate to="/" replace />} />
-    </Routes>
+      </Routes>
+    </Suspense>
   );
 }

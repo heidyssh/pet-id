@@ -1,8 +1,9 @@
 import { Router } from 'express';
 import { verificarToken } from '../middlewares/auth.middleware.js';
+import { autorizarPanel } from '../middlewares/panelAccess.middleware.js';
 import { autorizarRoles } from '../middlewares/authorize.middleware.js';
+import { ROLES } from '../constants/roles.js';
 import { validar } from '../middlewares/validate.middleware.js';
-import { ROLES, ROLES_PERSONAL } from '../constants/roles.js';
 import { editarFichaPanelSchema } from '../schemas/mascota.schema.js';
 import {
   dashboard, mascotas, expediente, organizacionesPropias, editarFichaMascota, adopciones, reportes,
@@ -10,12 +11,12 @@ import {
 
 // Panel web de aliados: administración, veterinarias y refugios.
 const router = Router();
-router.use(verificarToken, autorizarRoles(ROLES.ADMINISTRADOR, ...ROLES_PERSONAL));
+router.use(verificarToken, autorizarPanel);
 router.get('/dashboard', dashboard);
 router.get('/organizaciones/mias', organizacionesPropias);
-router.get('/mascotas', mascotas);
-router.get('/mascotas/:idMascota', expediente);
-router.patch('/mascotas/:idMascota', validar(editarFichaPanelSchema), editarFichaMascota);
-router.get('/adopciones', adopciones);
+router.get('/mascotas', autorizarRoles(ROLES.ADMINISTRADOR, ROLES.PERSONAL_VETERINARIO), mascotas);
+router.get('/mascotas/:idMascota', autorizarRoles(ROLES.ADMINISTRADOR, ROLES.PERSONAL_VETERINARIO), expediente);
+router.patch('/mascotas/:idMascota', autorizarRoles(ROLES.ADMINISTRADOR, ROLES.PERSONAL_VETERINARIO), validar(editarFichaPanelSchema), editarFichaMascota);
+router.get('/adopciones', autorizarRoles(ROLES.ADMINISTRADOR, ROLES.PERSONAL_REFUGIO), adopciones);
 router.get('/reportes', reportes);
 export default router;

@@ -175,6 +175,14 @@ try {
     /Reporte no encontrado/
   );
 
+  await assert.rejects(
+    () => crearPublicacion({
+      id_mascota: mascota.id_mascota,
+      descripcion: 'Intento no autorizado sobre una mascota ajena.',
+    }, usuarios[1].id_usuario),
+    /Mascota no encontrada/
+  );
+
   const buffer = await sharp({ create: { width: 20, height: 20, channels: 3, background: '#8b5a2b' } }).png().toBuffer();
   await assert.rejects(
     () => agregarFotoMascota(

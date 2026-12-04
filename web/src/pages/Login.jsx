@@ -34,9 +34,9 @@ const HUELLAS = [
 ];
 
 const MODULOS = [
-  { icono: IconoPin, titulo: 'Ciudadanos', texto: 'Mascotas, reportes y alertas siguen en la app móvil.' },
-  { icono: IconoCarpeta, titulo: 'Veterinarias y refugios', texto: 'Expedientes, vacunas y adopciones en el panel web.' },
-  { icono: IconoCorazon, titulo: 'Administración', texto: 'Verifica aliados y modera reportes de la ciudad.' },
+  { icono: IconoPin, titulo: 'Ciudadanos', texto: 'Mascotas, reportes y alertas.' },
+  { icono: IconoCarpeta, titulo: 'Veterinarias y refugios', texto: 'Expedientes, vacunas y adopciones.' },
+  { icono: IconoCorazon, titulo: 'Administración', texto: 'Organizaciones y reportes.' },
 ];
 
 function PanelMarca() {
@@ -64,15 +64,15 @@ function PanelMarca() {
           <br />
           de vuelta a casa.
         </h2>
-        <p className="mt-4 max-w-md animate-aparecer text-lg text-tinta/80 [animation-delay:200ms]">
-          Dueños, halladores, veterinarias, refugios y administración entran por aquí. PetID reconoce tu cuenta y te lleva a tu espacio.
+        <p className="mt-4 max-w-sm animate-aparecer text-lg text-tinta/80 [animation-delay:200ms]">
+          Un mismo acceso para tu cuenta y el panel de aliados.
         </p>
 
         <ul className="mt-10 space-y-4">
           {MODULOS.map(({ icono: I, titulo, texto }, i) => (
             <li
               key={titulo}
-              className="group flex animate-aparecer items-center gap-4 rounded-[20px] border-[3px] border-superficie/50 bg-superficie/85 p-4 shadow-[6px_6px_0_rgb(45_52_54/0.12)] transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-0.5deg]"
+              className="group flex animate-aparecer items-center gap-4 rounded-[20px] border border-superficie/70 bg-superficie/90 p-4 shadow-lg shadow-tinta/10 transition-transform duration-300 hover:-translate-y-1"
               style={{ animationDelay: `${300 + i * 110}ms` }}
             >
               <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-naranja-suave text-naranja-oscuro transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
@@ -275,11 +275,11 @@ export default function Login() {
             <form onSubmit={enviar} noValidate className="space-y-6">
               <div className="animate-aparecer">
                 <span className="inline-flex items-center gap-2 rounded-full border-[3px] border-borde bg-superficie px-3 py-1 text-xs text-naranja-oscuro">
-                  <IconoEscudo className="size-4" /> Una sola entrada para todo PetID
+                  <IconoEscudo className="size-4" /> Acceso PetID
                 </span>
                 <h1 className="mt-5 font-titulo text-4xl font-black tracking-tight sm:text-5xl">¡Hola de nuevo!</h1>
                 <p className="mt-3 text-lg text-secundario">
-                  Inicia sesión con tu correo de PetID.
+                  Entra con el correo de tu cuenta PetID.
                 </p>
               </div>
 
@@ -350,7 +350,7 @@ export default function Login() {
                   Mantener la sesión iniciada
                 </label>
                 <button type="button" onClick={() => setModo('recuperar')} className="enlace font-texto font-semibold">
-                  ¿Olvidaste tu contraseña?
+                  Recuperar contraseña
                 </button>
               </div>
 
@@ -360,11 +360,11 @@ export default function Login() {
                 </Boton>
               </div>
 
-              <div className="animate-aparecer space-y-4 [animation-delay:280ms]">
+              <div className="animate-aparecer space-y-3 [animation-delay:280ms]">
                 <div className="flex items-center gap-3 text-sm text-secundario">
-                  <span className="h-[3px] flex-1 rounded-full bg-borde" />
-                  ¿Primera vez en PetID?
-                  <span className="h-[3px] flex-1 rounded-full bg-borde" />
+                  <span className="h-px flex-1 bg-borde" />
+                  ¿Aún no tienes cuenta?
+                  <span className="h-px flex-1 bg-borde" />
                 </div>
                 <Link
                   to="/registro"

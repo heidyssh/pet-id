@@ -29,12 +29,15 @@ import {
 import {
   errorMiddleware,
 } from './middlewares/error.middleware.js';
+import { AppError } from './utils/AppError.js';
 
 // ==========================================
 // INICIALIZACIÓN DE EXPRESS
 // ==========================================
 
 export const app = express();
+
+if (env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 // ==========================================
 // SEGURIDAD HTTP
@@ -49,11 +52,20 @@ app.use(helmet());
 // ==========================================
 
 // Permitir únicamente el frontend autorizado
+const origenesPermitidos = new Set(
+  env.FRONTEND_ORIGIN.split(',').map((origen) => origen.trim().replace(/\/$/, '')).filter(Boolean)
+);
+
 app.use(cors({
-  origin: env.FRONTEND_ORIGIN,
+  origin(origen, callback) {
+    if (!origen || origenesPermitidos.has(origen.replace(/\/$/, ''))) {
+      return callback(null, true);
+    }
+    return callback(new AppError('Origen no autorizado', 403));
+  },
   methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE'],
-  allowedHeaders: ['Content-Type', 'Authorization'],
-  credentials: false,
+  allowedHeaders: ['Content-Type', 'Authorization', 'X-PetID-Client'],
+  credentials: true,
 }));
 
 // ==========================================

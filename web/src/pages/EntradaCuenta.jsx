@@ -35,7 +35,7 @@ function Saludo({ usuario }) {
   );
 }
 
-// Ciudadano que inicia sesión en la web: su PetID vive en la app móvil.
+// La cuenta ciudadana es única y funciona tanto en web como en la app móvil.
 export function CuentaCiudadano() {
   const { usuario, destino } = useAuth();
   useEffect(() => {
@@ -58,10 +58,10 @@ export function CuentaCiudadano() {
           <Saludo usuario={usuario} />
           <span className="inline-block animate-aparecer rounded-full bg-menta-suave px-4 py-1 text-sm font-bold text-menta-texto">Cuenta de ciudadano</span>
           <h1 className="animate-aparecer font-titulo text-5xl font-black leading-tight tracking-tight [animation-delay:80ms]">
-            ¡Hola, {usuario.nombre}! Tu PetID vive en tu celular.
+            ¡Hola, {usuario.nombre}! Tu cuenta PetID está lista.
           </h1>
           <p className="animate-aparecer text-lg text-secundario [animation-delay:140ms]">
-            Las funciones para dueños y ciudadanos usan la cámara y el GPS del teléfono, por eso están en la app móvil. Entra en ella con este mismo correo y contraseña.
+            Esta misma cuenta funciona en la web y en la app móvil. Las funciones que usan cámara, GPS y alertas cercanas se aprovechan mejor desde el teléfono.
           </p>
           <ul className="space-y-3">
             {funciones.map((f, i) => (
@@ -172,4 +172,8 @@ export function SolicitudEnRevision() {
       </div>
     </EntradaLayout>
   );
+}
+
+export default function EntradaCuenta({ vista }) {
+  return vista === 'revision' ? <SolicitudEnRevision /> : <CuentaCiudadano />;
 }

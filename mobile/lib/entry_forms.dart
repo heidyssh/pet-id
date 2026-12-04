@@ -61,18 +61,26 @@ String? _validateNewPassword(String? value) {
 class _PasswordRequirements extends StatelessWidget {
   const _PasswordRequirements({
     required this.controller,
+    required this.focusNode,
     this.confirmController,
   });
 
   final TextEditingController controller;
+  final FocusNode focusNode;
   final TextEditingController? confirmController;
 
   @override
-  Widget build(BuildContext context) =>
-      ValueListenableBuilder<TextEditingValue>(
-        valueListenable: controller,
-        builder: (context, value, _) {
-          final password = value.text;
+  Widget build(BuildContext context) => AnimatedBuilder(
+        animation: Listenable.merge([
+          controller,
+          focusNode,
+          if (confirmController != null) confirmController!,
+        ]),
+        builder: (context, _) {
+          final password = controller.text;
+          if (!focusNode.hasFocus && password.isEmpty) {
+            return const SizedBox.shrink();
+          }
           final confirmation = confirmController?.text ?? '';
           final started = password.isNotEmpty;
           final requirements = <(String, bool)>[
@@ -345,6 +353,7 @@ class _AccountFormState extends _FormState<AccountForm> {
   late final _email = TextEditingController(text: widget.initialEmail);
   final _password = TextEditingController();
   final _confirmPassword = TextEditingController();
+  final _passwordFocus = FocusNode();
   bool _hide = true;
   bool _hideConfirmation = true;
   bool _locationAlerts = false;
@@ -361,6 +370,7 @@ class _AccountFormState extends _FormState<AccountForm> {
     ]) {
       controller.dispose();
     }
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -630,6 +640,7 @@ class _AccountFormState extends _FormState<AccountForm> {
                   'Contraseña',
                   TextFormField(
                     controller: _password,
+                    focusNode: _passwordFocus,
                     enabled: !busy,
                     obscureText: _hide,
                     autocorrect: false,
@@ -711,6 +722,7 @@ class _AccountFormState extends _FormState<AccountForm> {
                   ),
                   _PasswordRequirements(
                     controller: _password,
+                    focusNode: _passwordFocus,
                     confirmController: _confirmPassword,
                   ),
                 ],
@@ -782,6 +794,7 @@ class _AccountHelpState extends _FormState<_AccountHelp> {
   late final _email = TextEditingController(text: widget.email);
   final _link = TextEditingController();
   final _password = TextEditingController();
+  final _passwordFocus = FocusNode();
   bool _hasLink = false;
   bool _hidePassword = true;
   String? _notice;
@@ -793,6 +806,7 @@ class _AccountHelpState extends _FormState<_AccountHelp> {
     _email.dispose();
     _link.dispose();
     _password.dispose();
+    _passwordFocus.dispose();
     super.dispose();
   }
 
@@ -885,6 +899,7 @@ class _AccountHelpState extends _FormState<_AccountHelp> {
                 'Nueva contraseña',
                 TextFormField(
                   controller: _password,
+                  focusNode: _passwordFocus,
                   enabled: !busy,
                   obscureText: _hidePassword,
                   autofillHints: const [AutofillHints.newPassword],
@@ -911,7 +926,10 @@ class _AccountHelpState extends _FormState<_AccountHelp> {
             if (_usingLink)
               Padding(
                 padding: const EdgeInsets.only(bottom: 14),
-                child: _PasswordRequirements(controller: _password),
+                child: _PasswordRequirements(
+                  controller: _password,
+                  focusNode: _passwordFocus,
+                ),
               ),
           ],
         ),

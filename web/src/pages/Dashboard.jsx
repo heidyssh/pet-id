@@ -213,7 +213,7 @@ function exportarCsv(datos) {
   const url = URL.createObjectURL(new Blob(['﻿', csv], { type: 'text/csv;charset=utf-8' }));
   const enlace = document.createElement('a');
   enlace.href = url;
-  enlace.download = `petid-dashboard-${new Date().toISOString().slice(0, 10)}.csv`;
+  enlace.download = `petid-resumen-${new Date().toISOString().slice(0, 10)}.csv`;
   enlace.click();
   URL.revokeObjectURL(url);
 }
@@ -261,7 +261,7 @@ export default function Dashboard() {
   }, []);
 
   useEffect(() => {
-    document.title = 'Dashboard · PetID';
+    document.title = 'Inicio · PetID';
   }, []);
 
   useEffect(() => {
@@ -289,7 +289,7 @@ export default function Dashboard() {
     <section className="mx-auto max-w-7xl">
       <header className="flex flex-wrap items-start justify-between gap-4">
         <div className="animate-aparecer">
-          <h1 className="font-titulo text-5xl font-black tracking-tight">Dashboard</h1>
+          <h1 className="font-titulo text-5xl font-black tracking-tight">Inicio</h1>
           <p className="mt-2 flex flex-wrap items-center gap-x-2 text-lg text-secundario">
             La Ceiba, Atlántida
             <span aria-hidden="true">·</span>
@@ -330,7 +330,7 @@ export default function Dashboard() {
             disabled={!datos}
             onClick={() => exportarCsv(datos)}
             className="boton-principal h-14 px-7 text-lg font-extrabold"
-            title="Descargar los datos del dashboard en CSV (Excel)"
+            title="Descargar los datos del resumen en CSV (Excel)"
           >
             Exportar
           </button>
@@ -342,7 +342,7 @@ export default function Dashboard() {
           <div className="grid size-16 place-items-center rounded-full bg-rosa-suave text-rosa-texto">
             <IconoAlerta className="size-8" />
           </div>
-          <p className="mt-4 font-titulo text-xl font-extrabold">No pudimos cargar el dashboard</p>
+          <p className="mt-4 font-titulo text-xl font-extrabold">No pudimos cargar el resumen</p>
           <p className="mt-1 text-secundario">{error}</p>
           <button type="button" onClick={() => cargar(dias)} className="enlace mt-4 font-bold">
             Reintentar

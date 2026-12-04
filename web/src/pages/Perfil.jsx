@@ -251,6 +251,7 @@ function CambiarContrasena({ onAviso }) {
   const [nueva, setNueva] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
   const [ver, setVer] = useState(false);
+  const [passwordActivo, setPasswordActivo] = useState(false);
   const [errores, setErrores] = useState({});
   const [intento, setIntento] = useState(0);
   const [guardando, setGuardando] = useState(false);
@@ -317,6 +318,8 @@ function CambiarContrasena({ onAviso }) {
           autoComplete="new-password"
           value={nueva}
           onChange={(e) => setNueva(e.target.value)}
+          onFocus={() => setPasswordActivo(true)}
+          onBlur={() => setPasswordActivo(false)}
           error={errores.nueva}
           sacudir={intento}
         />
@@ -331,17 +334,17 @@ function CambiarContrasena({ onAviso }) {
           sacudir={intento}
         />
       </div>
-      <ul className="flex flex-wrap gap-2 text-sm">
+      {(passwordActivo || nueva) && <ul aria-label="Requisitos de la contraseña" className="flex animate-aparecer flex-wrap gap-x-4 gap-y-1 text-sm">
         {REGLAS.map((r) => {
           const ok = r.cumple(nueva);
           return (
-            <li key={r.texto} className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-bold transition-all duration-300 ${ok ? 'bg-menta-suave text-menta-texto' : 'bg-crema text-secundario'}`}>
-              <span className={`size-2 rounded-full transition-all ${ok ? 'scale-125 bg-menta' : 'bg-gris'}`} />
+            <li key={r.texto} className={`flex items-center gap-1.5 transition-colors ${ok ? 'text-menta-texto' : 'text-secundario'}`}>
+              <span aria-hidden="true" className="w-3 text-center font-bold">{ok ? '✓' : '·'}</span>
               {r.texto}
             </li>
           );
         })}
-      </ul>
+      </ul>}
       <Boton type="submit" cargando={guardando} textoCargando="Actualizando…">
         Actualizar contraseña
       </Boton>

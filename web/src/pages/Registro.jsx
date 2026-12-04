@@ -34,27 +34,24 @@ function Elegir() {
   const opciones = [
     {
       ruta: '/registro/ciudadano',
-      titulo: 'Tengo mascotas o quiero ayudar',
-      texto: 'Registra a tus mascotas, reporta si se pierden, avisa si ves un animal en la calle y adopta.',
+      titulo: 'Ciudadano',
+      texto: 'Para registrar tus mascotas y usar PetID desde la app o la web.',
       chips: [
-        { texto: 'Cuenta de ciudadano', clase: 'bg-menta-suave text-menta-texto' },
-        { texto: 'Se usa en la app móvil', clase: 'bg-amarillo-suave text-amarillo-texto' },
+        { texto: 'Web y app', clase: 'bg-menta-suave text-menta-texto' },
       ],
-      boton: 'Continuar como ciudadano',
+      boton: 'Crear cuenta',
       principal: true,
       icono: <Huella className="size-10" />,
       fondo: 'bg-naranja-suave text-naranja',
     },
     {
       ruta: '/registro/organizacion',
-      titulo: 'Soy veterinaria o refugio',
-      texto: 'Certifica vacunas y consultas, publica animales en adopción y sigue los reportes de la ciudad.',
+      titulo: 'Veterinaria o refugio',
+      texto: 'Para gestionar expedientes, vacunas, adopciones y reportes.',
       chips: [
-        { texto: 'Cuenta de aliado', clase: 'bg-rosa-suave text-rosa-texto' },
-        { texto: 'Se usa en la web', clase: 'bg-lila-suave text-lila-texto' },
-        { texto: 'Requiere verificación', clase: 'bg-gris-suave text-secundario' },
+        { texto: 'Requiere verificación', clase: 'bg-rosa-suave text-rosa-texto' },
       ],
-      boton: 'Continuar como veterinaria o refugio',
+      boton: 'Solicitar acceso',
       icono: <IconoEscudo className="size-10" />,
       fondo: 'bg-rosa-suave text-rosa-fuerte',
     },
@@ -65,7 +62,7 @@ function Elegir() {
       <div className="animate-aparecer text-center">
         <span className="inline-block rounded-full border-[3px] border-borde bg-superficie px-4 py-1 text-sm text-naranja-oscuro">Paso 1 de 2</span>
         <h1 className="mt-4 font-titulo text-5xl font-black tracking-tight">¿Cómo vas a usar PetID?</h1>
-        <p className="mx-auto mt-3 max-w-xl text-lg text-secundario">Elige una opción. Así PetID sabe qué pantallas mostrarte cuando inicies sesión.</p>
+        <p className="mx-auto mt-3 max-w-xl text-lg text-secundario">Elige el tipo de cuenta que necesitas.</p>
       </div>
       <div className="mt-10 grid gap-8 md:grid-cols-2">
         {opciones.map((o, i) => (
@@ -92,7 +89,7 @@ function Elegir() {
         ))}
       </div>
       <p className="mt-8 animate-aparecer text-center text-sm text-secundario [animation-delay:400ms]">
-        ¿Ya tienes cuenta? <Link to="/login" className="enlace font-bold">Inicia sesión</Link> · Las cuentas de administración las crea el equipo técnico de PetID.
+        ¿Ya tienes cuenta? <Link to="/login" className="enlace font-bold">Inicia sesión</Link>
       </p>
     </div>
   );
@@ -103,9 +100,10 @@ function Formulario({ organizacion }) {
   const navegar = useNavigate();
   const [valores, setValores] = useState({
     nombre: '', apellido: '', correo: '', telefono: '', password: '', confirmacion: '',
-    tipo: 'veterinaria', orgNombre: '', orgTelefono: '', orgDireccion: '',
+    tipo: '', orgNombre: '', orgTelefono: '', orgDireccion: '',
   });
   const [ver, setVer] = useState(false);
+  const [passwordActivo, setPasswordActivo] = useState(false);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState(null);
   const [intento, setIntento] = useState(0);
@@ -129,6 +127,7 @@ function Formulario({ organizacion }) {
       confirmacion: v.confirmacion !== v.password ? 'Las contraseñas no coinciden.' : null,
     };
     if (organizacion) {
+      e.tipo = !['veterinaria', 'refugio'].includes(v.tipo) ? 'Selecciona el tipo de organización.' : null;
       e.orgNombre = v.orgNombre.trim().length < 2 ? 'Escribe el nombre de la organización.' : null;
       e.orgTelefono = v.orgTelefono.trim().length > 20 ? 'Máximo 20 caracteres.' : null;
     }
@@ -188,19 +187,19 @@ function Formulario({ organizacion }) {
       <Campo etiqueta="Apellido" value={valores.apellido} onChange={poner('apellido')} error={errores.apellido} sacudir={intento} autoComplete="family-name" placeholder="Ej.: Martínez" />
       <Campo etiqueta="Correo electrónico" icono={IconoCorreo} type="email" value={valores.correo} onChange={poner('correo')} error={errores.correo} sacudir={intento} autoComplete="email" placeholder="tucorreo@ejemplo.com" />
       <Campo etiqueta={organizacion ? 'Teléfono personal' : 'Teléfono'} inputMode="numeric" value={valores.telefono} onChange={poner('telefono')} error={errores.telefono} sacudir={intento} autoComplete="tel-national" placeholder="8 dígitos (2, 3, 8 o 9)" />
-      <Campo etiqueta="Contraseña" icono={IconoCandado} type={ver ? 'text' : 'password'} value={valores.password} onChange={poner('password')} error={errores.password} sacudir={intento} autoComplete="new-password" placeholder="Tu contraseña" accion={ojo} />
+      <Campo etiqueta="Contraseña" icono={IconoCandado} type={ver ? 'text' : 'password'} value={valores.password} onChange={poner('password')} onFocus={() => setPasswordActivo(true)} onBlur={() => setPasswordActivo(false)} error={errores.password} sacudir={intento} autoComplete="new-password" placeholder="Tu contraseña" accion={ojo} />
       <Campo etiqueta="Repite la contraseña" icono={IconoCandado} type={ver ? 'text' : 'password'} value={valores.confirmacion} onChange={poner('confirmacion')} error={errores.confirmacion} sacudir={intento} autoComplete="new-password" placeholder="Escríbela otra vez" />
-      <ul className="flex flex-wrap gap-2 text-sm sm:col-span-2">
+      {(passwordActivo || valores.password) && <ul aria-label="Requisitos de la contraseña" className="flex animate-aparecer flex-wrap gap-x-4 gap-y-1 text-sm sm:col-span-2">
         {REGLAS.map((r) => {
           const ok = r.cumple(valores.password);
           return (
-            <li key={r.texto} className={`flex items-center gap-1.5 rounded-full px-3 py-1 font-bold transition-all duration-300 ${ok ? 'bg-menta-suave text-menta-texto' : 'bg-superficie text-secundario'}`}>
-              <span className={`size-2 rounded-full transition-all ${ok ? 'scale-125 bg-menta' : 'bg-gris'}`} />
+            <li key={r.texto} className={`flex items-center gap-1.5 transition-colors ${ok ? 'text-menta-texto' : 'text-secundario'}`}>
+              <span aria-hidden="true" className="w-3 text-center font-bold">{ok ? '✓' : '·'}</span>
               {r.texto}
             </li>
           );
         })}
-      </ul>
+      </ul>}
     </div>
   );
 
@@ -210,11 +209,11 @@ function Formulario({ organizacion }) {
         <span className={`inline-block rounded-full px-4 py-1 text-sm font-bold ${organizacion ? 'bg-rosa-suave text-rosa-texto' : 'bg-menta-suave text-menta-texto'}`}>
           Paso 2 de 2 · {organizacion ? 'Veterinaria o refugio' : 'Ciudadano'}
         </span>
-        <h1 className="mt-4 font-titulo text-5xl font-black tracking-tight">{organizacion ? 'Registra a tu organización' : 'Crea tu cuenta'}</h1>
+        <h1 className="mt-4 font-titulo text-5xl font-black tracking-tight">{organizacion ? 'Registra tu organización' : 'Crea tu cuenta'}</h1>
         <p className="mt-2 text-lg text-secundario">
           {organizacion
-            ? 'La administración de PetID revisa cada solicitud antes de dar acceso al panel.'
-            : 'Con esta cuenta entras a la app móvil para registrar a tus mascotas y recibir alertas.'}
+            ? 'Revisaremos los datos antes de habilitar el panel.'
+            : 'Usa esta misma cuenta en la app móvil y en la web.'}
         </p>
       </div>
 
@@ -226,12 +225,13 @@ function Formulario({ organizacion }) {
       )}
 
       {organizacion ? (
-        <div className="mt-8 grid items-start gap-6 lg:grid-cols-2">
-          <section className="clay animate-aparecer space-y-5 p-6 [animation-delay:100ms]">
-            <h2 className="font-titulo text-2xl font-extrabold">Tus datos (responsable)</h2>
-            {datosPersonales}
-          </section>
-          <section className="clay animate-aparecer space-y-5 p-6 [animation-delay:180ms]">
+        <section className="clay mt-8 animate-aparecer p-6 sm:p-8 [animation-delay:100ms]">
+          <div className="grid lg:grid-cols-2">
+            <div className="lg:pr-8">
+              <h2 className="mb-5 font-titulo text-2xl font-extrabold">Tus datos (responsable)</h2>
+              {datosPersonales}
+            </div>
+            <div className="mt-8 space-y-5 border-t-[3px] border-borde pt-8 lg:mt-0 lg:border-l-[3px] lg:border-t-0 lg:pl-8 lg:pt-0">
             <h2 className="font-titulo text-2xl font-extrabold">Tu organización</h2>
             <fieldset>
               <legend className="mb-2 text-sm font-bold">Tipo</legend>
@@ -253,21 +253,23 @@ function Formulario({ organizacion }) {
                   </button>
                 ))}
               </div>
+              {errores.tipo && <p className="mt-2 text-sm text-error">{errores.tipo}</p>}
             </fieldset>
-            <Campo etiqueta={valores.tipo === 'veterinaria' ? 'Nombre de la clínica' : 'Nombre del refugio'} value={valores.orgNombre} onChange={poner('orgNombre')} error={errores.orgNombre} sacudir={intento} maxLength={150} placeholder={valores.tipo === 'veterinaria' ? 'Ej.: Clínica Veterinaria Patitas' : 'Ej.: Refugio Huellitas'} />
+            <Campo etiqueta={valores.tipo === 'veterinaria' ? 'Nombre de la clínica' : valores.tipo === 'refugio' ? 'Nombre del refugio' : 'Nombre de la organización'} value={valores.orgNombre} onChange={poner('orgNombre')} error={errores.orgNombre} sacudir={intento} maxLength={150} placeholder={valores.tipo === 'veterinaria' ? 'Ej.: Clínica Veterinaria Patitas' : valores.tipo === 'refugio' ? 'Ej.: Refugio Huellitas' : 'Selecciona el tipo y escribe el nombre'} />
             <Campo etiqueta="Teléfono de la organización (opcional)" value={valores.orgTelefono} onChange={poner('orgTelefono')} error={errores.orgTelefono} sacudir={intento} maxLength={20} placeholder="Ej.: 2440-0000" />
             <Campo etiqueta="Dirección (opcional)" value={valores.orgDireccion} onChange={poner('orgDireccion')} maxLength={1000} placeholder="Barrio o colonia y una referencia" />
             <p className="rounded-2xl bg-amarillo-suave px-4 py-3 text-sm text-amarillo-texto">
               Mientras esté en revisión puedes iniciar sesión, pero verás el estado de tu solicitud en lugar del panel.
             </p>
-          </section>
-        </div>
+            </div>
+          </div>
+        </section>
       ) : (
-        <section className="clay mt-8 max-w-3xl animate-aparecer p-6 [animation-delay:100ms]">{datosPersonales}</section>
+        <section className="clay mt-8 w-full animate-aparecer p-6 sm:p-7 [animation-delay:100ms]">{datosPersonales}</section>
       )}
 
-      <div className="mt-8 flex flex-wrap items-center gap-5 animate-aparecer [animation-delay:240ms]">
-        <div className="w-full max-w-md">
+      <div className="mt-8 flex w-full flex-col gap-5 animate-aparecer sm:flex-row sm:items-center [animation-delay:240ms]">
+        <div className="w-full sm:max-w-lg">
           <Boton type="submit" cargando={enviando} textoCargando="Creando tu cuenta…">
             {organizacion ? 'Enviar solicitud' : 'Crear cuenta'}
           </Boton>
@@ -292,7 +294,7 @@ export default function Registro() {
   if (tipo && !['ciudadano', 'organizacion'].includes(tipo)) return <Navigate to="/registro" replace />;
 
   return (
-    <EntradaLayout volver={tipo ? '/registro' : '/login'} textoVolver={tipo ? 'Cambiar tipo de cuenta' : 'Volver a iniciar sesión'}>
+    <EntradaLayout ancho={tipo === 'organizacion' ? 'max-w-6xl' : 'max-w-5xl'} volver={tipo ? '/registro' : '/login'} textoVolver={tipo ? 'Cambiar tipo de cuenta' : 'Volver a iniciar sesión'}>
       {tipo ? <Formulario key={tipo} organizacion={tipo === 'organizacion'} /> : <Elegir />}
     </EntradaLayout>
   );

@@ -280,3 +280,22 @@ export async function cerrarTodasSesiones(idUsuario) {
     }
   );
 }
+
+// Cierra una sesion web usando su refresh token. Se valida el hash antes de
+// revocar para que conocer un UUID de sesion no permita cerrar sesiones ajenas.
+export async function cerrarSesionPorRefresh(refreshToken) {
+  const idSesion = extraerSesion(refreshToken);
+  const hashRecibido = hashToken(refreshToken);
+
+  await sequelize.transaction(async (transaction) => {
+    const sesion = await SesionUsuario.findByPk(idSesion, {
+      transaction,
+      lock: transaction.LOCK.UPDATE,
+    });
+    if (!sesion || sesion.fecha_revocacion) return;
+    if (!hashIgual(sesion.refresh_hash, hashRecibido)) {
+      throw new AppError('Sesion invalida', 401);
+    }
+    await sesion.update({ fecha_revocacion: new Date() }, { transaction });
+  });
+}

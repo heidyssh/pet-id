@@ -60,10 +60,12 @@ export const actualizarPerfilSchema = z.strictObject({
 export const loginSchema = z.strictObject({
   correo: correoSchema,
   password: z.string().min(1).max(1024),
+  recordar: z.boolean().optional().default(false),
 });
 
 export const loginGoogleSchema = z.strictObject({
   id_token: z.string().min(1).max(8192),
+  recordar: z.boolean().optional().default(false),
 });
 
 export const solicitudCorreoSchema = z.strictObject({

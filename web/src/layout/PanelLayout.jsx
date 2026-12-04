@@ -7,11 +7,11 @@ import { IconoCarpeta, IconoCorazon, IconoEscudo, IconoGrafica, IconoPin, IconoS
 import { API_URL } from '../lib/api.js';
 
 export const SECCIONES = [
-  { ruta: '/', titulo: 'Dashboard', icono: IconoGrafica },
-  { ruta: '/expedientes', titulo: 'Expedientes clínicos', icono: IconoCarpeta },
-  { ruta: '/adopciones', titulo: 'Adopciones', icono: IconoCorazon },
-  { ruta: '/reportes', titulo: 'Reportes de extravío', icono: IconoPin },
-  { ruta: '/administracion', titulo: 'Administración', icono: IconoEscudo, soloAdmin: true },
+  { ruta: '/', titulo: 'Inicio', icono: IconoGrafica, roles: ['administrador', 'personal_veterinario', 'personal_refugio'] },
+  { ruta: '/expedientes', titulo: 'Expedientes clínicos', icono: IconoCarpeta, roles: ['administrador', 'personal_veterinario'] },
+  { ruta: '/adopciones', titulo: 'Adopciones', icono: IconoCorazon, roles: ['administrador', 'personal_refugio'] },
+  { ruta: '/reportes', titulo: 'Reportes de extravío', icono: IconoPin, roles: ['administrador', 'personal_veterinario', 'personal_refugio'] },
+  { ruta: '/administracion', titulo: 'Administración', icono: IconoEscudo, roles: ['administrador'] },
 ];
 
 const CLAVE_PLEGADO = 'petid-sidebar-plegado';
@@ -106,12 +106,12 @@ function TarjetaUsuario({ compacto }) {
   }
 
   return (
-    <div className="clay !shadow-clay-sm animate-aparecer p-3">
+    <div className="animate-aparecer border-t-[3px] border-borde pt-4">
       <NavLink
         to="/perfil"
         title="Mi perfil"
         className={({ isActive }) =>
-          `group -m-1 flex items-center gap-3 rounded-2xl p-1 transition ${isActive ? 'bg-naranja-suave' : 'hover:bg-crema'}`
+          `group flex items-center gap-3 rounded-2xl px-1 py-1 transition ${isActive ? 'bg-naranja-suave' : 'hover:bg-superficie'}`
         }
       >
         {avatar}
@@ -127,7 +127,7 @@ function TarjetaUsuario({ compacto }) {
         type="button"
         disabled={saliendo}
         onClick={salir}
-        className="mt-3 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-sm font-bold text-secundario transition hover:bg-rosa-suave hover:text-rosa-texto disabled:opacity-60"
+        className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl py-2 text-sm font-bold text-secundario transition hover:bg-rosa-suave hover:text-rosa-texto disabled:opacity-60"
       >
         <IconoSalir className="size-4" />
         {saliendo ? 'Cerrando sesión…' : 'Cerrar sesión'}
@@ -140,8 +140,10 @@ export default function PanelLayout() {
   const { usuario } = useAuth();
   const ubicacion = useLocation();
   const escritorio = useEsEscritorio();
-  const esAdmin = usuario?.roles?.includes('administrador');
-  const secciones = SECCIONES.filter((s) => !s.soloAdmin || esAdmin);
+  const rolesUsuario = usuario?.roles ?? [];
+  const secciones = SECCIONES.filter((seccion) =>
+    seccion.roles.some((rol) => rolesUsuario.includes(rol))
+  );
 
   // Escritorio: barra que se pliega a solo íconos (se recuerda). Pantalla chica: cajón encima del contenido.
   const [plegado, setPlegado] = useState(() => {
@@ -210,18 +212,16 @@ export default function PanelLayout() {
         }`}
         inert={!escritorio && !cajonAbierto ? true : undefined}
       >
-        <div className={`flex items-center gap-2 ${compacto ? 'flex-col-reverse gap-4' : 'justify-between'}`}>
+        <div className={`flex items-center gap-2 ${compacto ? 'justify-center' : escritorio ? '' : 'justify-between'}`}>
           <div className="animate-aparecer">
             <Logo compacto={compacto} />
           </div>
-          {escritorio ? (
-            <BotonHamburguesa abierto={!plegado} onClick={() => setPlegado((p) => !p)} etiqueta={plegado ? 'Expandir menú' : 'Plegar menú'} />
-          ) : (
+          {!escritorio && (
             <BotonHamburguesa abierto onClick={() => setCajonAbierto(false)} etiqueta="Cerrar menú" />
           )}
         </div>
 
-        <nav className="mt-8 flex-1 space-y-2 overflow-y-auto" aria-label="Secciones del panel">
+        <nav className="mt-8 flex-1 space-y-2 overflow-x-hidden overflow-y-auto" aria-label="Secciones del panel">
           {secciones.map(({ ruta, titulo, icono: I }, i) => (
             <NavLink
               key={ruta}
@@ -255,7 +255,22 @@ export default function PanelLayout() {
         </div>
       </aside>
 
-      <main className={`min-w-0 flex-1 ${escritorio ? 'px-10 py-10' : 'px-5 pb-10 pt-24 sm:px-8'}`}>
+      {/* En escritorio, el control vive sobre el borde exterior del sidebar. */}
+      {escritorio && (
+        <div
+          className={`fixed top-6 z-30 transition-[left] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+            compacto ? 'left-[116px]' : 'left-[300px]'
+          }`}
+        >
+          <BotonHamburguesa
+            abierto={!plegado}
+            onClick={() => setPlegado((p) => !p)}
+            etiqueta={plegado ? 'Expandir menú' : 'Plegar menú'}
+          />
+        </div>
+      )}
+
+      <main className={`min-w-0 flex-1 ${escritorio ? 'py-10 pl-20 pr-10' : 'px-5 pb-10 pt-24 sm:px-8'}`}>
         <Outlet />
       </main>
     </div>

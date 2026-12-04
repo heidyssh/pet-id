@@ -3,13 +3,14 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import 'pet_palette.dart';
-import 'package:flutter_map/flutter_map.dart';
 import 'package:geolocator/geolocator.dart';
 import 'package:latlong2/latlong.dart';
+import 'package:maplibre_gl/maplibre_gl.dart' as ml;
 import 'package:provider/provider.dart';
 
 import 'account_layout.dart';
 import 'api.dart';
+import 'map_config.dart';
 import 'motion.dart';
 import 'welcome.dart';
 
@@ -29,7 +30,8 @@ class LostReportPage extends StatefulWidget {
 
 class _LostReportPageState extends State<LostReportPage> {
   static const _fallback = LatLng(15.7835, -86.7918);
-  final _map = MapController();
+  ml.MapLibreMapController? _map;
+  bool _mapStyleReady = false;
   final _search = TextEditingController();
   final _details = TextEditingController();
   final _searchFocus = FocusNode();
@@ -98,7 +100,7 @@ class _LostReportPageState extends State<LostReportPage> {
         _point = point;
         _pointConfirmed = true;
       });
-      _map.move(point, 16);
+      _moveTo(point);
       await _reverse(point);
     } catch (_) {
       if (mounted) {
@@ -161,22 +163,45 @@ class _LostReportPageState extends State<LostReportPage> {
       _error = null;
     });
     _searchFocus.unfocus();
-    _map.move(point, 16);
+    _moveTo(point);
   }
 
-  void _mapMoved(MapCamera camera, bool hasGesture) {
-    if (!hasGesture) return;
+  void _moveTo(LatLng point) {
+    _map?.animateCamera(ml.CameraUpdate.newLatLngZoom(mapPoint(point), 16));
+  }
+
+  void _mapMoved(ml.CameraPosition camera) {
+    final point = geoPoint(camera.target);
     setState(() {
-      _point = camera.center;
+      _point = point;
       _pointConfirmed = true;
       _reference = null;
       _results = const [];
       _error = null;
     });
+  }
+
+  void _mapIdle() {
+    unawaited(_refreshRadius());
     _reverseTimer?.cancel();
     _reverseTimer = Timer(
-      const Duration(milliseconds: 700),
-      () => _reverse(camera.center),
+      const Duration(milliseconds: 350),
+      () => _reverse(_point),
+    );
+  }
+
+  Future<void> _refreshRadius() async {
+    final map = _map;
+    if (!_mapStyleReady || map == null) return;
+    await map.clearFills();
+    if (!_pointConfirmed) return;
+    await map.addFill(
+      ml.FillOptions(
+        geometry: geographicCircle(_point, _radiusKm),
+        fillColor: '#FF6395',
+        fillOpacity: .16,
+        fillOutlineColor: '#D93A6E',
+      ),
     );
   }
 
@@ -281,36 +306,47 @@ class _LostReportPageState extends State<LostReportPage> {
     );
   }
 
-  Widget _mapView() => FlutterMap(
-    mapController: _map,
-    options: MapOptions(
-      initialCenter: _point,
-      initialZoom: 15,
-      minZoom: 6,
-      maxZoom: 19,
-      onPositionChanged: _mapMoved,
-    ),
+  Widget _mapView() => Stack(
     children: [
-      TileLayer(
-        urlTemplate: 'https://tile.openstreetmap.org/{z}/{x}/{y}.png',
-        userAgentPackageName: 'com.petid.app',
+      Positioned.fill(
+        child: isAutomatedFlutterTest
+            ? const ColoredBox(color: Color(0xFFE8E3DD))
+            : ml.MapLibreMap(
+                styleString: petMapStyleUrl,
+                initialCameraPosition: ml.CameraPosition(
+                  target: mapPoint(_point),
+                  zoom: 15,
+                ),
+                minMaxZoomPreference: const ml.MinMaxZoomPreference(6, 19),
+                rotateGesturesEnabled: false,
+                tiltGesturesEnabled: false,
+                compassEnabled: false,
+                logoEnabled: false,
+                trackCameraPosition: true,
+                onMapCreated: (controller) {
+                  _map = controller;
+                  _moveTo(_point);
+                },
+                onStyleLoadedCallback: () {
+                  _mapStyleReady = true;
+                  unawaited(_refreshRadius());
+                },
+                onCameraMove: _mapMoved,
+                onCameraIdle: _mapIdle,
+              ),
       ),
       if (_pointConfirmed)
-        CircleLayer(
-          circles: [
-            CircleMarker(
-              point: _point,
-              radius: _radiusKm * 1000,
-              useRadiusInMeter: true,
-              color: _pink.withValues(alpha: .14),
-              borderColor: _pink,
-              borderStrokeWidth: 3,
+        const Center(
+          child: Padding(
+            padding: EdgeInsets.only(bottom: 38),
+            child: Icon(
+              Icons.location_on_rounded,
+              color: _pinkDark,
+              size: 50,
+              shadows: [Shadow(color: Color(0x44000000), blurRadius: 6)],
             ),
-          ],
+          ),
         ),
-      const RichAttributionWidget(
-        attributions: [TextSourceAttribution('OpenStreetMap contributors')],
-      ),
     ],
   );
 
@@ -641,7 +677,12 @@ class _LostReportPageState extends State<LostReportPage> {
       ),
       child: InkWell(
         borderRadius: BorderRadius.circular(17),
-        onTap: _sending ? null : () => setState(() => _radiusKm = radius),
+        onTap: _sending
+            ? null
+            : () {
+                setState(() => _radiusKm = radius);
+                unawaited(_refreshRadius());
+              },
         child: Padding(
           padding: const EdgeInsets.symmetric(vertical: 14),
           child: Text(

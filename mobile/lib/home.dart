@@ -9,6 +9,7 @@ import 'package:image_picker/image_picker.dart';
 import 'package:provider/provider.dart';
 
 import 'account_layout.dart';
+import 'adoptions.dart';
 import 'api.dart';
 import 'entry_forms.dart';
 import 'lost_report.dart';
@@ -304,13 +305,14 @@ class _CitizenHomeState extends State<CitizenHome> {
         ownPetsLoaded: !_petsLoading && _petsError == null,
         onOpenOwnPet: _openPet,
       ),
+      const AdoptionsPage(),
       _petsPage(),
       _ProfilePage(
         pets: _pets,
         petsLoading: _petsLoading,
         onOpenPet: _openPet,
         onAddPet: _openPetRegistration,
-        onViewPets: () => setState(() => _tab = 2),
+        onViewPets: () => setState(() => _tab = 3),
       ),
     ];
     return Scaffold(
@@ -384,7 +386,7 @@ class _CitizenHomeState extends State<CitizenHome> {
           child: _SectionTitle(
             'Mis mascotas',
             action: 'Ver todas',
-            onAction: () => setState(() => _tab = 2),
+            onAction: () => setState(() => _tab = 3),
           ),
         ),
         const SizedBox(height: 12),
@@ -1350,6 +1352,7 @@ class _BottomBar extends StatelessWidget {
   static const _items = [
     (Icons.home_rounded, 'Inicio'),
     (Icons.location_on_outlined, 'Mapa'),
+    (Icons.favorite_outline_rounded, 'Adoptar'),
     (Icons.pets_rounded, 'Mascotas'),
     (Icons.person_outline_rounded, 'Perfil'),
   ];

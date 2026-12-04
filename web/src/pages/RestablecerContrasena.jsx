@@ -34,6 +34,7 @@ export default function RestablecerContrasena() {
   const [password, setPassword] = useState('');
   const [confirmacion, setConfirmacion] = useState('');
   const [ver, setVer] = useState(false);
+  const [passwordActivo, setPasswordActivo] = useState(false);
   const [errores, setErrores] = useState({});
   const [errorGeneral, setErrorGeneral] = useState(null);
   const [intento, setIntento] = useState(0);
@@ -143,6 +144,8 @@ export default function RestablecerContrasena() {
                 placeholder="Tu contraseña nueva"
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
+                onFocus={() => setPasswordActivo(true)}
+                onBlur={() => setPasswordActivo(false)}
                 error={errores.password}
                 sacudir={intento}
                 autoFocus
@@ -159,7 +162,7 @@ export default function RestablecerContrasena() {
                 }
               />
 
-              <ul className="grid grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
+              {(passwordActivo || password) && <ul className="grid animate-aparecer grid-cols-1 gap-1.5 text-sm sm:grid-cols-2">
                 {REGLAS.map((regla) => {
                   const ok = regla.cumple(password);
                   return (
@@ -167,22 +170,12 @@ export default function RestablecerContrasena() {
                       key={regla.texto}
                       className={`flex items-center gap-2 transition-colors duration-300 ${ok ? 'text-menta-texto' : 'text-secundario'}`}
                     >
-                      <span
-                        className={`grid size-5 place-items-center rounded-full border-2 transition-all duration-300 ${
-                          ok ? 'scale-110 border-menta bg-menta text-white' : 'border-borde bg-superficie'
-                        }`}
-                      >
-                        {ok && (
-                          <svg viewBox="0 0 16 16" className="size-3" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="m3.5 8.5 3 3 6-7" />
-                          </svg>
-                        )}
-                      </span>
+                      <span aria-hidden="true" className="w-3 text-center font-bold">{ok ? '✓' : '·'}</span>
                       {regla.texto}
                     </li>
                   );
                 })}
-              </ul>
+              </ul>}
 
               <Campo
                 etiqueta="Repite la contraseña"

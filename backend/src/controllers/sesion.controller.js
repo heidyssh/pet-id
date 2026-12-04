@@ -4,18 +4,29 @@ import {
   listarSesiones,
   cerrarSesion,
   cerrarTodasSesiones,
+  cerrarSesionPorRefresh,
 } from '../services/sesion.service.js';
 
 import { asyncHandler } from '../utils/asyncHandler.js';
+import {
+  borrarRefreshWeb,
+  esClienteWeb,
+  guardarRefreshWeb,
+  recordarDeSolicitud,
+  refreshDeSolicitud,
+} from '../utils/webSession.js';
 
 // =====================================
 // RENOVAR TOKENS
 // =====================================
 
 export const renovar = asyncHandler(async (req, res) => {
-  const resultado = await renovarSesion(
-    req.body.refresh_token
-  );
+  const resultado = await renovarSesion(refreshDeSolicitud(req));
+
+  if (esClienteWeb(req)) {
+    guardarRefreshWeb(res, resultado.refresh_token, recordarDeSolicitud(req));
+    delete resultado.refresh_token;
+  }
 
   res.setHeader('Cache-Control', 'no-store');
 
@@ -59,6 +70,8 @@ export const cerrarActual = asyncHandler(
       req.sesion.id_sesion
     );
 
+    if (esClienteWeb(req)) borrarRefreshWeb(res);
+
     res.setHeader('Cache-Control', 'no-store');
 
     return res.status(200).json({
@@ -96,6 +109,8 @@ export const cerrarTodas = asyncHandler(
       req.usuario.id_usuario
     );
 
+    if (esClienteWeb(req)) borrarRefreshWeb(res);
+
     res.setHeader('Cache-Control', 'no-store');
 
     return res.status(200).json({
@@ -104,3 +119,14 @@ export const cerrarTodas = asyncHandler(
     });
   }
 );
+
+export const cerrarWeb = asyncHandler(async (req, res) => {
+  const refreshToken = refreshDeSolicitud(req);
+  if (refreshToken) await cerrarSesionPorRefresh(refreshToken);
+  borrarRefreshWeb(res);
+  res.setHeader('Cache-Control', 'no-store');
+  return res.status(200).json({
+    success: true,
+    message: 'Sesion cerrada correctamente',
+  });
+});
