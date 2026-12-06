@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Tema actual de la app. Se lee antes de pintar cualquier pantalla y, al
-/// cambiarlo, la interfaz se vuelve a construir completa (ver [PetToneScope]).
+/// cambiarlo, actualiza la paleta sin reemplazar la navegaciÃ³n existente.
 class PetTone {
   PetTone._();
 

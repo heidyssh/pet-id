@@ -59,7 +59,6 @@ class _PetIdAppState extends State<PetIdApp> {
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark,
             child: MaterialApp(
-              key: ValueKey(dark),
               title: 'PetID',
               debugShowCheckedModeBanner: false,
               theme: petIdTheme(),

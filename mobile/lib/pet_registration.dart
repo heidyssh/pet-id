@@ -103,8 +103,6 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
 
   Future<void> _selectBreed() async {
     if (_speciesId == null || _loadingCatalog) return;
-    final search = TextEditingController();
-    var query = '';
     final selected = await showModalBottomSheet<_BreedOption>(
       context: context,
       isScrollControlled: true,
@@ -113,104 +111,16 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
       shape: const RoundedRectangleBorder(
         borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
       ),
-      builder: (sheetContext) => StatefulBuilder(
-        builder: (context, setSheetState) {
-          final options =
-              [
-                const _BreedOption(null, 'Mestiza / sin especificar'),
-                ..._breeds.map(
-                  (item) =>
-                      _BreedOption('${item['id_raza']}', '${item['nombre']}'),
-                ),
-              ].where((option) {
-                return query.isEmpty ||
-                    option.name.toLowerCase().contains(query.toLowerCase());
-              }).toList();
-          return AnimatedPadding(
-            duration: const Duration(milliseconds: 220),
-            padding: EdgeInsets.only(bottom: petSheetBottomInset(context)),
-            child: FractionallySizedBox(
-              heightFactor: .78,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.stretch,
-                  children: [
-                    Center(
-                      child: Container(
-                        width: 48,
-                        height: 5,
-                        decoration: BoxDecoration(
-                          color: accountBorder,
-                          borderRadius: BorderRadius.circular(99),
-                        ),
-                      ),
-                    ),
-                    const SizedBox(height: 18),
-                    const Text(
-                      'Selecciona la raza',
-                      style: TextStyle(
-                        color: petInk,
-                        fontSize: 23,
-                        fontWeight: FontWeight.w900,
-                      ),
-                    ),
-                    const SizedBox(height: 12),
-                    TextField(
-                      controller: search,
-                      autofocus: true,
-                      decoration: accountInput(
-                        'Buscar raza',
-                      ).copyWith(prefixIcon: const Icon(Icons.search_rounded)),
-                      onChanged: (value) =>
-                          setSheetState(() => query = value.trim()),
-                    ),
-                    const SizedBox(height: 12),
-                    Expanded(
-                      child: options.isEmpty
-                          ? const Center(
-                              child: Text('No encontramos esa raza.'),
-                            )
-                          : ListView.separated(
-                              keyboardDismissBehavior:
-                                  ScrollViewKeyboardDismissBehavior.onDrag,
-                              itemCount: options.length,
-                              separatorBuilder: (_, _) =>
-                                  const Divider(height: 1),
-                              itemBuilder: (_, index) {
-                                final option = options[index];
-                                final active =
-                                    _breedChosen && option.id == _breedId;
-                                return ListTile(
-                                  contentPadding: const EdgeInsets.symmetric(
-                                    horizontal: 6,
-                                    vertical: 3,
-                                  ),
-                                  title: Text(option.name),
-                                  trailing: active
-                                      ? const Icon(
-                                          Icons.check_circle_rounded,
-                                          color: DualColor(
-                                            0xFF00A985,
-                                            0xFF70FFE1,
-                                          ),
-                                        )
-                                      : null,
-                                  onTap: () =>
-                                      Navigator.pop(sheetContext, option),
-                                );
-                              },
-                            ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          );
-        },
+      builder: (_) => _BreedPickerSheet(
+        options: [
+          const _BreedOption(null, 'Mestiza / sin especificar'),
+          ..._breeds.map(
+            (item) => _BreedOption('${item['id_raza']}', '${item['nombre']}'),
+          ),
+        ],
+        selectedId: _breedChosen ? _breedId : null,
       ),
     );
-    search.dispose();
     if (selected != null && mounted) {
       setState(() {
         _breedId = selected.id;
@@ -551,6 +461,7 @@ class _PetRegistrationPageState extends State<PetRegistrationPage> {
         AccountField(
           'Raza',
           InkWell(
+            key: const Key('pet-breed-select'),
             onTap: _speciesId == null ? null : _selectBreed,
             borderRadius: BorderRadius.circular(16),
             child: InputDecorator(
@@ -1106,6 +1017,116 @@ class _BreedOption {
   const _BreedOption(this.id, this.name);
   final String? id;
   final String name;
+}
+
+class _BreedPickerSheet extends StatefulWidget {
+  const _BreedPickerSheet({required this.options, required this.selectedId});
+
+  final List<_BreedOption> options;
+  final String? selectedId;
+
+  @override
+  State<_BreedPickerSheet> createState() => _BreedPickerSheetState();
+}
+
+class _BreedPickerSheetState extends State<_BreedPickerSheet> {
+  final _search = TextEditingController();
+  String _query = '';
+
+  @override
+  void dispose() {
+    _search.dispose();
+    super.dispose();
+  }
+
+  void _choose(_BreedOption option) {
+    // Cierra primero el teclado. En algunos dispositivos, desmontar al mismo
+    // tiempo el campo enfocado y el MediaQuery de la ruta deja dependencias
+    // activas y Flutter muestra una pantalla roja en modo debug.
+    FocusManager.instance.primaryFocus?.unfocus();
+    Navigator.of(context).pop(option);
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final query = _query.toLowerCase();
+    final options = widget.options.where((option) {
+      return query.isEmpty || option.name.toLowerCase().contains(query);
+    }).toList();
+
+    return AnimatedPadding(
+      duration: const Duration(milliseconds: 220),
+      padding: EdgeInsets.only(bottom: petSheetBottomInset(context)),
+      child: FractionallySizedBox(
+        heightFactor: .78,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 12, 20, 12),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Center(
+                child: Container(
+                  width: 48,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: accountBorder,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 18),
+              const Text(
+                'Selecciona la raza',
+                style: TextStyle(
+                  color: petInk,
+                  fontSize: 23,
+                  fontWeight: FontWeight.w900,
+                ),
+              ),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _search,
+                decoration: accountInput(
+                  'Buscar raza',
+                ).copyWith(prefixIcon: const Icon(Icons.search_rounded)),
+                textInputAction: TextInputAction.search,
+                onChanged: (value) => setState(() => _query = value.trim()),
+              ),
+              const SizedBox(height: 12),
+              Expanded(
+                child: options.isEmpty
+                    ? const Center(child: Text('No encontramos esa raza.'))
+                    : ListView.separated(
+                        keyboardDismissBehavior:
+                            ScrollViewKeyboardDismissBehavior.onDrag,
+                        itemCount: options.length,
+                        separatorBuilder: (_, _) => const Divider(height: 1),
+                        itemBuilder: (_, index) {
+                          final option = options[index];
+                          final active = option.id == widget.selectedId;
+                          return ListTile(
+                            contentPadding: const EdgeInsets.symmetric(
+                              horizontal: 6,
+                              vertical: 3,
+                            ),
+                            title: Text(option.name),
+                            trailing: active
+                                ? const Icon(
+                                    Icons.check_circle_rounded,
+                                    color: DualColor(0xFF00A985, 0xFF70FFE1),
+                                  )
+                                : null,
+                            onTap: () => _choose(option),
+                          );
+                        },
+                      ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
 }
 
 List<Map<String, dynamic>> _maps(Object? value) => value is List

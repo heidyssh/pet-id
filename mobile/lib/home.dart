@@ -38,11 +38,7 @@ class CitizenHome extends StatefulWidget {
 }
 
 class _CitizenHomeState extends State<CitizenHome> {
-  // Se conserva al cambiar de tema, cuando la interfaz se reconstruye entera.
-  static int _lastTab = 0;
-  // ignore: unnecessary_getters_setters
-  int get _tab => _lastTab;
-  set _tab(int value) => _lastTab = value;
+  int _tab = 0;
   List<Map<String, dynamic>> _pets = const [];
   bool _petsLoading = true;
   String? _petsError;
@@ -1759,7 +1755,6 @@ class _ProfilePageState extends State<_ProfilePage> {
 
   Future<void> _logout() async {
     setState(() => _loggingOut = true);
-    _CitizenHomeState._lastTab = 0;
     try {
       await context.read<Session>().logout();
     } catch (_) {
@@ -2375,9 +2370,9 @@ class _ThemeCard extends StatelessWidget {
   const _ThemeCard();
 
   @override
-  Widget build(BuildContext context) {
-    final dark = PetTone.dark;
-    return Container(
+  Widget build(BuildContext context) => ValueListenableBuilder<bool>(
+    valueListenable: PetTone.notifier,
+    builder: (context, dark, _) => Container(
       padding: const EdgeInsets.fromLTRB(16, 12, 10, 12),
       decoration: BoxDecoration(
         color: petSurface,
@@ -2428,11 +2423,15 @@ class _ThemeCard extends StatelessWidget {
               ],
             ),
           ),
-          Switch(value: dark, onChanged: (value) => PetTone.set(value)),
+          Switch(
+            key: const Key('profile-theme-switch'),
+            value: dark,
+            onChanged: (value) => PetTone.set(value),
+          ),
         ],
       ),
-    );
-  }
+    ),
+  );
 }
 
 class _ProfileSetting extends StatelessWidget {
