@@ -5,6 +5,7 @@ import Campo from '../components/Campo.jsx';
 import Boton from '../components/Boton.jsx';
 import { Huella, IconoAlerta, IconoCandado, IconoCorreo, IconoEscudo, IconoOjo, IconoOjoTachado } from '../components/Iconos.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
+import PasosFormulario, { NavegacionPasos } from '../components/PasosFormulario.jsx';
 
 // Mismas reglas que valida el backend (/auth/registro).
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -108,6 +109,7 @@ function Formulario({ organizacion }) {
   const [errorGeneral, setErrorGeneral] = useState(null);
   const [intento, setIntento] = useState(0);
   const [enviando, setEnviando] = useState(false);
+  const [pasoFormulario, setPasoFormulario] = useState(0);
 
   const poner = (campo) => (e) => {
     let valor = e.target.value;
@@ -116,7 +118,7 @@ function Formulario({ organizacion }) {
     if (errores[campo]) setErrores((x) => ({ ...x, [campo]: null }));
   };
 
-  function validar() {
+  function validar(campos = null) {
     const v = valores;
     const e = {
       nombre: errorNombre(v.nombre, 'nombre'),
@@ -131,12 +133,26 @@ function Formulario({ organizacion }) {
       e.orgNombre = v.orgNombre.trim().length < 2 ? 'Escribe el nombre de la organización.' : null;
       e.orgTelefono = v.orgTelefono.trim().length > 20 ? 'Máximo 20 caracteres.' : null;
     }
-    setErrores(e);
-    return !Object.values(e).some(Boolean);
+    const seleccionados = campos
+      ? Object.fromEntries(Object.entries(e).filter(([campo]) => campos.includes(campo)))
+      : e;
+    setErrores((actuales) => ({ ...actuales, ...seleccionados }));
+    return !Object.values(seleccionados).some(Boolean);
+  }
+
+  function continuarOrganizacion() {
+    setErrorGeneral(null);
+    const personales = ['nombre', 'apellido', 'correo', 'telefono', 'password', 'confirmacion'];
+    if (!validar(personales)) return setIntento((n) => n + 1);
+    setPasoFormulario(1);
   }
 
   async function enviar(evento) {
     evento.preventDefault();
+    if (organizacion && pasoFormulario === 0) {
+      continuarOrganizacion();
+      return;
+    }
     setErrorGeneral(null);
     if (!validar()) return setIntento((n) => n + 1);
     const v = valores;
@@ -225,14 +241,21 @@ function Formulario({ organizacion }) {
       )}
 
       {organizacion ? (
-        <section className="clay mt-8 animate-aparecer p-6 sm:p-8 [animation-delay:100ms]">
-          <div className="grid lg:grid-cols-2">
-            <div className="lg:pr-8">
-              <h2 className="mb-5 font-titulo text-2xl font-extrabold">Tus datos (responsable)</h2>
+        <div className="mx-auto mt-8 max-w-3xl animate-aparecer [animation-delay:100ms]">
+          <PasosFormulario pasos={['Cuenta responsable', 'Organización']} actual={pasoFormulario} />
+          <section className="clay p-6 sm:p-8">
+            {pasoFormulario === 0 ? (
+            <div className="animate-aparecer">
+              <h2 className="font-titulo text-2xl font-extrabold">Crea la cuenta responsable</h2>
+              <p className="mb-6 mt-1 text-sm text-secundario">Estos datos se usarán para entrar y administrar la organización.</p>
               {datosPersonales}
             </div>
-            <div className="mt-8 space-y-5 border-t-[3px] border-borde pt-8 lg:mt-0 lg:border-l-[3px] lg:border-t-0 lg:pl-8 lg:pt-0">
-            <h2 className="font-titulo text-2xl font-extrabold">Tu organización</h2>
+            ) : (
+            <div className="animate-aparecer space-y-5">
+            <div>
+              <h2 className="font-titulo text-2xl font-extrabold">Datos de la organización</h2>
+              <p className="mt-1 text-sm text-secundario">La administración revisará esta información antes de habilitar el panel.</p>
+            </div>
             <fieldset>
               <legend className="mb-2 text-sm font-bold">Tipo</legend>
               <div className="grid grid-cols-2 gap-3">
@@ -262,17 +285,29 @@ function Formulario({ organizacion }) {
               Mientras esté en revisión puedes iniciar sesión, pero verás el estado de tu solicitud en lugar del panel.
             </p>
             </div>
-          </div>
-        </section>
+            )}
+          </section>
+        </div>
       ) : (
         <section className="clay mt-8 w-full animate-aparecer p-6 sm:p-7 [animation-delay:100ms]">{datosPersonales}</section>
       )}
 
-      <div className="mt-8 flex w-full flex-col gap-5 animate-aparecer sm:flex-row sm:items-center [animation-delay:240ms]">
+      <div className={`mt-8 flex w-full flex-col gap-5 animate-aparecer sm:flex-row sm:items-center [animation-delay:240ms] ${organizacion ? 'mx-auto max-w-3xl' : ''}`}>
         <div className="w-full sm:max-w-lg">
-          <Boton type="submit" cargando={enviando} textoCargando="Creando tu cuenta…">
-            {organizacion ? 'Enviar solicitud' : 'Crear cuenta'}
-          </Boton>
+          {organizacion && pasoFormulario === 0 ? (
+            <NavegacionPasos siguiente={continuarOrganizacion} />
+          ) : (
+            <div className="flex gap-3">
+              {organizacion && (
+                <button type="button" disabled={enviando} onClick={() => { setErrorGeneral(null); setPasoFormulario(0); }} className="h-14 rounded-2xl border-[3px] border-borde bg-superficie px-5 font-extrabold text-secundario transition hover:border-naranja/60 hover:text-naranja-oscuro">
+                  Anterior
+                </button>
+              )}
+              <Boton type="submit" cargando={enviando} textoCargando="Creando tu cuenta…" className={organizacion ? 'flex-1' : ''}>
+                {organizacion ? 'Enviar solicitud' : 'Crear cuenta'}
+              </Boton>
+            </div>
+          )}
         </div>
         <p className="text-sm text-secundario">
           ¿Ya tienes cuenta? <Link to="/login" className="enlace font-bold">Inicia sesión</Link>

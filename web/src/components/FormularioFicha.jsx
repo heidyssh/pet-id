@@ -3,6 +3,7 @@ import Boton from './Boton.jsx';
 import { IconoAlerta } from './Iconos.jsx';
 import { api } from '../lib/api.js';
 import { hoyIso } from '../lib/formato.js';
+import PasosFormulario, { NavegacionPasos } from './PasosFormulario.jsx';
 
 const campoBase =
   'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-tenue focus:border-naranja';
@@ -40,6 +41,7 @@ function Opciones({ opciones, valor, onCambio, etiqueta }) {
 
 // Corrige los datos físicos de la ficha. Nombre, especie y estado los decide el dueño desde la app.
 export default function FormularioFicha({ expediente, onGuardado }) {
+  const [pasoActual, setPasoActual] = useState(0);
   const [razas, setRazas] = useState([]);
   const [idRaza, setIdRaza] = useState(expediente.id_raza ? String(expediente.id_raza) : '');
   const [sexo, setSexo] = useState(expediente.sexo?.toLowerCase() ?? null);
@@ -56,9 +58,22 @@ export default function FormularioFicha({ expediente, onGuardado }) {
       .catch(() => setRazas([]));
   }, [expediente.id_especie]);
 
+  function avanzar() {
+    setError(null);
+    if (fechaNacimiento && fechaNacimiento > hoyIso()) {
+      setError('La fecha de nacimiento no puede estar en el futuro.');
+      return;
+    }
+    setPasoActual(1);
+  }
+
   async function guardar(e) {
     e.preventDefault();
     setError(null);
+    if (pasoActual === 0) {
+      avanzar();
+      return;
+    }
     if (!color.trim()) return setError('Indica el color principal.');
     if (fechaNacimiento && fechaNacimiento > hoyIso()) return setError('La fecha de nacimiento no puede estar en el futuro.');
 
@@ -95,6 +110,7 @@ export default function FormularioFicha({ expediente, onGuardado }) {
 
   return (
     <form onSubmit={guardar} noValidate className="space-y-5">
+      <PasosFormulario pasos={['Datos generales', 'Rasgos físicos']} actual={pasoActual} />
       {error && (
         <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
           <IconoAlerta className="mt-0.5 size-5 shrink-0" />
@@ -102,6 +118,11 @@ export default function FormularioFicha({ expediente, onGuardado }) {
         </div>
       )}
 
+      {pasoActual === 0 && <section className="animate-aparecer space-y-5">
+      <div>
+        <h3 className="font-titulo text-xl font-extrabold">Datos generales</h3>
+        <p className="mt-1 text-sm text-secundario">Raza, edad aproximada y sexo de la mascota.</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm font-bold">Raza</span>
@@ -123,6 +144,17 @@ export default function FormularioFicha({ expediente, onGuardado }) {
         opciones={[{ valor: 'hembra', texto: 'Hembra' }, { valor: 'macho', texto: 'Macho' }]}
       />
 
+      <p className="rounded-2xl bg-crema px-4 py-3 text-sm text-secundario">
+        El nombre, la especie y el estado de la mascota solo los puede cambiar su dueño desde la app.
+      </p>
+      <NavegacionPasos siguiente={avanzar} />
+      </section>}
+
+      {pasoActual === 1 && <section className="animate-aparecer space-y-5">
+      <div>
+        <h3 className="font-titulo text-xl font-extrabold">Rasgos físicos</h3>
+        <p className="mt-1 text-sm text-secundario">Color, tamaño y señas que ayudan a identificarla.</p>
+      </div>
       <div className="grid gap-4 sm:grid-cols-2">
         <label className="block">
           <span className="mb-2 block text-sm font-bold">Color principal</span>
@@ -145,13 +177,15 @@ export default function FormularioFicha({ expediente, onGuardado }) {
         />
       </label>
 
-      <p className="rounded-2xl bg-crema px-4 py-3 text-sm text-secundario">
-        El nombre, la especie y el estado de la mascota solo los puede cambiar su dueño desde la app.
-      </p>
-
-      <Boton type="submit" cargando={guardando} textoCargando="Guardando…">
-        Guardar ficha
-      </Boton>
+      <div className="flex flex-col gap-3 border-t-[3px] border-borde pt-5 sm:flex-row">
+        <button type="button" disabled={guardando} onClick={() => { setError(null); setPasoActual(0); }} className="h-14 rounded-2xl border-[3px] border-borde bg-superficie px-5 font-extrabold text-secundario transition hover:border-naranja/60 hover:text-naranja-oscuro">
+          Anterior
+        </button>
+        <Boton type="submit" cargando={guardando} textoCargando="Guardando…" className="sm:flex-1">
+          Guardar ficha
+        </Boton>
+      </div>
+      </section>}
     </form>
   );
 }

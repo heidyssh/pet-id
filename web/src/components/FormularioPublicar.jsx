@@ -3,6 +3,7 @@ import Boton from './Boton.jsx';
 import { Huella, IconoAlerta } from './Iconos.jsx';
 import { api } from '../lib/api.js';
 import { hoyIso } from '../lib/formato.js';
+import PasosFormulario, { NavegacionPasos } from './PasosFormulario.jsx';
 
 const campoBase =
   'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-tenue focus:border-naranja';
@@ -34,6 +35,7 @@ function Opciones({ etiqueta, opciones, valor, onCambio }) {
 
 // Registra al animal rescatado (ficha + foto) y lo publica en adopción a nombre de la organización.
 export default function FormularioPublicar({ organizaciones, onPublicado }) {
+  const [pasoActual, setPasoActual] = useState(0);
   const [especies, setEspecies] = useState([]);
   const [razas, setRazas] = useState([]);
   const [idOrganizacion, setIdOrganizacion] = useState(String(organizaciones[0]?.id_organizacion ?? ''));
@@ -51,6 +53,11 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
   const [error, setError] = useState(null);
   const [paso, setPaso] = useState(null);
   const entradaFoto = useRef(null);
+  const tituloPaso = useRef(null);
+
+  useEffect(() => {
+    tituloPaso.current?.focus();
+  }, [pasoActual]);
 
   useEffect(() => {
     api('/catalogos/especies', { autenticado: false })
@@ -80,13 +87,29 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
     setVistaPrevia(URL.createObjectURL(archivo));
   }
 
+  function validarPaso(indice) {
+    setError(null);
+    const fallar = (mensaje) => {
+      setError(mensaje);
+      return false;
+    };
+    if (indice === 0 && !idOrganizacion) return fallar('Selecciona el refugio que publica.');
+    if (indice === 0 && !nombre.trim()) return fallar('Escribe el nombre del animal.');
+    if (indice === 0 && !idEspecie) return fallar('Elige la especie.');
+    if (indice === 1 && !color.trim()) return fallar('Indica el color principal.');
+    if (indice === 1 && fechaNacimiento && fechaNacimiento > hoyIso()) return fallar('La fecha de nacimiento no puede estar en el futuro.');
+    if (indice === 2 && descripcion.trim().length < 10) return fallar('Cuenta un poco sobre el animal (al menos 10 caracteres).');
+    return true;
+  }
+
+  function avanzar() {
+    if (validarPaso(pasoActual)) setPasoActual((actual) => Math.min(actual + 1, 2));
+  }
+
   async function publicar(e) {
     e.preventDefault();
-    setError(null);
-    if (!nombre.trim()) return setError('Escribe el nombre del animal.');
-    if (!idEspecie) return setError('Elige la especie.');
-    if (!color.trim()) return setError('Indica el color principal.');
-    if (descripcion.trim().length < 10) return setError('Cuenta un poco sobre el animal (al menos 10 caracteres).');
+    if (pasoActual < 2) return avanzar();
+    if (![0, 1, 2].every(validarPaso)) return;
 
     let idMascota = null;
     try {
@@ -132,6 +155,7 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
 
   return (
     <form onSubmit={publicar} noValidate className="space-y-5">
+      <PasosFormulario pasos={['Identidad', 'Características', 'Historia']} actual={pasoActual} />
       {error && (
         <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
           <IconoAlerta className="mt-0.5 size-5 shrink-0" />
@@ -139,6 +163,15 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
         </div>
       )}
 
+      <section className="animate-aparecer" key={pasoActual}>
+      <h3 ref={tituloPaso} tabIndex="-1" className="mb-1 font-titulo text-xl font-extrabold outline-none">
+        {pasoActual === 0 ? 'Datos principales' : pasoActual === 1 ? 'Cómo es' : 'Ayúdanos a presentarlo'}
+      </h3>
+      <p className="mb-5 text-sm text-secundario">
+        {pasoActual === 0 ? 'Agrega una foto e identifica al animal.' : pasoActual === 1 ? 'Completa los rasgos que ayudarán a reconocerlo.' : 'Cuenta lo necesario para encontrarle un hogar adecuado.'}
+      </p>
+
+      {pasoActual === 0 && <>
       {organizaciones.length > 1 && (
         <label className="block">
           <span className="mb-2 block text-sm font-bold">Publica como</span>
@@ -194,6 +227,10 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
         </label>
       </div>
 
+      <NavegacionPasos siguiente={avanzar} />
+      </>}
+
+      {pasoActual === 1 && <>
       <div className="grid gap-4 sm:grid-cols-2">
         <Opciones etiqueta="Sexo" valor={sexo} onCambio={setSexo} opciones={[{ valor: 'hembra', texto: 'Hembra' }, { valor: 'macho', texto: 'Macho' }]} />
         <Opciones
@@ -222,6 +259,10 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
         <input value={senas} maxLength={2000} onChange={(e) => setSenas(e.target.value)} placeholder="Manchas, cicatrices, una oreja caída…" className={campoBase} />
       </label>
 
+      <NavegacionPasos anterior={() => { setError(null); setPasoActual(0); }} siguiente={avanzar} />
+      </>}
+
+      {pasoActual === 2 && <>
       <label className="block">
         <span className="mb-2 flex justify-between text-sm font-bold">
           Sobre el animal <span className="font-semibold text-secundario">{descripcion.length}/5000</span>
@@ -236,9 +277,16 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
         />
       </label>
 
-      <Boton type="submit" cargando={Boolean(paso)} textoCargando={paso ?? 'Publicando…'}>
-        Publicar en adopción
-      </Boton>
+      <div className="flex flex-col gap-3 border-t-[3px] border-borde pt-5 sm:flex-row">
+        <button type="button" disabled={Boolean(paso)} onClick={() => { setError(null); setPasoActual(1); }} className="h-14 rounded-2xl border-[3px] border-borde bg-superficie px-5 font-extrabold text-secundario transition hover:border-naranja/60 hover:text-naranja-oscuro">
+          Anterior
+        </button>
+        <Boton type="submit" cargando={Boolean(paso)} textoCargando={paso ?? 'Publicando…'} className="sm:flex-1">
+          Publicar en adopción
+        </Boton>
+      </div>
+      </>}
+      </section>
     </form>
   );
 }
