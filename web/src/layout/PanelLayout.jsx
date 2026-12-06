@@ -3,13 +3,14 @@ import { NavLink, Outlet, useLocation } from 'react-router-dom';
 import { NOMBRES_ROL, rolPrincipal, useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import BotonTema from '../components/BotonTema.jsx';
-import { IconoCarpeta, IconoCorazon, IconoEscudo, IconoGrafica, IconoPin, IconoSalir } from '../components/Iconos.jsx';
+import { Huella, IconoCalendario, IconoCarpeta, IconoCorazon, IconoEscudo, IconoGrafica, IconoPin, IconoSalir } from '../components/Iconos.jsx';
 import { API_URL } from '../lib/api.js';
 
 export const SECCIONES = [
   { ruta: '/', titulo: 'Inicio', icono: IconoGrafica, roles: ['administrador', 'personal_veterinario', 'personal_refugio'] },
-  { ruta: '/expedientes', titulo: 'Expedientes clínicos', icono: IconoCarpeta, roles: ['administrador', 'personal_veterinario'] },
-  { ruta: '/adopciones', titulo: 'Adopciones', icono: IconoCorazon, roles: ['administrador', 'personal_refugio'] },
+  { ruta: '/expedientes', titulo: 'Pacientes', icono: IconoCarpeta, roles: ['administrador', 'personal_veterinario'] },
+  { ruta: '/controles', titulo: 'Próximos controles', icono: IconoCalendario, roles: ['administrador', 'personal_veterinario'] },
+  { ruta: '/adopciones', titulo: 'Animales y adopciones', icono: IconoCorazon, roles: ['administrador', 'personal_refugio'] },
   { ruta: '/reportes', titulo: 'Reportes de extravío', icono: IconoPin, roles: ['administrador', 'personal_veterinario', 'personal_refugio'] },
   { ruta: '/administracion', titulo: 'Administración', icono: IconoEscudo, roles: ['administrador'] },
 ];
@@ -87,7 +88,7 @@ function TarjetaUsuario({ compacto }) {
           to="/perfil"
           title={`${usuario?.nombre ?? ''} ${usuario?.apellido ?? ''} · Mi perfil`}
           aria-label="Mi perfil"
-          className={({ isActive }) => `group rounded-2xl p-1 transition ${isActive ? 'bg-naranja-suave' : 'hover:bg-superficie'}`}
+          className={({ isActive }) => `group rounded-2xl p-1 transition ${isActive ? 'ring-2 ring-naranja/35' : 'hover:bg-naranja-suave'}`}
         >
           {avatar}
         </NavLink>
@@ -111,7 +112,7 @@ function TarjetaUsuario({ compacto }) {
         to="/perfil"
         title="Mi perfil"
         className={({ isActive }) =>
-          `group flex items-center gap-3 rounded-2xl px-1 py-1 transition ${isActive ? 'bg-naranja-suave' : 'hover:bg-superficie'}`
+          `group flex items-center gap-3 rounded-xl px-1 py-1 transition-colors ${isActive ? 'text-naranja-oscuro' : 'hover:text-tinta'}`
         }
       >
         {avatar}
@@ -205,13 +206,20 @@ export default function PanelLayout() {
       <aside
         id="menu-panel"
         aria-label="Menú del panel"
-        className={`flex flex-col border-r-[3px] border-borde bg-crema py-6 transition-[transform,width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
+        className={`relative isolate flex flex-col border-r-[3px] border-borde bg-superficie/70 shadow-[8px_0_28px_-28px_rgb(45_52_54/0.35)] transition-[transform,width,padding] duration-300 ease-[cubic-bezier(0.22,1,0.36,1)] ${
           escritorio
-            ? `sticky top-0 h-screen shrink-0 ${compacto ? 'w-[104px] px-4' : 'w-72 px-6'}`
-            : `fixed inset-y-0 left-0 z-40 w-72 px-6 ${cajonAbierto ? 'translate-x-0 shadow-[12px_0_0_rgb(0_0_0/0.08)]' : '-translate-x-full'}`
+            ? `self-stretch shrink-0 ${compacto ? 'w-[104px] px-4' : 'w-72 px-6'}`
+            : `fixed inset-y-0 left-0 z-40 h-screen w-72 px-6 py-6 ${cajonAbierto ? 'translate-x-0 shadow-[12px_0_0_rgb(0_0_0/0.08)]' : '-translate-x-full'}`
         }`}
         inert={!escritorio && !cajonAbierto ? true : undefined}
       >
+        <div aria-hidden="true" className="pointer-events-none absolute inset-0 z-0">
+          <Huella className="absolute right-4 top-36 size-20 rotate-[-16deg] text-naranja/[0.045]" />
+          <Huella className="absolute left-5 top-[52%] size-16 rotate-[18deg] text-rosa/[0.035]" />
+          <Huella className="absolute bottom-28 right-5 size-14 rotate-[-8deg] text-amarillo/[0.06]" />
+        </div>
+
+        <div className={escritorio ? 'sticky top-0 z-10 flex h-screen flex-col py-6' : 'relative z-10 flex min-h-0 flex-1 flex-col'}>
         <div className={`flex items-center gap-2 ${compacto ? 'justify-center' : escritorio ? '' : 'justify-between'}`}>
           <div className="animate-aparecer">
             <Logo compacto={compacto} />
@@ -252,6 +260,7 @@ export default function PanelLayout() {
 
         <div className="[animation-delay:400ms]">
           <TarjetaUsuario compacto={compacto} />
+        </div>
         </div>
       </aside>
 

@@ -8,9 +8,8 @@ export default function EntradaLayout({ children, volver, textoVolver = 'Volver'
   return (
     <div className="relative min-h-screen overflow-hidden bg-crema">
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <Huella className="absolute -right-8 top-24 size-36 rotate-12 text-naranja/10 animate-flotar" />
-        <Huella className="absolute -left-10 bottom-20 size-32 -rotate-12 text-rosa/10 animate-flotar [animation-delay:2s]" />
-        <Huella className="absolute left-1/2 top-6 size-14 text-amarillo/30 animate-huella" />
+        <Huella className="absolute right-8 top-28 size-24 text-naranja/[0.06]" />
+        <Huella className="absolute left-1/2 top-6 size-12 text-amarillo/20" />
       </div>
       <header className={`relative mx-auto flex w-full ${ancho} items-center justify-between gap-4 px-6 pt-8`}>
         <div className="animate-aparecer">

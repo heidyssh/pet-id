@@ -244,7 +244,11 @@ try {
     }, usuarios[0].id_usuario),
     /Solo un refugio verificado puede publicar/i
   );
-  const organizacion = await crearOrganizacion({ nombre: 'Veterinaria de prueba', tipo: 'veterinaria', cargo: 'administrador' }, usuarios[0].id_usuario);
+  const organizacion = await crearOrganizacion({
+    nombre: 'Veterinaria de prueba', tipo: 'veterinaria', cargo: 'administrador',
+    telefono: '24400000', direccion: 'La Ceiba, Atlántida', referencia: null,
+    ubicacion: { latitud: 15.7835, longitud: -86.7918 },
+  }, usuarios[0].id_usuario);
   await verificarOrganizacion(String(organizacion.id_organizacion), true);
   const rolVeterinario = await modelos.Rol.findOne({ where: { nombre: 'personal_veterinario' } });
   assert.ok(await modelos.UsuarioRol.findOne({
@@ -266,6 +270,13 @@ try {
     }, usuarios[0].id_usuario),
     /Solo un refugio verificado puede publicar/i
   );
+  await modelos.MascotaOrganizacion.create({
+    id_mascota: mascota.id_mascota,
+    id_organizacion: organizacion.id_organizacion,
+    id_solicitante: usuarios[0].id_usuario,
+    estado: 'activa',
+    fecha_respuesta: new Date(),
+  });
   await crearRegistroClinico({ tipo_registro: 'vacuna', descripcion: 'Vacuna de prueba', fecha_aplicacion: '2026-11-11' }, mascota.id_mascota, organizacion, usuarios[0].id_usuario);
   const registroPropio = await crearRegistroClinicoPropio({
     tipo_registro: 'desparasitacion',
@@ -284,7 +295,11 @@ try {
   const historial = await historialDeMascota(String(mascota.id_mascota), usuarios[0].id_usuario);
   assert.equal(historial.items.length, 2);
 
-  const refugio = await crearOrganizacion({ nombre: 'Refugio de prueba', tipo: 'refugio', cargo: 'administrador' }, usuarios[0].id_usuario);
+  const refugio = await crearOrganizacion({
+    nombre: 'Refugio de prueba', tipo: 'refugio', cargo: 'administrador',
+    telefono: '98765432', direccion: 'La Ceiba, Atlántida', referencia: null,
+    ubicacion: { latitud: 15.7835, longitud: -86.7918 },
+  }, usuarios[0].id_usuario);
   await verificarOrganizacion(String(refugio.id_organizacion), true);
   await guardarMembresia(refugio.id_organizacion, {
     id_usuario: usuarios[3].id_usuario,
@@ -295,6 +310,14 @@ try {
   assert.ok(await modelos.UsuarioRol.findOne({
     where: { id_usuario: usuarios[3].id_usuario, id_rol: rolRefugio.id_rol },
   }));
+  await assert.rejects(
+    () => crearRegistroClinico({
+      tipo_registro: 'consulta',
+      descripcion: 'Un refugio no puede certificar una consulta clínica.',
+      fecha_aplicacion: '2026-11-13',
+    }, mascota.id_mascota, refugio, usuarios[0].id_usuario),
+    (error) => error.statusCode === 403
+  );
 
   const publicacion = await crearPublicacion({
     id_mascota: mascota.id_mascota,
@@ -335,6 +358,7 @@ try {
     const mascotas = await modelos.Mascota.findAll({ where: { id_dueno: ids }, attributes: ['id_mascota'] });
     const idsMascota = mascotas.map((item) => item.id_mascota);
     if (idsMascota.length) {
+      await modelos.MascotaOrganizacion.destroy({ where: { id_mascota: idsMascota } });
       await modelos.PublicacionAdopcion.destroy({ where: { id_mascota: idsMascota } });
       await modelos.HistorialClinico.destroy({ where: { id_mascota: idsMascota } });
       const reportes = await modelos.ReporteExtravio.findAll({ where: { id_mascota: idsMascota }, attributes: ['id_reporte'] });

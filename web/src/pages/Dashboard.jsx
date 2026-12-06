@@ -1,7 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { Link } from 'react-router-dom';
 import MapaCalor from '../components/MapaCalor.jsx';
-import { Huella, IconoAlerta, IconoPin } from '../components/Iconos.jsx';
+import { Huella, IconoAlerta, IconoCalendario, IconoCarpeta, IconoCorazon, IconoEscudo, IconoPin } from '../components/Iconos.jsx';
+import { useAuth } from '../auth/AuthContext.jsx';
 import { api } from '../lib/api.js';
 import { usePanelEnVivo } from '../lib/realtime.js';
 
@@ -74,7 +75,7 @@ const TONOS = {
 function TarjetaKpi({ titulo, valor, etiqueta, tono, orden }) {
   return (
     <article
-      className="clay group animate-aparecer p-6 transition-transform duration-300 hover:-translate-y-1 hover:rotate-[-0.4deg]"
+      className="clay group animate-aparecer p-6 transition-[border-color,box-shadow] duration-200 hover:border-naranja/35 hover:shadow-clay-sm"
       style={{ animationDelay: `${120 + orden * 70}ms` }}
     >
       <h2 className="font-texto text-base font-semibold text-secundario">{titulo}</h2>
@@ -147,7 +148,7 @@ function Recientes({ items }) {
   if (!items.length) {
     return (
       <div className="flex flex-1 flex-col items-center justify-center py-10 text-center">
-        <div className="grid size-16 place-items-center rounded-[22px] bg-naranja-suave text-naranja animate-flotar">
+        <div className="grid size-16 place-items-center rounded-2xl bg-naranja-suave text-naranja">
           <Huella className="size-8" />
         </div>
         <p className="mt-4 font-titulo text-lg font-extrabold">Aún no hay reportes</p>
@@ -234,7 +235,48 @@ function Interruptor({ activo, onClick, color, children }) {
   );
 }
 
+function AccesosRol({ roles }) {
+  const esAdmin = roles.includes('administrador');
+  const esVeterinaria = roles.includes('personal_veterinario');
+  const titulo = esAdmin ? 'Herramientas de administración' : esVeterinaria ? 'Herramientas de la clínica' : 'Herramientas del refugio';
+  const accesos = esAdmin
+    ? [
+        { ruta: '/administracion', titulo: 'Administración', detalle: 'Organizaciones, cuentas y permisos', icono: IconoEscudo },
+        { ruta: '/expedientes', titulo: 'Pacientes', detalle: 'Consulta de fichas clínicas', icono: IconoCarpeta },
+        { ruta: '/adopciones', titulo: 'Animales y adopciones', detalle: 'Supervisión de publicaciones', icono: IconoCorazon },
+      ]
+    : esVeterinaria
+      ? [
+          { ruta: '/expedientes', titulo: 'Pacientes', detalle: 'Fichas, vacunas y consultas', icono: IconoCarpeta },
+          { ruta: '/controles', titulo: 'Próximos controles', detalle: 'Vacunas y revisiones pendientes', icono: IconoCalendario },
+          { ruta: '/reportes', titulo: 'Mascotas extraviadas', detalle: 'Casos y avistamientos de la zona', icono: IconoPin },
+        ]
+      : [
+          { ruta: '/adopciones', titulo: 'Animales y adopciones', detalle: 'Publicaciones y solicitudes', icono: IconoCorazon },
+          { ruta: '/reportes', titulo: 'Mascotas extraviadas', detalle: 'Casos y avistamientos de la zona', icono: IconoPin },
+          { ruta: '/perfil', titulo: 'Mi refugio', detalle: 'Datos y acceso de la organización', icono: IconoEscudo },
+        ];
+
+  return (
+    <section className="mt-8 animate-aparecer [animation-delay:100ms]">
+      <h2 className="font-titulo text-xl font-extrabold">{titulo}</h2>
+      <div className="mt-3 grid gap-4 md:grid-cols-3">
+        {accesos.map(({ ruta, titulo: nombre, detalle, icono: Icono }) => (
+          <Link key={ruta} to={ruta} className="clay group flex items-center gap-4 p-4 transition-[border-color,box-shadow] hover:border-naranja/40 hover:shadow-clay-sm">
+            <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-naranja-suave text-naranja-oscuro"><Icono className="size-6" /></span>
+            <span className="min-w-0">
+              <span className="block font-titulo text-lg font-extrabold">{nombre}</span>
+              <span className="block text-sm leading-snug text-secundario">{detalle}</span>
+            </span>
+          </Link>
+        ))}
+      </div>
+    </section>
+  );
+}
+
 export default function Dashboard() {
+  const { usuario } = useAuth();
   const [dias, setDias] = useState(30);
   const [datos, setDatos] = useState(null);
   const [cargando, setCargando] = useState(true);
@@ -336,6 +378,8 @@ export default function Dashboard() {
           </button>
         </div>
       </header>
+
+      <AccesosRol roles={usuario?.roles ?? []} />
 
       {error && !datos ? (
         <div className="clay mt-8 flex animate-aparecer flex-col items-center px-8 py-14 text-center">

@@ -23,6 +23,7 @@ const atributosMascota = [
   'fecha_nacimiento',
   'estado',
   'fecha_registro',
+  'codigo_vinculacion',
 ];
 
 const relacionesMascota = [

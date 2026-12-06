@@ -23,7 +23,7 @@ export default function Modal({ abierto, titulo, descripcion, onCerrar, children
   if (!abierto) return null;
 
   return createPortal(
-    <div className="fixed inset-0 z-50 grid place-items-center p-4" role="presentation">
+    <div className="fixed inset-0 z-50 grid place-items-center p-3 sm:p-6" role="presentation">
       <div
         aria-hidden="true"
         className="absolute inset-0 animate-[aparecer_.25s_ease-out_both] bg-tinta-fija/35 backdrop-blur-[2px] dark:bg-black/60"
@@ -33,13 +33,13 @@ export default function Modal({ abierto, titulo, descripcion, onCerrar, children
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-titulo"
-        className={`clay relative max-h-[90vh] w-full ${ancho} animate-aparecer overflow-y-auto p-7`}
+        className={`clay relative max-h-[calc(100vh-1.5rem)] w-full ${ancho} animate-aparecer overflow-y-auto p-5 sm:max-h-[calc(100vh-3rem)] sm:p-8`}
       >
         <button
           type="button"
           onClick={onCerrar}
           aria-label="Cerrar"
-          className="absolute right-4 top-4 grid size-10 place-items-center rounded-xl text-secundario transition hover:rotate-90 hover:bg-naranja-suave hover:text-naranja-oscuro"
+          className="absolute right-4 top-4 grid size-10 place-items-center rounded-xl text-secundario transition-colors hover:bg-naranja-suave hover:text-naranja-oscuro"
         >
           <svg viewBox="0 0 24 24" className="size-5" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" aria-hidden="true">
             <path d="M6 6l12 12M18 6 6 18" />

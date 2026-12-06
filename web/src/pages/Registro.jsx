@@ -3,9 +3,12 @@ import { Link, Navigate, useNavigate, useParams } from 'react-router-dom';
 import EntradaLayout from '../components/EntradaLayout.jsx';
 import Campo from '../components/Campo.jsx';
 import Boton from '../components/Boton.jsx';
+import Toast from '../components/Toast.jsx';
 import { Huella, IconoAlerta, IconoCandado, IconoCorreo, IconoEscudo, IconoOjo, IconoOjoTachado } from '../components/Iconos.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import PasosFormulario, { NavegacionPasos } from '../components/PasosFormulario.jsx';
+import SelectorUbicacion from '../components/SelectorUbicacion.jsx';
+import { reproducirSonido } from '../lib/sonidos.js';
 
 // Mismas reglas que valida el backend (/auth/registro).
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
@@ -62,20 +65,22 @@ function Elegir() {
     <div>
       <div className="animate-aparecer text-center">
         <span className="inline-block rounded-full border-[3px] border-borde bg-superficie px-4 py-1 text-sm text-naranja-oscuro">Paso 1 de 2</span>
-        <h1 className="mt-4 font-titulo text-5xl font-black tracking-tight">¿Cómo vas a usar PetID?</h1>
-        <p className="mx-auto mt-3 max-w-xl text-lg text-secundario">Elige el tipo de cuenta que necesitas.</p>
+        <h1 className="mt-4 font-titulo text-4xl font-black tracking-tight sm:text-5xl">¿Cómo vas a usar PetID?</h1>
+        <p className="mx-auto mt-3 max-w-2xl text-lg leading-relaxed text-secundario">
+          Elige el espacio que corresponde a lo que harás en la plataforma.
+        </p>
       </div>
-      <div className="mt-10 grid gap-8 md:grid-cols-2">
+      <div className="mt-10 grid gap-6 md:grid-cols-2 xl:gap-8">
         {opciones.map((o, i) => (
           <Link
             key={o.ruta}
             to={o.ruta}
-            className="clay group flex animate-aparecer flex-col gap-4 p-8 transition-all duration-300 hover:-translate-y-1.5 hover:rotate-[-0.5deg]"
+            className="clay group flex min-h-[330px] animate-aparecer flex-col gap-4 p-7 transition-[border-color,box-shadow] duration-200 hover:border-naranja/50 hover:shadow-clay-sm sm:p-8 lg:p-9"
             style={{ animationDelay: `${120 + i * 100}ms` }}
           >
-            <span className={`grid size-[72px] place-items-center rounded-[22px] transition-transform duration-300 group-hover:-rotate-6 group-hover:scale-110 ${o.fondo}`}>{o.icono}</span>
-            <span className="font-titulo text-3xl font-black">{o.titulo}</span>
-            <span className="text-secundario">{o.texto}</span>
+            <span className={`grid size-16 place-items-center rounded-2xl ${o.fondo}`}>{o.icono}</span>
+            <span className="mt-2 font-titulo text-3xl font-black leading-tight">{o.titulo}</span>
+            <span className="leading-relaxed text-secundario">{o.texto}</span>
             <span className="flex flex-wrap gap-2">
               {o.chips.map((c) => <span key={c.texto} className={`rounded-full px-3 py-1 text-sm font-bold ${c.clase}`}>{c.texto}</span>)}
             </span>
@@ -101,7 +106,7 @@ function Formulario({ organizacion }) {
   const navegar = useNavigate();
   const [valores, setValores] = useState({
     nombre: '', apellido: '', correo: '', telefono: '', password: '', confirmacion: '',
-    tipo: '', orgNombre: '', orgTelefono: '', orgDireccion: '',
+    tipo: '', orgNombre: '', orgTelefono: '', orgReferencia: '', orgUbicacion: null,
   });
   const [ver, setVer] = useState(false);
   const [passwordActivo, setPasswordActivo] = useState(false);
@@ -113,7 +118,7 @@ function Formulario({ organizacion }) {
 
   const poner = (campo) => (e) => {
     let valor = e.target.value;
-    if (campo === 'telefono') valor = valor.replace(/\D/g, '').slice(0, 8);
+    if (campo === 'telefono' || campo === 'orgTelefono') valor = valor.replace(/\D/g, '').slice(0, 8);
     setValores((v) => ({ ...v, [campo]: valor }));
     if (errores[campo]) setErrores((x) => ({ ...x, [campo]: null }));
   };
@@ -131,7 +136,9 @@ function Formulario({ organizacion }) {
     if (organizacion) {
       e.tipo = !['veterinaria', 'refugio'].includes(v.tipo) ? 'Selecciona el tipo de organización.' : null;
       e.orgNombre = v.orgNombre.trim().length < 2 ? 'Escribe el nombre de la organización.' : null;
-      e.orgTelefono = v.orgTelefono.trim().length > 20 ? 'Máximo 20 caracteres.' : null;
+      e.orgTelefono = !TELEFONO_VALIDO.test(v.orgTelefono) ? 'Escribe 8 dígitos que empiecen con 2, 3, 8 o 9.' : null;
+      e.orgUbicacion = !v.orgUbicacion?.direccion ? 'Selecciona la ubicación exacta en el mapa.' : null;
+      e.orgReferencia = v.orgReferencia.trim().length > 500 ? 'Máximo 500 caracteres.' : null;
     }
     const seleccionados = campos
       ? Object.fromEntries(Object.entries(e).filter(([campo]) => campos.includes(campo)))
@@ -169,12 +176,18 @@ function Formulario({ organizacion }) {
               organizacion: {
                 nombre: v.orgNombre.trim(),
                 tipo: v.tipo,
-                telefono: v.orgTelefono.trim() || null,
-                direccion: v.orgDireccion.trim() || null,
+                telefono: v.orgTelefono,
+                direccion: v.orgUbicacion.direccion,
+                referencia: v.orgReferencia.trim() || null,
+                ubicacion: {
+                  latitud: v.orgUbicacion.latitud,
+                  longitud: v.orgUbicacion.longitud,
+                },
               },
             }
           : {}),
       });
+      reproducirSonido('exito');
       navegar(destino, { replace: true });
     } catch (e) {
       const detalle = Array.isArray(e.detalles) && e.detalles[0]?.mensaje;
@@ -233,17 +246,19 @@ function Formulario({ organizacion }) {
         </p>
       </div>
 
-      {errorGeneral && (
-        <div key={intento} role="alert" className="mt-6 flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-rosa-texto">
-          <IconoAlerta className="mt-0.5 size-5 shrink-0" />
-          <p>{errorGeneral}</p>
-        </div>
-      )}
+      <Toast mensaje={errorGeneral} tipo="error" onCerrar={() => setErrorGeneral(null)} />
 
       {organizacion ? (
-        <div className="mx-auto mt-8 max-w-3xl animate-aparecer [animation-delay:100ms]">
-          <PasosFormulario pasos={['Cuenta responsable', 'Organización']} actual={pasoFormulario} />
-          <section className="clay p-6 sm:p-8">
+        <div className="mt-8 w-full animate-aparecer [animation-delay:100ms]">
+          <PasosFormulario
+            pasos={['Cuenta responsable', 'Organización']}
+            actual={pasoFormulario}
+            onCambiar={(paso) => {
+              setErrorGeneral(null);
+              setPasoFormulario(paso);
+            }}
+          />
+          <section className="clay p-6 sm:p-8 lg:p-10">
             {pasoFormulario === 0 ? (
             <div className="animate-aparecer">
               <h2 className="font-titulo text-2xl font-extrabold">Crea la cuenta responsable</h2>
@@ -251,39 +266,61 @@ function Formulario({ organizacion }) {
               {datosPersonales}
             </div>
             ) : (
-            <div className="animate-aparecer space-y-5">
-            <div>
-              <h2 className="font-titulo text-2xl font-extrabold">Datos de la organización</h2>
-              <p className="mt-1 text-sm text-secundario">La administración revisará esta información antes de habilitar el panel.</p>
-            </div>
-            <fieldset>
-              <legend className="mb-2 text-sm font-bold">Tipo</legend>
-              <div className="grid grid-cols-2 gap-3">
-                {[
-                  { valor: 'veterinaria', texto: 'Veterinaria' },
-                  { valor: 'refugio', texto: 'Refugio' },
-                ].map((t) => (
-                  <button
-                    key={t.valor}
-                    type="button"
-                    aria-pressed={valores.tipo === t.valor}
-                    onClick={() => setValores((v) => ({ ...v, tipo: t.valor }))}
-                    className={`h-12 rounded-2xl border-[3px] font-extrabold transition-all ${
-                      valores.tipo === t.valor ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm' : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
-                    }`}
-                  >
-                    {t.texto}
-                  </button>
-                ))}
+            <div className="animate-aparecer">
+              <div className="mb-6">
+                <h2 className="font-titulo text-2xl font-extrabold">Datos de la organización</h2>
+                <p className="mt-1 text-sm text-secundario">La administración revisará esta información antes de habilitar el panel.</p>
               </div>
-              {errores.tipo && <p className="mt-2 text-sm text-error">{errores.tipo}</p>}
-            </fieldset>
-            <Campo etiqueta={valores.tipo === 'veterinaria' ? 'Nombre de la clínica' : valores.tipo === 'refugio' ? 'Nombre del refugio' : 'Nombre de la organización'} value={valores.orgNombre} onChange={poner('orgNombre')} error={errores.orgNombre} sacudir={intento} maxLength={150} placeholder={valores.tipo === 'veterinaria' ? 'Ej.: Clínica Veterinaria Patitas' : valores.tipo === 'refugio' ? 'Ej.: Refugio Huellitas' : 'Selecciona el tipo y escribe el nombre'} />
-            <Campo etiqueta="Teléfono de la organización (opcional)" value={valores.orgTelefono} onChange={poner('orgTelefono')} error={errores.orgTelefono} sacudir={intento} maxLength={20} placeholder="Ej.: 2440-0000" />
-            <Campo etiqueta="Dirección (opcional)" value={valores.orgDireccion} onChange={poner('orgDireccion')} maxLength={1000} placeholder="Barrio o colonia y una referencia" />
-            <p className="rounded-2xl bg-amarillo-suave px-4 py-3 text-sm text-amarillo-texto">
-              Mientras esté en revisión puedes iniciar sesión, pero verás el estado de tu solicitud en lugar del panel.
-            </p>
+              <div className="grid items-start gap-8 lg:grid-cols-[minmax(0,0.85fr)_minmax(0,1.15fr)] lg:gap-10">
+                <div className="space-y-5">
+                  <fieldset>
+                    <legend className="mb-2 text-sm font-bold">Tipo</legend>
+                    <div className="grid grid-cols-2 gap-3">
+                      {[
+                        { valor: 'veterinaria', texto: 'Veterinaria' },
+                        { valor: 'refugio', texto: 'Refugio' },
+                      ].map((t) => (
+                        <button
+                          key={t.valor}
+                          type="button"
+                          aria-pressed={valores.tipo === t.valor}
+                          onClick={() => setValores((v) => ({ ...v, tipo: t.valor }))}
+                          className={`h-12 rounded-2xl border-[3px] font-extrabold transition-all ${
+                            valores.tipo === t.valor ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
+                          }`}
+                        >
+                          {t.texto}
+                        </button>
+                      ))}
+                    </div>
+                    {errores.tipo && <p className="mt-2 text-sm text-error">{errores.tipo}</p>}
+                  </fieldset>
+                  <Campo etiqueta={valores.tipo === 'veterinaria' ? 'Nombre de la clínica' : valores.tipo === 'refugio' ? 'Nombre del refugio' : 'Nombre de la organización'} value={valores.orgNombre} onChange={poner('orgNombre')} error={errores.orgNombre} sacudir={intento} maxLength={150} placeholder={valores.tipo === 'veterinaria' ? 'Ej.: Clínica Veterinaria Patitas' : valores.tipo === 'refugio' ? 'Ej.: Refugio Huellitas' : 'Selecciona el tipo y escribe el nombre'} />
+                  <Campo etiqueta="Teléfono de la organización" inputMode="numeric" value={valores.orgTelefono} onChange={poner('orgTelefono')} error={errores.orgTelefono} sacudir={intento} autoComplete="tel-national" maxLength={8} placeholder="Fijo o celular de 8 dígitos" />
+                  <p className="rounded-2xl bg-amarillo-suave px-4 py-3 text-sm leading-relaxed text-amarillo-texto">
+                    Mientras esté en revisión puedes iniciar sesión y consultar el estado de la solicitud.
+                  </p>
+                </div>
+                <div className="space-y-5 border-borde lg:border-l lg:pl-10">
+                  <SelectorUbicacion
+                    valor={valores.orgUbicacion}
+                    error={errores.orgUbicacion}
+                    onChange={(ubicacion) => {
+                      setValores((v) => ({ ...v, orgUbicacion: ubicacion }));
+                      if (errores.orgUbicacion) setErrores((e) => ({ ...e, orgUbicacion: null }));
+                    }}
+                  />
+                  <Campo
+                    etiqueta="Referencia adicional (opcional)"
+                    value={valores.orgReferencia}
+                    onChange={poner('orgReferencia')}
+                    error={errores.orgReferencia}
+                    sacudir={intento}
+                    maxLength={500}
+                    placeholder="Ej.: frente al parque, segundo piso, local 3"
+                  />
+                </div>
+              </div>
             </div>
             )}
           </section>
@@ -292,8 +329,8 @@ function Formulario({ organizacion }) {
         <section className="clay mt-8 w-full animate-aparecer p-6 sm:p-7 [animation-delay:100ms]">{datosPersonales}</section>
       )}
 
-      <div className={`mt-8 flex w-full flex-col gap-5 animate-aparecer sm:flex-row sm:items-center [animation-delay:240ms] ${organizacion ? 'mx-auto max-w-3xl' : ''}`}>
-        <div className="w-full sm:max-w-lg">
+      <div className="mt-8 flex w-full animate-aparecer flex-col gap-5 sm:flex-row sm:items-center [animation-delay:240ms]">
+        <div className={`w-full ${organizacion ? 'sm:flex-1' : 'sm:max-w-lg'}`}>
           {organizacion && pasoFormulario === 0 ? (
             <NavegacionPasos siguiente={continuarOrganizacion} />
           ) : (
@@ -329,7 +366,7 @@ export default function Registro() {
   if (tipo && !['ciudadano', 'organizacion'].includes(tipo)) return <Navigate to="/registro" replace />;
 
   return (
-    <EntradaLayout ancho={tipo === 'organizacion' ? 'max-w-6xl' : 'max-w-5xl'} volver={tipo ? '/registro' : '/login'} textoVolver={tipo ? 'Cambiar tipo de cuenta' : 'Volver a iniciar sesión'}>
+    <EntradaLayout ancho={!tipo ? 'max-w-7xl' : 'max-w-6xl'} volver={tipo ? '/registro' : '/login'} textoVolver={tipo ? 'Cambiar tipo de cuenta' : 'Volver a iniciar sesión'}>
       {tipo ? <Formulario key={tipo} organizacion={tipo === 'organizacion'} /> : <Elegir />}
     </EntradaLayout>
   );

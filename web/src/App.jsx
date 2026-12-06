@@ -7,6 +7,7 @@ const PanelLayout = lazy(() => import('./layout/PanelLayout.jsx'));
 const Login = lazy(() => import('./pages/Login.jsx'));
 const Dashboard = lazy(() => import('./pages/Dashboard.jsx'));
 const Expedientes = lazy(() => import('./pages/Expedientes.jsx'));
+const Controles = lazy(() => import('./pages/Controles.jsx'));
 const Adopciones = lazy(() => import('./pages/Adopciones.jsx'));
 const Reportes = lazy(() => import('./pages/Reportes.jsx'));
 const Perfil = lazy(() => import('./pages/Perfil.jsx'));
@@ -59,6 +60,7 @@ export default function App() {
       >
         <Route index element={<Dashboard />} />
         <Route path="expedientes" element={<SoloRoles permitidos={['administrador', 'personal_veterinario']}><Expedientes /></SoloRoles>} />
+        <Route path="controles" element={<SoloRoles permitidos={['administrador', 'personal_veterinario']}><Controles /></SoloRoles>} />
         <Route path="adopciones" element={<SoloRoles permitidos={['administrador', 'personal_refugio']}><Adopciones /></SoloRoles>} />
         <Route path="reportes" element={<Reportes />} />
         <Route path="perfil" element={<Perfil />} />

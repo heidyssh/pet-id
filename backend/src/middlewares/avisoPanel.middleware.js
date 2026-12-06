@@ -11,6 +11,7 @@ const RECURSOS = {
   '/api/organizaciones': 'organizaciones',
   '/api/historial-clinico': 'historial',
   '/api/panel/mascotas': 'mascotas',
+  '/api/panel/organizaciones': 'mascotas',
 };
 
 export function avisoPanel(req, res, next) {

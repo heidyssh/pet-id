@@ -5,6 +5,7 @@ import { useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import Campo from '../components/Campo.jsx';
 import Boton from '../components/Boton.jsx';
+import Toast from '../components/Toast.jsx';
 import {
   Huella,
   IconoAlerta,
@@ -20,6 +21,7 @@ import {
   IconoPin,
 } from '../components/Iconos.jsx';
 import { api } from '../lib/api.js';
+import { reproducirSonido } from '../lib/sonidos.js';
 
 const CORREO_VALIDO = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
@@ -72,10 +74,10 @@ function PanelMarca() {
           {MODULOS.map(({ icono: I, titulo, texto }, i) => (
             <li
               key={titulo}
-              className="group flex animate-aparecer items-center gap-4 rounded-[20px] border border-superficie/70 bg-superficie/90 p-4 shadow-lg shadow-tinta/10 transition-transform duration-300 hover:-translate-y-1"
+              className="group flex animate-aparecer items-center gap-4 rounded-2xl border border-superficie/70 bg-superficie/90 p-4 shadow-sm shadow-tinta/10 transition-colors duration-200 hover:border-superficie"
               style={{ animationDelay: `${300 + i * 110}ms` }}
             >
-              <span className="grid size-12 shrink-0 place-items-center rounded-2xl bg-naranja-suave text-naranja-oscuro transition-transform duration-300 group-hover:scale-110 group-hover:-rotate-6">
+              <span className="grid size-12 shrink-0 place-items-center rounded-xl bg-naranja-suave text-naranja-oscuro">
                 <I className="size-6" />
               </span>
               <span>
@@ -91,26 +93,6 @@ function PanelMarca() {
         Red Smart de Identificación y Rescate de Mascotas · La Ceiba, Atlántida
       </p>
     </aside>
-  );
-}
-
-function Aviso({ tipo = 'error', children, sacudir = 0 }) {
-  const estilos =
-    tipo === 'error'
-      ? 'border-rosa/40 bg-rosa-suave text-rosa-texto'
-      : tipo === 'info'
-        ? 'border-amarillo bg-amarillo-suave text-amarillo-texto'
-        : 'border-menta/40 bg-menta-suave text-menta-texto';
-  const I = tipo === 'exito' ? IconoCheck : IconoAlerta;
-  return (
-    <div
-      key={sacudir}
-      role={tipo === 'error' ? 'alert' : 'status'}
-      className={`flex items-start gap-3 rounded-2xl border-[3px] px-4 py-3 text-sm ${estilos} ${tipo === 'error' ? 'animate-sacudir' : 'animate-aparecer'}`}
-    >
-      <I className="mt-0.5 size-5 shrink-0" />
-      <p>{children}</p>
-    </div>
   );
 }
 
@@ -163,8 +145,8 @@ function FormularioRecuperar({ correoInicial, onVolver }) {
         </p>
       </div>
 
-      {error && <Aviso sacudir={intento}>{error}</Aviso>}
-      {mensaje && <Aviso tipo="exito">{mensaje}</Aviso>}
+      <Toast mensaje={error} tipo="error" onCerrar={() => setError(null)} />
+      <Toast mensaje={mensaje} tipo="exito" onCerrar={() => setMensaje(null)} />
 
       <Campo
         etiqueta="Correo electrónico"
@@ -199,6 +181,7 @@ export default function Login() {
   const [intento, setIntento] = useState(0);
   const [enviando, setEnviando] = useState(false);
   const [exito, setExito] = useState(null);
+  const [motivoOculto, setMotivoOculto] = useState(false);
   const refPassword = useRef(null);
 
   useEffect(() => {
@@ -228,6 +211,7 @@ export default function Login() {
     setEnviando(true);
     try {
       const datos = await iniciarSesion({ correo: correo.trim(), password, recordar });
+      reproducirSonido('exito');
       setExito(datos.usuario);
       // Pequeña pausa para que se vea la confirmación antes de entrar al panel.
       setTimeout(() => navegar(elegirDestino(datos.destino), { replace: true }), 900);
@@ -252,8 +236,7 @@ export default function Login() {
 
       <main className="relative flex flex-1 items-center justify-center px-6 py-12 sm:px-10">
         <div aria-hidden="true" className="pointer-events-none absolute inset-0 overflow-hidden lg:hidden">
-          <Huella className="absolute -right-6 top-10 size-28 rotate-12 text-naranja/10 animate-flotar" />
-          <Huella className="absolute -left-8 bottom-16 size-24 -rotate-12 text-rosa/10 animate-flotar [animation-delay:2s]" />
+          <Huella className="absolute -right-6 top-10 size-24 text-naranja/[0.06]" />
         </div>
 
         <div className="relative w-full max-w-md">
@@ -283,8 +266,12 @@ export default function Login() {
                 </p>
               </div>
 
-              {motivoSalida && !errorGeneral && <Aviso tipo="info">{motivoSalida}</Aviso>}
-              {errorGeneral && <Aviso sacudir={intento}>{errorGeneral}</Aviso>}
+              <Toast mensaje={errorGeneral} tipo="error" onCerrar={() => setErrorGeneral(null)} />
+              <Toast
+                mensaje={!errorGeneral && !motivoOculto ? motivoSalida : null}
+                tipo="info"
+                onCerrar={() => setMotivoOculto(true)}
+              />
 
               <div className="animate-aparecer space-y-5 [animation-delay:100ms]">
                 <Campo

@@ -144,9 +144,17 @@ const FOTO_PRINCIPAL_SQL = `(
   ORDER BY f.es_principal DESC, f.id_foto ASC LIMIT 1
 )`;
 
-export async function buscarMascotas({ q = '', limite = 30 }) {
+export async function buscarMascotas({ q = '', limite = 30, usuario }) {
   const texto = q.trim().slice(0, 100);
   const codigo = texto.match(/^(?:pet-?)?0*(\d{1,12})$/i)?.[1] ?? null;
+  const esAdmin = usuario.roles?.includes('administrador');
+  const ids = usuario.organizaciones ?? [];
+  if (!esAdmin && ids.length === 0) return [];
+  const acceso = esAdmin ? '' : `AND EXISTS (
+    SELECT 1 FROM mascota_organizaciones v
+    WHERE v.id_mascota = m.id_mascota AND v.estado = 'activa'
+      AND v.id_organizacion IN (:ids)
+  )`;
   const filas = await consultar(
     `SELECT m.id_mascota, m.nombre, m.sexo, m.estado, m.color_principal,
             e.nombre AS especie, ra.nombre AS raza,
@@ -157,13 +165,14 @@ export async function buscarMascotas({ q = '', limite = 30 }) {
      JOIN usuarios u ON u.id_usuario = m.id_dueno
      LEFT JOIN especies e ON e.id_especie = m.id_especie
      LEFT JOIN razas ra ON ra.id_raza = m.id_raza
-     WHERE :texto = ''
+     WHERE (:texto = ''
         OR (:codigo::bigint IS NOT NULL AND m.id_mascota = :codigo::bigint)
         OR m.nombre ILIKE :patron
         OR (u.nombre || ' ' || u.apellido) ILIKE :patron
         OR u.dni ILIKE :patron
         OR u.telefono ILIKE :patron
-        OR u.correo ILIKE :patron
+        OR u.correo ILIKE :patron)
+       ${acceso}
      ORDER BY (:codigo::bigint IS NOT NULL AND m.id_mascota = :codigo::bigint) DESC,
               m.fecha_registro DESC
      LIMIT :limite`,
@@ -173,12 +182,21 @@ export async function buscarMascotas({ q = '', limite = 30 }) {
       // Se escapan % y _ para que se busquen como texto literal.
       patron: `%${texto.replace(/[\%_]/g, (c) => `\${c}`)}%`,
       limite,
+      ...(esAdmin ? {} : { ids }),
     }
   );
   return filas.map((f) => ({ ...f, codigo: codigoMascota(f.id_mascota) }));
 }
 
-export async function expedienteMascota(idMascota) {
+export async function expedienteMascota(idMascota, usuario) {
+  const esAdmin = usuario?.roles?.includes('administrador');
+  const ids = usuario?.organizaciones ?? [];
+  if (!esAdmin && ids.length === 0) return null;
+  const acceso = esAdmin ? '' : `AND EXISTS (
+    SELECT 1 FROM mascota_organizaciones v
+    WHERE v.id_mascota = m.id_mascota AND v.estado = 'activa'
+      AND v.id_organizacion IN (:ids)
+  )`;
   const [mascota] = await consultar(
     `SELECT m.id_mascota, m.id_especie, m.id_raza, m.nombre, m.sexo, m.estado, m.color_principal, m.tamano,
             m.senas_particulares, m.fecha_nacimiento, m.fecha_registro,
@@ -190,8 +208,8 @@ export async function expedienteMascota(idMascota) {
      JOIN usuarios u ON u.id_usuario = m.id_dueno
      LEFT JOIN especies e ON e.id_especie = m.id_especie
      LEFT JOIN razas ra ON ra.id_raza = m.id_raza
-     WHERE m.id_mascota = :idMascota`,
-    { idMascota }
+     WHERE m.id_mascota = :idMascota ${acceso}`,
+    { idMascota, ...(esAdmin ? {} : { ids }) }
   );
   if (!mascota) return null;
 
@@ -206,15 +224,27 @@ export async function expedienteMascota(idMascota) {
      ORDER BY h.fecha_aplicacion DESC, h.id_historial DESC`,
     { idMascota }
   );
+  const organizacionesAutorizadas = esAdmin ? [] : await consultar(
+    `SELECT v.id_organizacion
+     FROM mascota_organizaciones v
+     WHERE v.id_mascota = :idMascota AND v.estado = 'activa'
+       AND v.id_organizacion IN (:ids)`,
+    { idMascota, ids }
+  );
 
-  return { ...mascota, codigo: codigoMascota(mascota.id_mascota), registros };
+  return {
+    ...mascota,
+    codigo: codigoMascota(mascota.id_mascota),
+    registros,
+    organizaciones_autorizadas: organizacionesAutorizadas.map((item) => String(item.id_organizacion)),
+  };
 }
 
 // Organizaciones verificadas en las que el usuario puede certificar registros
 // (mismas reglas que autorizarOrganizacion).
 export async function misOrganizaciones(idUsuario) {
   return consultar(
-    `SELECT o.id_organizacion, o.nombre, o.tipo, uo.cargo
+    `SELECT o.id_organizacion, o.nombre, o.tipo, o.telefono, o.direccion, o.referencia, uo.cargo
      FROM usuario_organizaciones uo
      JOIN organizaciones o ON o.id_organizacion = uo.id_organizacion
      WHERE uo.id_usuario = :idUsuario AND uo.activo AND o.verificada
@@ -228,19 +258,64 @@ export async function misOrganizaciones(idUsuario) {
   );
 }
 
-// Solo el personal de una veterinaria o refugio verificado corrige la ficha.
+// Solo el personal de una veterinaria verificada corrige la ficha.
 // La administración (TI) consulta, pero no modifica datos clínicos.
 export async function editarFicha(idMascota, datos, usuario) {
-  if ((await misOrganizaciones(usuario.id_usuario)).length === 0) {
-    throw new AppError('Solo el personal de una veterinaria o refugio verificado puede editar fichas', 403);
+  const veterinarias = (await misOrganizaciones(usuario.id_usuario))
+    .filter((organizacion) => organizacion.tipo === 'veterinaria');
+  if (veterinarias.length === 0) {
+    throw new AppError('Solo el personal de una veterinaria verificada puede editar fichas clínicas', 403);
   }
+  const idsVeterinarias = veterinarias.map((organizacion) => organizacion.id_organizacion);
+  const [vinculo] = await consultar(
+    `SELECT id_vinculo FROM mascota_organizaciones
+     WHERE id_mascota = :idMascota AND estado = 'activa'
+       AND id_organizacion IN (:idsVeterinarias)
+     LIMIT 1`,
+    { idMascota, idsVeterinarias }
+  );
+  if (!vinculo) throw new AppError('El propietario no ha autorizado a tu veterinaria', 403);
   await sequelize.transaction(async (transaction) => {
     const mascota = await Mascota.findByPk(idMascota, { transaction, lock: transaction.LOCK.UPDATE });
     if (!mascota) throw new AppError('Mascota no encontrada', 404);
     if (datos.id_raza !== undefined) await validarEspecieRaza(mascota.id_especie, datos.id_raza, transaction);
     await mascota.update(datos, { transaction });
   });
-  return expedienteMascota(idMascota);
+  return expedienteMascota(idMascota, usuario);
+}
+
+// Agenda clínica derivada de las próximas fechas registradas por veterinarias.
+// El personal ve únicamente sus clínicas; administración puede auditar todas en modo consulta.
+export async function proximosControles(usuario) {
+  const esAdmin = usuario.roles?.includes('administrador');
+  const ids = usuario.organizaciones ?? [];
+  if (!esAdmin && ids.length === 0) return [];
+
+  const filtroOrganizacion = esAdmin ? '' : 'AND h.id_organizacion IN (:ids)';
+  return consultar(
+    `SELECT h.id_historial, h.tipo_registro, h.descripcion, h.fecha_aplicacion, h.proxima_fecha,
+            m.id_mascota, m.nombre AS mascota, e.nombre AS especie, ra.nombre AS raza,
+            u.nombre AS dueno_nombre, u.apellido AS dueno_apellido, u.telefono AS dueno_telefono,
+            o.id_organizacion, o.nombre AS organizacion
+     FROM historial_clinico h
+     JOIN mascotas m ON m.id_mascota = h.id_mascota
+     JOIN usuarios u ON u.id_usuario = m.id_dueno
+     JOIN organizaciones o ON o.id_organizacion = h.id_organizacion
+     JOIN mascota_organizaciones v
+       ON v.id_mascota = m.id_mascota
+      AND v.id_organizacion = o.id_organizacion
+      AND v.estado = 'activa'
+     LEFT JOIN especies e ON e.id_especie = m.id_especie
+     LEFT JOIN razas ra ON ra.id_raza = m.id_raza
+     WHERE o.tipo = 'veterinaria' AND o.verificada
+       AND h.proxima_fecha IS NOT NULL
+       AND h.proxima_fecha >= CURRENT_DATE - INTERVAL '90 days'
+       AND h.proxima_fecha <= CURRENT_DATE + INTERVAL '120 days'
+       ${filtroOrganizacion}
+     ORDER BY h.proxima_fecha, m.nombre
+     LIMIT 100`,
+    esAdmin ? {} : { ids }
+  );
 }
 
 // ==========================================

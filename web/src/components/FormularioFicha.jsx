@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import Boton from './Boton.jsx';
+import Toast from './Toast.jsx';
 import { IconoAlerta } from './Iconos.jsx';
 import { api } from '../lib/api.js';
 import { hoyIso } from '../lib/formato.js';
@@ -27,7 +28,7 @@ function Opciones({ opciones, valor, onCambio, etiqueta }) {
             onClick={() => onCambio(valor === o.valor ? null : o.valor)}
             className={`rounded-2xl border-[3px] px-4 py-2 text-sm font-bold transition-all ${
               valor === o.valor
-                ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm'
+                ? 'border-naranja bg-naranja-suave text-naranja-oscuro'
                 : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
             }`}
           >
@@ -110,13 +111,15 @@ export default function FormularioFicha({ expediente, onGuardado }) {
 
   return (
     <form onSubmit={guardar} noValidate className="space-y-5">
-      <PasosFormulario pasos={['Datos generales', 'Rasgos físicos']} actual={pasoActual} />
-      {error && (
-        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
-          <IconoAlerta className="mt-0.5 size-5 shrink-0" />
-          <p>{error}</p>
-        </div>
-      )}
+      <PasosFormulario
+        pasos={['Datos generales', 'Rasgos físicos']}
+        actual={pasoActual}
+        onCambiar={(paso) => {
+          setError(null);
+          setPasoActual(paso);
+        }}
+      />
+      <Toast mensaje={error} tipo="error" onCerrar={() => setError(null)} />
 
       {pasoActual === 0 && <section className="animate-aparecer space-y-5">
       <div>

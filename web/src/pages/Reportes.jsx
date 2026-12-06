@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from '../components/Modal.jsx';
+import Toast from '../components/Toast.jsx';
 import MapaCalor from '../components/MapaCalor.jsx';
 import { Huella, IconoAlerta, IconoCheck, IconoCorreo, IconoPin } from '../components/Iconos.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
@@ -70,20 +71,6 @@ function Foto({ url, className, icono = 'size-8' }) {
     <span className={`${className} grid place-items-center bg-naranja-suave text-naranja`}>
       <Huella className={icono} />
     </span>
-  );
-}
-
-function Aviso({ aviso, onFin }) {
-  useEffect(() => {
-    const t = setTimeout(onFin, 3200);
-    return () => clearTimeout(t);
-  }, [aviso, onFin]);
-  const error = aviso.tipo === 'error';
-  return (
-    <div role={error ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'}`}>
-      {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
-      {aviso.texto}
-    </div>
   );
 }
 
@@ -323,7 +310,7 @@ export default function Reportes() {
                 aria-selected={tipo === t.id}
                 onClick={() => cambiarTipo(t.id)}
                 className={`rounded-2xl border-[3px] px-4 py-2 font-titulo text-base font-bold transition-all ${
-                  tipo === t.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro shadow-[0_4px_0_rgb(255_140_66/0.25)]' : 'border-transparent text-secundario hover:bg-crema hover:text-tinta'
+                  tipo === t.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-transparent text-secundario hover:bg-crema hover:text-tinta'
                 }`}
               >
                 {t.texto}
@@ -374,7 +361,7 @@ export default function Reportes() {
                 <div className="space-y-3">{[0, 1, 2].map((i) => <div key={i} className="h-24 animate-pulse rounded-2xl bg-borde/50" />)}</div>
               ) : items.length === 0 ? (
                 <div className="flex flex-col items-center py-14 text-center">
-                  <div className="grid size-16 place-items-center rounded-[22px] bg-naranja-suave text-naranja animate-flotar"><Huella className="size-8" /></div>
+                  <div className="grid size-16 place-items-center rounded-2xl bg-naranja-suave text-naranja"><Huella className="size-8" /></div>
                   <p className="mt-4 font-titulo text-lg font-extrabold">{busqueda ? 'Sin coincidencias' : 'No hay reportes aquí'}</p>
                   <p className="mt-1 max-w-xs text-sm text-secundario">
                     {busqueda
@@ -436,7 +423,7 @@ export default function Reportes() {
         {seleccion && <Detalle r={seleccion} esAdmin={esAdmin} onModerar={moderar} trabajando={trabajando} />}
       </Modal>
 
-      {aviso && <Aviso aviso={aviso} onFin={cerrarAviso} />}
+      <Toast mensaje={aviso?.texto} tipo={aviso?.tipo ?? 'exito'} onCerrar={cerrarAviso} />
     </section>
   );
 }

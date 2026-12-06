@@ -35,11 +35,11 @@
   --font-titulo: "Nunito", ui-sans-serif, system-ui, sans-serif;
   --font-texto: "Quicksand", ui-sans-serif, system-ui, sans-serif;
 
-  --radius-clay: 20px;
-  --shadow-clay: 0 16px 40px rgb(45 52 54 / 0.08);
-  --shadow-clay-sm: 0 8px 24px rgb(45 52 54 / 0.07);
-  --shadow-boton: 0 8px 20px rgb(174 75 4 / 0.22);
-  --shadow-boton-hundido: 0 3px 10px rgb(174 75 4 / 0.18);
+  --radius-clay: 16px;
+  --shadow-clay: 0 10px 28px rgb(45 52 54 / 0.065);
+  --shadow-clay-sm: 0 4px 14px rgb(45 52 54 / 0.055);
+  --shadow-boton: 0 6px 16px rgb(174 75 4 / 0.16);
+  --shadow-boton-hundido: 0 2px 7px rgb(174 75 4 / 0.14);
 
   --animate-aparecer: aparecer 0.6s cubic-bezier(0.22, 1, 0.36, 1) both;
   --animate-flotar: flotar 6s ease-in-out infinite;
@@ -103,8 +103,8 @@ html.oscuro {
   --color-gris-suave: #2f2824;
   --color-durazno: #8a4b22;
   --color-error: #ff8a80;
-  --shadow-clay: 8px 8px 0 rgb(0 0 0 / 0.35);
-  --shadow-clay-sm: 4px 4px 0 rgb(0 0 0 / 0.35);
+  --shadow-clay: 0 10px 28px rgb(0 0 0 / 0.22);
+  --shadow-clay-sm: 0 4px 14px rgb(0 0 0 / 0.18);
 }
 /* Sobre los acentos de color el texto sigue oscuro para que se lea. */
 html.oscuro :is(.bg-naranja, .bg-rosa, .bg-amarillo, .bg-menta) {
@@ -164,13 +164,20 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
   background: var(--color-naranja-oscuro);
   color: white;
   border: 1px solid transparent;
-  border-radius: 16px;
+  border-radius: 14px;
   box-shadow: var(--shadow-boton);
   transition: transform 0.15s ease, box-shadow 0.15s ease, filter 0.2s ease;
 }
 .boton-principal:hover:not(:disabled) { filter: brightness(1.08); transform: translateY(-2px); }
 .boton-principal:active:not(:disabled) { transform: translateY(1px); box-shadow: var(--shadow-boton-hundido); }
-.boton-principal:disabled { cursor: not-allowed; filter: saturate(0.6); opacity: 0.8; }
+.boton-principal:disabled {
+  cursor: not-allowed;
+  background: var(--color-gris-suave);
+  color: var(--color-secundario);
+  box-shadow: none;
+  filter: none;
+  opacity: 1;
+}
 .boton-principal::after {
   content: none;
 }
@@ -178,7 +185,7 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 .campo {
   background: var(--color-superficie);
   border: 1.5px solid var(--color-borde);
-  border-radius: 16px;
+  border-radius: 14px;
   transition: border-color 0.2s ease, box-shadow 0.2s ease, transform 0.2s ease;
 }
 .campo:focus-within {

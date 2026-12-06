@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Modal from '../components/Modal.jsx';
+import Toast from '../components/Toast.jsx';
 import { Huella, IconoAlerta, IconoCheck, IconoCorreo, IconoEscudo } from '../components/Iconos.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { api } from '../lib/api.js';
@@ -14,29 +15,10 @@ const ROLES = [
 const ROL = Object.fromEntries(ROLES.map((r) => [r.valor, r]));
 const numero = new Intl.NumberFormat('es-HN');
 
-function Aviso({ aviso, onFin }) {
-  useEffect(() => {
-    const t = setTimeout(onFin, 3400);
-    return () => clearTimeout(t);
-  }, [aviso, onFin]);
-  const error = aviso.tipo === 'error';
-  return (
-    <div
-      role={error ? 'alert' : 'status'}
-      className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${
-        error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'
-      }`}
-    >
-      {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
-      {aviso.texto}
-    </div>
-  );
-}
-
 function Vacio({ titulo, texto }) {
   return (
     <div className="flex animate-aparecer flex-col items-center py-14 text-center">
-      <div className="grid size-16 place-items-center rounded-[22px] bg-naranja-suave text-naranja animate-flotar">
+      <div className="grid size-16 place-items-center rounded-2xl bg-naranja-suave text-naranja">
         <Huella className="size-8" />
       </div>
       <p className="mt-4 font-titulo text-lg font-extrabold">{titulo}</p>
@@ -108,7 +90,7 @@ function Confirmar({ confirmacion, onCerrar }) {
             onCerrar();
           }}
           className={`h-11 rounded-2xl px-5 font-extrabold transition-transform active:translate-y-0.5 disabled:opacity-60 ${
-            confirmacion.peligro ? 'bg-rosa text-tinta shadow-[0_4px_0_#d94f80]' : 'boton-principal'
+            confirmacion.peligro ? 'bg-rosa text-white transition hover:brightness-95' : 'boton-principal'
           }`}
         >
           {trabajando ? 'Guardando…' : confirmacion.boton}
@@ -218,7 +200,7 @@ function Organizaciones({ onAviso, onConfirmar, version, onCambio }) {
           {datos.map((org, i) => (
             <li
               key={org.id_organizacion}
-              className="flex animate-aparecer flex-col rounded-[20px] border-[3px] border-borde bg-superficie p-5 transition-transform hover:-translate-y-1"
+              className="flex animate-aparecer flex-col rounded-2xl border-[3px] border-borde bg-superficie p-5 transition-colors hover:border-naranja/35"
               style={{ animationDelay: `${i * 60}ms` }}
             >
               <div className="flex items-start justify-between gap-3">
@@ -235,9 +217,19 @@ function Organizaciones({ onAviso, onConfirmar, version, onCambio }) {
                 </span>
               </div>
 
-              {(org.direccion || org.telefono) && (
-                <p className="mt-3 text-sm text-secundario">{[org.direccion, org.telefono].filter(Boolean).join(' · ')}</p>
-              )}
+              <div className="mt-3 space-y-1 text-sm text-secundario">
+                <p>{[org.direccion, org.referencia, org.telefono].filter(Boolean).join(' · ')}</p>
+                {org.ubicacion?.coordinates?.length === 2 && (
+                  <a
+                    href={`https://www.openstreetmap.org/?mlat=${org.ubicacion.coordinates[1]}&mlon=${org.ubicacion.coordinates[0]}#map=18/${org.ubicacion.coordinates[1]}/${org.ubicacion.coordinates[0]}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="enlace inline-flex font-bold"
+                  >
+                    Ver ubicación exacta
+                  </a>
+                )}
+              </div>
 
               <div className="mt-3 flex-1 space-y-2">
                 {org.miembros?.length ? (
@@ -613,7 +605,7 @@ export default function Administracion() {
               aria-selected={pestana === p.id}
               onClick={() => setPestana(p.id)}
               className={`flex items-center gap-2 rounded-2xl border-[3px] px-4 py-2 font-titulo text-base font-bold transition-all ${
-                pestana === p.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro shadow-[0_4px_0_rgb(255_140_66/0.25)]' : 'border-transparent text-secundario hover:bg-crema hover:text-tinta'
+                pestana === p.id ? 'border-naranja bg-naranja-suave text-naranja-oscuro' : 'border-transparent text-secundario hover:bg-crema hover:text-tinta'
               }`}
             >
               {p.texto}
@@ -631,7 +623,7 @@ export default function Administracion() {
       </div>
 
       <Confirmar confirmacion={confirmacion} onCerrar={cerrarConfirmacion} />
-      {aviso && <Aviso aviso={aviso} onFin={cerrarAviso} />}
+      <Toast mensaje={aviso?.texto} tipo={aviso?.tipo ?? 'exito'} onCerrar={cerrarAviso} />
     </section>
   );
 }

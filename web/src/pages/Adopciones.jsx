@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Modal from '../components/Modal.jsx';
+import Toast from '../components/Toast.jsx';
 import FormularioPublicar from '../components/FormularioPublicar.jsx';
 import { Huella, IconoAlerta, IconoCheck, IconoCorreo } from '../components/Iconos.jsx';
 import { api } from '../lib/api.js';
@@ -32,25 +33,6 @@ function hace(fecha) {
   return new Date(fecha).toLocaleDateString('es-HN', { day: 'numeric', month: 'short' });
 }
 
-function Aviso({ aviso, onFin }) {
-  useEffect(() => {
-    const t = setTimeout(onFin, 3400);
-    return () => clearTimeout(t);
-  }, [aviso, onFin]);
-  const error = aviso.tipo === 'error';
-  return (
-    <div
-      role={error ? 'alert' : 'status'}
-      className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${
-        error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'
-      }`}
-    >
-      {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
-      {aviso.texto}
-    </div>
-  );
-}
-
 function Tarjeta({ p, orden, onAbrir }) {
   const [fallo, setFallo] = useState(false);
   const foto = urlImagen(p.foto_url);
@@ -63,17 +45,17 @@ function Tarjeta({ p, orden, onAbrir }) {
     <button
       type="button"
       onClick={() => onAbrir(p)}
-      className="clay group animate-aparecer overflow-hidden text-left transition-all duration-300 hover:-translate-y-1.5 hover:rotate-[-0.4deg]"
+      className="clay group animate-aparecer overflow-hidden text-left transition-[border-color,box-shadow] duration-200 hover:border-naranja/40 hover:shadow-clay-sm"
       style={{ animationDelay: `${120 + orden * 70}ms` }}
     >
       <div className={`relative grid h-48 place-items-center overflow-hidden ${FONDOS[Number(p.id_mascota) % FONDOS.length]}`}>
         {foto && !fallo ? (
           <img src={foto} alt="" onError={() => setFallo(true)} className="size-full object-cover transition-transform duration-500 group-hover:scale-105" />
         ) : (
-          <Huella className="size-14 opacity-70 transition-transform duration-500 group-hover:rotate-12 group-hover:scale-110" />
+          <Huella className="size-14 opacity-60" />
         )}
         {p.pendientes > 0 && (
-          <span className="absolute right-3 top-3 animate-respirar rounded-full bg-rosa px-3 py-1 text-xs font-extrabold text-white shadow">
+          <span className="absolute right-3 top-3 rounded-full bg-rosa px-3 py-1 text-xs font-extrabold text-white">
             {p.pendientes} {p.pendientes === 1 ? 'solicitud nueva' : 'solicitudes nuevas'}
           </span>
         )}
@@ -142,7 +124,7 @@ function Perfil({ s, puedeGestionar, onRevisar, trabajando }) {
             type="button"
             disabled={trabajando}
             onClick={() => onRevisar(s, 'aprobada')}
-            className="h-12 rounded-2xl bg-menta font-extrabold text-tinta shadow-[0_4px_0_#05a87e] transition active:translate-y-1 active:shadow-none disabled:opacity-60"
+            className="h-12 rounded-xl bg-menta font-extrabold text-tinta transition hover:brightness-95 disabled:opacity-60"
           >
             Aprobar adopción
           </button>
@@ -226,8 +208,8 @@ export default function Adopciones() {
     <section className="mx-auto max-w-7xl">
       <header className="flex flex-wrap items-center justify-between gap-5">
         <div className="animate-aparecer">
-          <h1 className="font-titulo text-4xl font-black tracking-tight md:text-5xl">Portal de adopciones</h1>
-          <p className="mt-2 text-base text-secundario md:text-lg">Gestiona las mascotas que buscan una nueva familia.</p>
+          <h1 className="font-titulo text-4xl font-black tracking-tight md:text-5xl">Animales y adopciones</h1>
+          <p className="mt-2 text-base text-secundario md:text-lg">Publica animales rescatados y revisa las familias interesadas.</p>
         </div>
         {puedeGestionar && (
           <button type="button" onClick={() => setModal({ tipo: 'publicar' })} className="boton-principal flex h-12 animate-aparecer items-center gap-2 px-5 font-extrabold [animation-delay:80ms]">
@@ -383,7 +365,7 @@ export default function Adopciones() {
       <Modal
         abierto={Boolean(modal)}
         onCerrar={cerrarModal}
-        ancho={modal?.tipo === 'publicar' ? 'max-w-2xl' : 'max-w-lg'}
+        ancho={modal?.tipo === 'publicar' ? 'max-w-3xl' : 'max-w-lg'}
         titulo={
           modal?.tipo === 'publicar'
             ? 'Publicar animal en adopción'
@@ -443,7 +425,7 @@ export default function Adopciones() {
         )}
       </Modal>
 
-      {aviso && <Aviso aviso={aviso} onFin={cerrarAviso} />}
+      <Toast mensaje={aviso?.texto} tipo={aviso?.tipo ?? 'exito'} onCerrar={cerrarAviso} />
     </section>
   );
 }

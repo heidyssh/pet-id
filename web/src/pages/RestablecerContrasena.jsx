@@ -3,6 +3,7 @@ import { useEffect, useMemo, useState } from 'react';
 import { Link } from 'react-router-dom';
 import Logo from '../components/Logo.jsx';
 import Campo from '../components/Campo.jsx';
+import Toast from '../components/Toast.jsx';
 import Boton from '../components/Boton.jsx';
 import { Huella, IconoAlerta, IconoCandado, IconoCheck, IconoOjo, IconoOjoTachado } from '../components/Iconos.jsx';
 import { api } from '../lib/api.js';
@@ -82,8 +83,7 @@ export default function RestablecerContrasena() {
     <main className="relative flex min-h-screen items-center justify-center overflow-hidden px-6 py-12">
       <BotonTema compacto className="absolute right-5 top-5 z-10" />
       <div aria-hidden="true" className="pointer-events-none absolute inset-0">
-        <Huella className="absolute -right-6 top-12 size-32 rotate-12 text-naranja/10 animate-flotar" />
-        <Huella className="absolute -left-8 bottom-16 size-28 -rotate-12 text-rosa/10 animate-flotar [animation-delay:2s]" />
+        <Huella className="absolute -right-6 top-12 size-24 text-naranja/[0.06]" />
       </div>
 
       <div className="relative w-full max-w-md">
@@ -124,16 +124,7 @@ export default function RestablecerContrasena() {
               <p className="mt-2 text-secundario">Elige una que no hayas usado antes en PetID.</p>
             </div>
 
-            {errorGeneral && (
-              <div
-                key={intento}
-                role="alert"
-                className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto"
-              >
-                <IconoAlerta className="mt-0.5 size-5 shrink-0" />
-                <p>{errorGeneral}</p>
-              </div>
-            )}
+            <Toast mensaje={errorGeneral} tipo="error" onCerrar={() => setErrorGeneral(null)} />
 
             <div className="animate-aparecer space-y-5 [animation-delay:100ms]">
               <Campo

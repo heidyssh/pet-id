@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import Boton from './Boton.jsx';
+import Toast from './Toast.jsx';
 import { Huella, IconoAlerta } from './Iconos.jsx';
 import { api } from '../lib/api.js';
 import { hoyIso } from '../lib/formato.js';
@@ -21,7 +22,7 @@ function Opciones({ etiqueta, opciones, valor, onCambio }) {
             onClick={() => onCambio(valor === o.valor ? null : o.valor)}
             className={`rounded-2xl border-[3px] px-4 py-2 text-sm font-bold transition-all ${
               valor === o.valor
-                ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm'
+                ? 'border-naranja bg-naranja-suave text-naranja-oscuro'
                 : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
             }`}
           >
@@ -155,13 +156,15 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
 
   return (
     <form onSubmit={publicar} noValidate className="space-y-5">
-      <PasosFormulario pasos={['Identidad', 'Características', 'Historia']} actual={pasoActual} />
-      {error && (
-        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
-          <IconoAlerta className="mt-0.5 size-5 shrink-0" />
-          <p>{error}</p>
-        </div>
-      )}
+      <PasosFormulario
+        pasos={['Identidad', 'Características', 'Historia']}
+        actual={pasoActual}
+        onCambiar={(paso) => {
+          setError(null);
+          setPasoActual(paso);
+        }}
+      />
+      <Toast mensaje={error} tipo="error" onCerrar={() => setError(null)} />
 
       <section className="animate-aparecer" key={pasoActual}>
       <h3 ref={tituloPaso} tabIndex="-1" className="mb-1 font-titulo text-xl font-extrabold outline-none">
@@ -190,13 +193,13 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
             e.preventDefault();
             elegirFoto(e.dataTransfer.files?.[0]);
           }}
-          className="group relative grid size-32 shrink-0 place-items-center overflow-hidden rounded-[22px] border-[3px] border-dashed border-naranja/60 bg-naranja-suave text-naranja-oscuro transition hover:scale-[1.03]"
+          className="group relative grid size-32 shrink-0 place-items-center overflow-hidden rounded-2xl border-[3px] border-dashed border-naranja/60 bg-naranja-suave text-naranja-oscuro transition-colors hover:border-naranja"
         >
           {vistaPrevia ? (
             <img src={vistaPrevia} alt="Vista previa" className="absolute inset-0 size-full object-cover" />
           ) : (
             <span className="flex flex-col items-center gap-1 text-sm font-bold">
-              <Huella className="size-8 transition-transform group-hover:-rotate-12" />
+              <Huella className="size-8" />
               Agregar foto
             </span>
           )}

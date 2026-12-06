@@ -7,6 +7,7 @@ import {
   expedienteMascota,
   misOrganizaciones,
   editarFicha,
+  proximosControles,
   adopcionesPanel,
   reportesPanel,
   PERIODOS_REPORTES,
@@ -25,12 +26,12 @@ export const dashboard = asyncHandler(async (req, res) => {
 export const mascotas = asyncHandler(async (req, res) => {
   const q = typeof req.query.q === 'string' ? req.query.q : '';
   res.setHeader('Cache-Control', 'no-store');
-  return res.json({ success: true, data: await buscarMascotas({ q }) });
+  return res.json({ success: true, data: await buscarMascotas({ q, usuario: req.usuario }) });
 });
 
 export const expediente = asyncHandler(async (req, res) => {
   if (!validarIdPositivo(req.params.idMascota)) throw new AppError('Mascota inválida', 400);
-  const datos = await expedienteMascota(req.params.idMascota);
+  const datos = await expedienteMascota(req.params.idMascota, req.usuario);
   if (!datos) throw new AppError('Mascota no encontrada', 404);
   res.setHeader('Cache-Control', 'no-store');
   return res.json({ success: true, data: datos });
@@ -48,6 +49,11 @@ export const editarFichaMascota = asyncHandler(async (req, res) => {
     message: 'Ficha actualizada',
     data: await editarFicha(req.params.idMascota, req.body, req.usuario),
   });
+});
+
+export const controles = asyncHandler(async (req, res) => {
+  res.setHeader('Cache-Control', 'no-store');
+  return res.json({ success: true, data: await proximosControles(req.usuario) });
 });
 
 export const adopciones = asyncHandler(async (req, res) => {

@@ -62,8 +62,13 @@ export async function insertarOrganizacion(datos, idUsuario, transaction) {
   const organizacion = await Organizacion.create({
     nombre: datos.nombre,
     tipo: datos.tipo,
-    direccion: datos.direccion ?? null,
-    telefono: datos.telefono ?? null,
+    direccion: datos.direccion,
+    referencia: datos.referencia ?? null,
+    telefono: datos.telefono,
+    ubicacion: {
+      type: 'Point',
+      coordinates: [datos.ubicacion.longitud, datos.ubicacion.latitud],
+    },
     verificada: false,
   }, { transaction });
   await UsuarioOrganizacion.create({
@@ -80,13 +85,20 @@ export async function listarOrganizaciones({ tipo } = {}) {
   if (tipo) where.tipo = tipo;
   return Organizacion.findAll({
     where,
-    attributes: ['id_organizacion', 'nombre', 'tipo', 'direccion', 'telefono'],
+    attributes: ['id_organizacion', 'nombre', 'tipo', 'direccion', 'referencia', 'telefono', 'ubicacion'],
     order: [['nombre', 'ASC']],
   });
 }
 
 export async function actualizarOrganizacion(organizacion, datos) {
-  await organizacion.update(datos);
+  const cambios = { ...datos };
+  if (datos.ubicacion) {
+    cambios.ubicacion = {
+      type: 'Point',
+      coordinates: [datos.ubicacion.longitud, datos.ubicacion.latitud],
+    };
+  }
+  await organizacion.update(cambios);
   return organizacion;
 }
 

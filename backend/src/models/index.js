@@ -23,6 +23,7 @@ import { VectorVisual } from './VectorVisual.js';
 import { SuscripcionUbicacion } from './SuscripcionUbicacion.js';
 import { AlertaExtravioEnviada } from './AlertaExtravioEnviada.js';
 import { DispositivoPush } from './DispositivoPush.js';
+import { MascotaOrganizacion } from './MascotaOrganizacion.js';
 
 // ==========================================
 // USUARIOS Y ROLES (N:M)
@@ -96,6 +97,40 @@ Usuario.hasMany(Mascota, {
 Mascota.belongsTo(Usuario, {
   foreignKey: 'id_dueno',
   as: 'dueno',
+});
+
+// ==========================================
+// PACIENTES DE VETERINARIAS (N:M CON CONSENTIMIENTO)
+// ==========================================
+
+Mascota.hasMany(MascotaOrganizacion, {
+  foreignKey: 'id_mascota',
+  as: 'vinculosVeterinarios',
+});
+
+MascotaOrganizacion.belongsTo(Mascota, {
+  foreignKey: 'id_mascota',
+  as: 'mascota',
+});
+
+Organizacion.hasMany(MascotaOrganizacion, {
+  foreignKey: 'id_organizacion',
+  as: 'pacientes',
+});
+
+MascotaOrganizacion.belongsTo(Organizacion, {
+  foreignKey: 'id_organizacion',
+  as: 'organizacion',
+});
+
+Usuario.hasMany(MascotaOrganizacion, {
+  foreignKey: 'id_solicitante',
+  as: 'vinculosSolicitados',
+});
+
+MascotaOrganizacion.belongsTo(Usuario, {
+  foreignKey: 'id_solicitante',
+  as: 'solicitante',
 });
 
 // ==========================================
@@ -450,4 +485,5 @@ DispositivoPush.belongsTo(Usuario, {
     SuscripcionUbicacion,
     AlertaExtravioEnviada,
     DispositivoPush,
+    MascotaOrganizacion,
   };

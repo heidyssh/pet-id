@@ -1,6 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import Boton from '../components/Boton.jsx';
 import Campo from '../components/Campo.jsx';
+import Modal from '../components/Modal.jsx';
+import Toast from '../components/Toast.jsx';
 import { IconoAlerta, IconoCandado, IconoCheck, IconoCorreo, IconoEscudo, IconoOjo, IconoOjoTachado } from '../components/Iconos.jsx';
 import { NOMBRES_ROL, rolPrincipal, useAuth } from '../auth/AuthContext.jsx';
 import { api } from '../lib/api.js';
@@ -29,22 +31,9 @@ function validarNombre(valor, campo) {
   return null;
 }
 
-function Aviso({ aviso, onFin }) {
-  useEffect(() => {
-    const t = setTimeout(onFin, 3200);
-    return () => clearTimeout(t);
-  }, [aviso, onFin]);
-  const error = aviso.tipo === 'error';
-  return (
-    <div role={error ? 'alert' : 'status'} className={`fixed bottom-6 right-6 z-50 flex max-w-md animate-aparecer items-center gap-3 rounded-2xl border-[3px] bg-superficie px-5 py-4 font-bold shadow-clay ${error ? 'border-rosa/40 text-rosa-texto' : 'border-menta/40 text-menta-texto'}`}>
-      {error ? <IconoAlerta className="size-6 shrink-0" /> : <IconoCheck className="size-6 shrink-0" />}
-      {aviso.texto}
-    </div>
-  );
-}
-
 function Foto({ usuario, onAviso, onActualizado }) {
   const [subiendo, setSubiendo] = useState(null);
+  const [selectorAbierto, setSelectorAbierto] = useState(false);
   const entrada = useRef(null);
   const foto = urlImagen(usuario.foto_perfil_url);
   const iniciales = `${usuario.nombre?.[0] ?? ''}${usuario.apellido?.[0] ?? ''}`.toUpperCase();
@@ -58,6 +47,7 @@ function Foto({ usuario, onAviso, onActualizado }) {
       formulario.append('foto', archivo);
       const { data } = await api('/auth/me/foto', { metodo: 'PUT', cuerpo: formulario });
       onActualizado(data);
+      setSelectorAbierto(false);
       onAviso({ texto: 'Foto de perfil actualizada' });
     } catch (e) {
       onAviso({ tipo: 'error', texto: e.message });
@@ -91,37 +81,50 @@ function Foto({ usuario, onAviso, onActualizado }) {
   }
 
   return (
-    <article className="clay animate-aparecer p-6 [animation-delay:120ms]">
-      <div className="flex flex-col items-center text-center">
-        <div className="relative">
+    <article className="clay animate-aparecer p-6 sm:p-8 [animation-delay:120ms]">
+      <div className="grid items-center gap-5 text-center sm:grid-cols-[auto_minmax(0,1fr)] sm:text-left lg:grid-cols-[auto_minmax(220px,1fr)_auto]">
+        <div className="relative mx-auto shrink-0 sm:mx-0">
           {foto ? (
-            <img key={foto} src={foto} alt="Tu foto de perfil" className="size-36 animate-aparecer rounded-[32px] object-cover shadow-clay" />
+            <img key={foto} src={foto} alt="Tu foto de perfil" className="size-28 animate-aparecer rounded-2xl object-cover shadow-clay-sm" />
           ) : (
-            <span className="grid size-36 place-items-center rounded-[32px] bg-lila-suave font-titulo text-5xl font-black text-lila-texto shadow-clay">{iniciales}</span>
+            <span className="grid size-28 place-items-center rounded-2xl bg-lila-suave font-titulo text-4xl font-black text-lila-texto shadow-clay-sm">{iniciales}</span>
           )}
           {subiendo && (
-            <span className="absolute inset-0 grid place-items-center rounded-[32px] bg-superficie/70">
+            <span className="absolute inset-0 grid place-items-center rounded-2xl bg-superficie/70">
               <span className="size-8 rounded-full border-4 border-naranja/30 border-t-naranja animate-girar" aria-hidden="true" />
             </span>
           )}
         </div>
-        <p className="mt-4 font-titulo text-2xl font-black">{usuario.nombre} {usuario.apellido}</p>
-        <p className="text-secundario">{NOMBRES_ROL[rolPrincipal(usuario.roles)]}</p>
-
-        <div className="mt-5 flex flex-wrap justify-center gap-2">
-          <button type="button" disabled={Boolean(subiendo)} onClick={() => entrada.current?.click()} className="boton-principal h-11 px-5 font-extrabold">
-            Subir foto
-          </button>
-          {foto && (
+        <div className="min-w-0">
+          <p className="font-titulo text-2xl font-black">{usuario.nombre} {usuario.apellido}</p>
+          <p className="mt-1 text-secundario">{NOMBRES_ROL[rolPrincipal(usuario.roles)]}</p>
+          <p className="mt-3 max-w-md text-sm leading-relaxed text-secundario">Personaliza la imagen que verá el equipo en el panel.</p>
+        </div>
+        <div className="sm:col-span-2 lg:col-span-1 lg:justify-self-end">
+          <div className="flex flex-wrap justify-center gap-2 sm:justify-start lg:justify-end">
+            <button type="button" disabled={Boolean(subiendo)} onClick={() => entrada.current?.click()} className="boton-principal h-11 min-w-32 px-5 font-extrabold">
+              Subir foto
+            </button>
             <button
               type="button"
               disabled={Boolean(subiendo)}
-              onClick={quitar}
-              className="h-11 rounded-[18px] border-[3px] border-rosa/50 bg-superficie px-5 font-extrabold text-rosa-texto transition hover:bg-rosa-suave disabled:opacity-60"
+              onClick={() => setSelectorAbierto(true)}
+              className="h-11 min-w-32 rounded-[14px] border border-borde bg-superficie px-5 font-extrabold text-tinta transition-colors hover:border-naranja hover:bg-naranja-suave disabled:opacity-60"
             >
-              Quitar
+              Elegir avatar
             </button>
-          )}
+            {foto && (
+              <button
+                type="button"
+                disabled={Boolean(subiendo)}
+                onClick={quitar}
+                className="h-11 rounded-[14px] border border-rosa/50 bg-superficie px-5 font-extrabold text-rosa-texto transition-colors hover:bg-rosa-suave disabled:opacity-60"
+              >
+                Quitar
+              </button>
+            )}
+          </div>
+          <p className="mt-2 text-center text-xs text-secundario sm:text-left lg:text-right">JPG, PNG o WebP, hasta 5 MB.</p>
         </div>
         <input
           ref={entrada}
@@ -134,20 +137,24 @@ function Foto({ usuario, onAviso, onActualizado }) {
             if (archivo) subir(archivo, 'archivo');
           }}
         />
-        <p className="mt-2 text-xs text-secundario">JPG, PNG o WebP de hasta 5 MB.</p>
       </div>
 
-      <div className="mt-6 border-t-[3px] border-borde pt-5">
-        <p className="font-titulo text-lg font-extrabold">O elige un avatar</p>
-        <ul className="mt-3 grid grid-cols-6 gap-2 sm:grid-cols-7 lg:grid-cols-5 xl:grid-cols-6">
+      <Modal
+        abierto={selectorAbierto}
+        titulo="Elige un avatar"
+        descripcion="Selecciona la imagen que quieres usar en tu perfil."
+        onCerrar={() => !subiendo && setSelectorAbierto(false)}
+        ancho="max-w-3xl"
+      >
+        <ul className="grid grid-cols-4 gap-3 sm:grid-cols-6 md:grid-cols-7">
           {AVATARES.map((ruta, i) => (
-            <li key={ruta} className="animate-aparecer" style={{ animationDelay: `${200 + i * 18}ms` }}>
+            <li key={ruta}>
               <button
                 type="button"
                 disabled={Boolean(subiendo)}
                 onClick={() => elegirAvatar(ruta)}
                 aria-label={`Usar avatar ${i + 1}`}
-                className={`relative block aspect-square w-full overflow-hidden rounded-2xl border-[3px] transition-all hover:-translate-y-1 hover:rotate-[-3deg] hover:border-naranja disabled:cursor-wait ${
+                className={`relative block aspect-square w-full overflow-hidden rounded-xl border transition-[border-color,transform] hover:-translate-y-0.5 hover:border-naranja disabled:cursor-wait ${
                   subiendo === ruta ? 'border-naranja' : 'border-borde'
                 }`}
               >
@@ -161,7 +168,7 @@ function Foto({ usuario, onAviso, onActualizado }) {
             </li>
           ))}
         </ul>
-      </div>
+      </Modal>
     </article>
   );
 }
@@ -358,18 +365,24 @@ function MisOrganizaciones() {
     api('/panel/organizaciones/mias').then(({ data }) => setOrgs(data)).catch(() => setOrgs([]));
   }, []);
   if (!orgs?.length) return null;
+  const titulo = orgs.length === 1
+    ? orgs[0].tipo === 'veterinaria' ? 'Mi clínica' : 'Mi refugio'
+    : 'Mis organizaciones';
   return (
     <article className="clay animate-aparecer p-6 [animation-delay:300ms]">
-      <h2 className="font-titulo text-2xl font-extrabold">Mi organización</h2>
+      <h2 className="font-titulo text-2xl font-extrabold">{titulo}</h2>
       <ul className="mt-4 space-y-3">
         {orgs.map((o) => (
-          <li key={o.id_organizacion} className="flex items-center justify-between gap-3 rounded-2xl bg-crema px-4 py-3">
-            <div>
+          <li key={o.id_organizacion} className="grid gap-4 rounded-2xl bg-crema px-5 py-4 sm:grid-cols-[minmax(0,1fr)_auto] sm:items-start">
+            <div className="min-w-0">
               <p className="font-titulo text-lg font-extrabold">{o.nombre}</p>
               <p className="text-sm text-secundario">
                 {o.tipo === 'veterinaria' ? 'Veterinaria' : 'Refugio'}
                 {o.cargo ? ` · ${o.cargo}` : ''}
               </p>
+              {o.direccion && <p className="mt-2 text-sm text-secundario">{o.direccion}</p>}
+              {o.referencia && <p className="mt-1 text-xs text-secundario">Referencia: {o.referencia}</p>}
+              {o.telefono && <a href={`tel:${o.telefono}`} className="enlace mt-2 inline-block text-sm font-bold">{o.telefono}</a>}
             </div>
             <span className="flex items-center gap-1 rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-menta-texto">
               <IconoEscudo className="size-4" /> Verificada
@@ -399,16 +412,16 @@ export default function Perfil() {
         <p className="mt-2 text-lg text-secundario">Tu foto, tus datos y tu contraseña del panel. Son los mismos de la app móvil.</p>
       </header>
 
-      <div className="mt-8 grid items-start gap-6 lg:grid-cols-[minmax(300px,380px)_minmax(0,1fr)]">
+      <div className="mt-8 space-y-6">
         <Foto usuario={usuario} onAviso={setAviso} onActualizado={actualizarUsuario} />
-        <div className="space-y-6">
+        <div className="grid items-start gap-6 xl:grid-cols-2">
           <DatosPersonales key={`${usuario.nombre}-${usuario.apellido}`} usuario={usuario} onAviso={setAviso} onActualizado={actualizarUsuario} />
           <CambiarContrasena onAviso={setAviso} />
-          <MisOrganizaciones />
         </div>
+        <MisOrganizaciones />
       </div>
 
-      {aviso && <Aviso aviso={aviso} onFin={cerrarAviso} />}
+      <Toast mensaje={aviso?.texto} tipo={aviso?.tipo ?? 'exito'} onCerrar={cerrarAviso} />
     </section>
   );
 }

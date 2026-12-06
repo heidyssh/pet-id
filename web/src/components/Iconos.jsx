@@ -78,6 +78,14 @@ export const IconoCarpeta = (p) => (
   </Icono>
 );
 
+export const IconoCalendario = (p) => (
+  <Icono {...p}>
+    <rect x="3" y="5" width="18" height="16" rx="3" />
+    <path d="M7 3v4M17 3v4M3 10h18" />
+    <path d="m8.5 15 2.2 2.2 4.8-5" />
+  </Icono>
+);
+
 export const IconoCorazon = (p) => (
   <Icono {...p}>
     <path d="M12 20s-7.5-4.4-7.5-10.1A4.4 4.4 0 0 1 12 7.3a4.4 4.4 0 0 1 7.5 2.6C19.5 15.6 12 20 12 20Z" />

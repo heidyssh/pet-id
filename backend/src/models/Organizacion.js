@@ -28,6 +28,16 @@ export const Organizacion = sequelize.define('Organizacion', {
     allowNull: true,
   },
 
+  referencia: {
+    type: DataTypes.TEXT,
+    allowNull: true,
+  },
+
+  ubicacion: {
+    type: DataTypes.GEOGRAPHY('POINT', 4326),
+    allowNull: true,
+  },
+
   telefono: {
     type: DataTypes.STRING(20),
     allowNull: true,

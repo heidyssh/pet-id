@@ -1,5 +1,6 @@
 import { useState } from 'react';
 import Boton from './Boton.jsx';
+import Toast from './Toast.jsx';
 import { IconoAlerta } from './Iconos.jsx';
 import { api } from '../lib/api.js';
 import { hoyIso } from '../lib/formato.js';
@@ -67,12 +68,7 @@ export default function FormularioRegistro({ idMascota, organizaciones, registro
 
   return (
     <form onSubmit={guardar} noValidate className="space-y-5">
-      {error && (
-        <div role="alert" className="flex animate-sacudir items-start gap-3 rounded-2xl border-[3px] border-rosa/40 bg-rosa-suave px-4 py-3 text-sm text-rosa-texto">
-          <IconoAlerta className="mt-0.5 size-5 shrink-0" />
-          <p>{error}</p>
-        </div>
-      )}
+      <Toast mensaje={error} tipo="error" onCerrar={() => setError(null)} />
 
       {!editando && organizaciones.length > 1 && (
         <label className="block">
@@ -96,7 +92,7 @@ export default function FormularioRegistro({ idMascota, organizaciones, registro
               onClick={() => setTipo(t.valor)}
               className={`rounded-2xl border-[3px] px-3 py-2.5 text-sm font-bold transition-all ${
                 tipo === t.valor
-                  ? 'scale-[1.03] border-naranja bg-naranja-suave text-naranja-oscuro shadow-clay-sm'
+                  ? 'border-naranja bg-naranja-suave text-naranja-oscuro'
                   : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
               }`}
             >

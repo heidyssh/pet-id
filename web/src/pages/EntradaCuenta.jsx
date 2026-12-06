@@ -4,6 +4,7 @@ import EntradaLayout from '../components/EntradaLayout.jsx';
 import { IconoAlerta, IconoCheck, IconoSalir } from '../components/Iconos.jsx';
 import { useAuth } from '../auth/AuthContext.jsx';
 import { urlImagen } from '../lib/formato.js';
+import { reproducirSonido } from '../lib/sonidos.js';
 
 function BotonSalir() {
   const { cerrarSesion } = useAuth();
@@ -80,7 +81,7 @@ export function CuentaCiudadano() {
           <p className="mt-2 text-secundario">
             ¿Todavía no la tienes? Pídele el instalador al equipo de PetID mientras se publica en la tienda de aplicaciones.
           </p>
-          <div className="mx-auto mt-6 grid size-40 place-items-center rounded-[28px] bg-naranja text-tinta animate-respirar">
+          <div className="mx-auto mt-6 grid size-40 place-items-center rounded-2xl bg-naranja text-tinta">
             <svg viewBox="0 0 24 24" className="size-20" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
               <rect x="6" y="2.5" width="12" height="19" rx="3" />
               <path d="M10.5 18.5h3" />
@@ -114,7 +115,12 @@ export function SolicitudEnRevision() {
     setMensaje(null);
     try {
       const datos = await refrescar();
-      if (datos.organizaciones.some((o) => !o.verificada)) setMensaje('Todavía está en revisión. Te avisaremos cuando la aprueben.');
+      if (datos.organizaciones.some((o) => !o.verificada)) {
+        reproducirSonido('pendiente');
+        setMensaje('Todavía está en revisión. Te avisaremos cuando la aprueben.');
+      } else {
+        reproducirSonido('exito');
+      }
     } catch (e) {
       setMensaje(e.message);
     } finally {
@@ -131,7 +137,7 @@ export function SolicitudEnRevision() {
   return (
     <EntradaLayout ancho="max-w-3xl">
       <div className="clay animate-aparecer p-10 text-center">
-        <div className="mx-auto grid size-24 place-items-center rounded-full bg-amarillo-suave text-amarillo-texto animate-respirar">
+        <div className="mx-auto grid size-24 place-items-center rounded-2xl bg-amarillo-suave text-amarillo-texto">
           <svg viewBox="0 0 24 24" className="size-12" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" aria-hidden="true">
             <circle cx="12" cy="12" r="9" />
             <path d="M12 7v5l3 2" />

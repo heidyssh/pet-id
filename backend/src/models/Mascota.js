@@ -1,5 +1,6 @@
 
 import { DataTypes } from 'sequelize';
+import { randomBytes } from 'node:crypto';
 import { sequelize } from '../config/sequelize.js';
 
 export const Mascota = sequelize.define('Mascota', {
@@ -79,6 +80,12 @@ export const Mascota = sequelize.define('Mascota', {
     type: DataTypes.DATE,
     allowNull: false,
     defaultValue: DataTypes.NOW,
+  },
+  codigo_vinculacion: {
+    type: DataTypes.STRING(32),
+    allowNull: false,
+    unique: true,
+    defaultValue: () => randomBytes(8).toString('hex').toUpperCase(),
   },
 }, {
   tableName: 'mascotas',

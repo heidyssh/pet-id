@@ -13,7 +13,7 @@ export default function EnConstruccion({ titulo, descripcion }) {
       <p className="mt-2 animate-aparecer text-secundario [animation-delay:80ms]">La Ceiba, Atlántida</p>
 
       <div className="clay mt-8 flex animate-aparecer flex-col items-center px-8 py-16 text-center [animation-delay:160ms]">
-        <div className="grid size-24 place-items-center rounded-[28px] bg-naranja-suave text-naranja animate-flotar">
+        <div className="grid size-24 place-items-center rounded-2xl bg-naranja-suave text-naranja">
           <Huella className="size-12" />
         </div>
         <h2 className="mt-6 font-titulo text-2xl font-extrabold">Muy pronto</h2>

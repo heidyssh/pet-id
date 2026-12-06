@@ -13,6 +13,6 @@ const router = Router();
 router.use(verificarToken);
 router.get('/mascotas/:idMascota', listarPropio);
 router.post('/mascotas/:idMascota', validar(crearHistorialPropioSchema), crearPropio);
-router.post('/organizaciones/:idOrganizacion/mascotas/:idMascota', autorizarOrganizacion(), validar(crearHistorialSchema), crear);
-router.patch('/organizaciones/:idOrganizacion/:idHistorial', autorizarOrganizacion(), validar(actualizarHistorialSchema), actualizar);
+router.post('/organizaciones/:idOrganizacion/mascotas/:idMascota', autorizarOrganizacion({ tiposPermitidos: ['veterinaria'] }), validar(crearHistorialSchema), crear);
+router.patch('/organizaciones/:idOrganizacion/:idHistorial', autorizarOrganizacion({ tiposPermitidos: ['veterinaria'] }), validar(actualizarHistorialSchema), actualizar);
 export default router;

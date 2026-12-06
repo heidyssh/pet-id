@@ -35,6 +35,7 @@ class _PetDetailPageState extends State<PetDetailPage> {
   static const _storage = FlutterSecureStorage();
   late Map<String, dynamic> _pet = widget.initialPet;
   List<Map<String, dynamic>> _history = const [];
+  List<Map<String, dynamic>> _veterinarias = const [];
   bool _loading = true;
   bool _offlineReady = false;
   bool _changed = false;
@@ -104,6 +105,18 @@ class _PetDetailPageState extends State<PetDetailPage> {
       if (mounted) {
         setState(() => _historyError = 'No pudimos actualizar el historial.');
       }
+    }
+
+    try {
+      final response = await session.authRequest(
+        'GET',
+        '/mascotas/$_id/veterinarias',
+      );
+      if (mounted) {
+        setState(() => _veterinarias = _maps(response['data']));
+      }
+    } catch (_) {
+      // La ficha y el carné continúan disponibles aunque falle esta sección.
     }
 
     try {
@@ -308,6 +321,68 @@ class _PetDetailPageState extends State<PetDetailPage> {
     );
   }
 
+  Future<void> _answerVeterinaryAccess(
+    Map<String, dynamic> link,
+    String decision,
+  ) async {
+    try {
+      await context.read<Session>().authRequest(
+        'PATCH',
+        '/mascotas/$_id/veterinarias/${link['id_vinculo']}',
+        body: {'decision': decision},
+      );
+      if (!mounted) return;
+      showPetToast(
+        context,
+        decision == 'aprobar'
+            ? '${link['organizacion']} ya puede atender a ${_pet['nombre']}.'
+            : 'Solicitud rechazada.',
+        type: decision == 'aprobar' ? PetToastType.success : PetToastType.info,
+      );
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        showPetToast(context, _message(error), type: PetToastType.error);
+      }
+    }
+  }
+
+  Future<void> _revokeVeterinaryAccess(Map<String, dynamic> link) async {
+    final confirmed = await showDialog<bool>(
+      context: context,
+      builder: (dialogContext) => AlertDialog(
+        title: const Text('Quitar acceso'),
+        content: Text(
+          '${link['organizacion']} dejará de ver el expediente de ${_pet['nombre']} y no podrá agregar nuevos registros.',
+        ),
+        actions: [
+          TextButton(
+            onPressed: () => Navigator.pop(dialogContext, false),
+            child: const Text('Cancelar'),
+          ),
+          FilledButton(
+            onPressed: () => Navigator.pop(dialogContext, true),
+            child: const Text('Quitar acceso'),
+          ),
+        ],
+      ),
+    );
+    if (confirmed != true || !mounted) return;
+    try {
+      await context.read<Session>().authRequest(
+        'DELETE',
+        '/mascotas/$_id/veterinarias/${link['id_vinculo']}',
+      );
+      if (!mounted) return;
+      showPetToast(context, 'Acceso revocado.', type: PetToastType.success);
+      await _load();
+    } catch (error) {
+      if (mounted) {
+        showPetToast(context, _message(error), type: PetToastType.error);
+      }
+    }
+  }
+
   Future<void> _editPet() async {
     final updated = await showModalBottomSheet<bool>(
       context: context,
@@ -401,11 +476,13 @@ class _PetDetailPageState extends State<PetDetailPage> {
                       Reveal(order: 1, child: _facts()),
                       const SizedBox(height: 8),
                       Reveal(order: 2, child: _marks()),
+                      const SizedBox(height: 24),
+                      Reveal(order: 3, child: _veterinaryAccess()),
                       const SizedBox(height: 26),
-                      Reveal(order: 3, child: _clinical()),
+                      Reveal(order: 4, child: _clinical()),
                       const SizedBox(height: 24),
                       Reveal(
-                        order: 4,
+                        order: 5,
                         child: _LostButton(
                           name: '${_pet['nombre'] ?? 'esta mascota'}',
                           lost: lost,
@@ -665,6 +742,165 @@ class _PetDetailPageState extends State<PetDetailPage> {
         ),
       ],
     ),
+  );
+
+  Widget _veterinaryAccess() => Column(
+    crossAxisAlignment: CrossAxisAlignment.stretch,
+    children: [
+      const Text(
+        'Veterinarias con acceso',
+        style: TextStyle(
+          color: petInk,
+          fontSize: 21,
+          fontWeight: FontWeight.w900,
+        ),
+      ),
+      const SizedBox(height: 6),
+      const Text(
+        'Tú decides qué clínica puede consultar y actualizar el expediente.',
+        style: TextStyle(color: accountMuted, height: 1.35),
+      ),
+      const SizedBox(height: 12),
+      Container(
+        padding: const EdgeInsets.all(16),
+        decoration: BoxDecoration(
+          color: _peach,
+          borderRadius: BorderRadius.circular(20),
+          border: Border.all(color: petOrange, width: 1.5),
+        ),
+        child: Row(
+          children: [
+            const Icon(Icons.key_rounded, color: petDarkOrange),
+            const SizedBox(width: 12),
+            Expanded(
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  const Text(
+                    'Código privado para clínicas',
+                    style: TextStyle(
+                      color: petInk,
+                      fontWeight: FontWeight.w900,
+                    ),
+                  ),
+                  const SizedBox(height: 3),
+                  SelectableText(
+                    'CLIN-${_pet['codigo_vinculacion'] ?? ''}',
+                    style: const TextStyle(
+                      color: petDarkOrange,
+                      fontWeight: FontWeight.w900,
+                      letterSpacing: .7,
+                    ),
+                  ),
+                ],
+              ),
+            ),
+            IconButton(
+              tooltip: 'Copiar código',
+              onPressed: () async {
+                final code = 'CLIN-${_pet['codigo_vinculacion'] ?? ''}';
+                await Clipboard.setData(ClipboardData(text: code));
+                if (mounted) {
+                  showPetToast(
+                    context,
+                    'Código copiado.',
+                    type: PetToastType.success,
+                  );
+                }
+              },
+              icon: const Icon(Icons.copy_rounded, color: petDarkOrange),
+            ),
+          ],
+        ),
+      ),
+      if (_veterinarias.isNotEmpty) const SizedBox(height: 12),
+      for (final link in _veterinarias) ...[
+        Container(
+          padding: const EdgeInsets.all(16),
+          decoration: _box(),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.stretch,
+            children: [
+              Row(
+                children: [
+                  Container(
+                    width: 46,
+                    height: 46,
+                    decoration: BoxDecoration(
+                      color: link['estado'] == 'pendiente'
+                          ? _peach
+                          : const DualColor(0xFFDDF5EE, 0xFF1A332C),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: Icon(
+                      Icons.local_hospital_outlined,
+                      color: link['estado'] == 'pendiente'
+                          ? petDarkOrange
+                          : _mintDark,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          '${link['organizacion']}',
+                          style: const TextStyle(
+                            color: petInk,
+                            fontSize: 16,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        Text(
+                          link['estado'] == 'pendiente'
+                              ? 'Solicita acceso al expediente'
+                              : 'Acceso autorizado',
+                          style: const TextStyle(color: accountMuted),
+                        ),
+                      ],
+                    ),
+                  ),
+                ],
+              ),
+              if (link['estado'] == 'pendiente') ...[
+                const SizedBox(height: 14),
+                Row(
+                  children: [
+                    Expanded(
+                      child: OutlinedButton(
+                        onPressed: () =>
+                            _answerVeterinaryAccess(link, 'rechazar'),
+                        child: const Text('Rechazar'),
+                      ),
+                    ),
+                    const SizedBox(width: 10),
+                    Expanded(
+                      child: FilledButton(
+                        onPressed: () =>
+                            _answerVeterinaryAccess(link, 'aprobar'),
+                        child: const Text('Autorizar'),
+                      ),
+                    ),
+                  ],
+                ),
+              ] else ...[
+                const SizedBox(height: 8),
+                Align(
+                  alignment: Alignment.centerLeft,
+                  child: TextButton.icon(
+                    onPressed: () => _revokeVeterinaryAccess(link),
+                    icon: const Icon(Icons.link_off_rounded, size: 18),
+                    label: const Text('Quitar acceso'),
+                  ),
+                ),
+              ],
+            ],
+          ),
+        ),
+        const SizedBox(height: 10),
+      ],
+    ],
   );
 
   Widget _clinical() {

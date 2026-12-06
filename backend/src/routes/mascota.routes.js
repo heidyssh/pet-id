@@ -21,6 +21,8 @@ import {
   marcarFotoPrincipalMascota,
   borrarFotoMascota,
 } from '../controllers/foto.controller.js';
+import { listarMascota, responder, revocar } from '../controllers/paciente.controller.js';
+import { responderVinculoSchema } from '../schemas/paciente.schema.js';
 
 const router = Router();
 
@@ -55,6 +57,14 @@ router.delete(
   '/:idMascota/fotos/:idFoto',
   borrarFotoMascota
 );
+
+router.get('/:idMascota/veterinarias', listarMascota);
+router.patch(
+  '/:idMascota/veterinarias/:idVinculo',
+  validar(responderVinculoSchema),
+  responder
+);
+router.delete('/:idMascota/veterinarias/:idVinculo', revocar);
 
 // Consultar una mascota propia
 router.get(
