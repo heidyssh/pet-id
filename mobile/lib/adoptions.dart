@@ -14,7 +14,7 @@ const _mint = DualColor(0xFFDDF5EE, 0xFF19382F);
 const _mintText = DualColor(0xFF08735F, 0xFF7DF2D9);
 const _lilac = DualColor(0xFFEDE7FA, 0xFF2B2440);
 const _lilacText = DualColor(0xFF6846AD, 0xFFC4B0F3);
-const _edge = DualColor(0xFFEFE5E0, 0xFF3B2F27);
+const _edge = DualColor(0xFFEFE5E0, 0xFF35302B);
 
 List<Map<String, dynamic>> _maps(Object? value) => value is List
     ? value.whereType<Map>().map(Map<String, dynamic>.from).toList()

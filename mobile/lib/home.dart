@@ -21,9 +21,12 @@ import 'welcome.dart';
 
 const _pink = Color(0xFFFF6B98);
 const _pinkDark = Color(0xFFD93A6E);
-const _peach = DualColor(0xFFFDE1D1, 0xFF3B2F27);
-const _yellow = DualColor(0xFFFFE08A, 0xFF3A3016);
-const _mint = DualColor(0xFFBDEFD8, 0xFF1E3C2E);
+const _peach = DualColor(0xFFFDE1D1, 0xFF35302B);
+const _yellow = DualColor(0xFFFFE08A, 0xFF332C1D);
+const _mint = DualColor(0xFFBDEFD8, 0xFF1C2E28);
+// De noche el icono toma el color y el fondo queda discreto.
+const _yellowIcon = DualColor(0xFF293234, 0xFFFFD27A);
+const _mintIcon = DualColor(0xFF293234, 0xFF7DE8C4);
 const _lilac = DualColor(0xFFE7DDFB, 0xFF211932);
 const _purple = Color(0xFF7B5CC4);
 const _muted = Color(0xFF8A9497);
@@ -38,7 +41,16 @@ class CitizenHome extends StatefulWidget {
 }
 
 class _CitizenHomeState extends State<CitizenHome> {
-  int _tab = 0;
+  /// Pestaña a recuperar cuando la app se recrea al cambiar de tema.
+  static int? _tabAfterThemeChange;
+
+  int _tab = _takeTabAfterThemeChange();
+
+  static int _takeTabAfterThemeChange() {
+    final tab = _tabAfterThemeChange ?? 0;
+    _tabAfterThemeChange = null;
+    return tab;
+  }
   List<Map<String, dynamic>> _pets = const [];
   bool _petsLoading = true;
   String? _petsError;
@@ -359,6 +371,7 @@ class _CitizenHomeState extends State<CitizenHome> {
               Expanded(
                 child: _ActionCard(
                   color: _yellow,
+                  iconColor: _yellowIcon,
                   icon: Icons.photo_camera_outlined,
                   label: 'Encontré una mascota',
                   onTap: _openSighting,
@@ -368,6 +381,7 @@ class _CitizenHomeState extends State<CitizenHome> {
               Expanded(
                 child: _ActionCard(
                   color: _mint,
+                  iconColor: _mintIcon,
                   icon: Icons.add_rounded,
                   label: 'Registrar mascota',
                   onTap: _openPetRegistration,
@@ -673,7 +687,7 @@ BoxDecoration _cardDecoration({
 BoxDecoration _profileSurface({Color color = petSurface}) => BoxDecoration(
   color: color,
   borderRadius: BorderRadius.circular(20),
-  border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF3B2F27)),
+  border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF35302B)),
 );
 
 class _BellButton extends StatelessWidget {
@@ -773,19 +787,25 @@ class _LostPetCard extends StatelessWidget {
           child: Ink(
             padding: const EdgeInsets.all(18),
             decoration: BoxDecoration(
-              gradient: const LinearGradient(
+              // De noche, un rosa más profundo y sin sombra: el neón y la
+              // sombra rosada se veían sucios sobre el fondo oscuro.
+              gradient: LinearGradient(
                 begin: Alignment.topLeft,
                 end: Alignment.bottomRight,
-                colors: [Color(0xFFFF7BA4), _pink],
+                colors: PetTone.dark
+                    ? const [Color(0xFFC9466F), Color(0xFFA8335A)]
+                    : const [Color(0xFFFF7BA4), _pink],
               ),
               borderRadius: BorderRadius.circular(26),
-              boxShadow: const [
-                BoxShadow(
-                  color: Color(0x33D93A6E),
-                  blurRadius: 18,
-                  offset: Offset(0, 8),
-                ),
-              ],
+              boxShadow: PetTone.dark
+                  ? null
+                  : const [
+                      BoxShadow(
+                        color: Color(0x33D93A6E),
+                        blurRadius: 18,
+                        offset: Offset(0, 8),
+                      ),
+                    ],
             ),
             child: Row(
               children: [
@@ -793,13 +813,15 @@ class _LostPetCard extends StatelessWidget {
                   width: 58,
                   height: 58,
                   decoration: BoxDecoration(
-                    color: petSurface,
+                    color: PetTone.dark
+                        ? const Color(0x2EFFFFFF)
+                        : Colors.white,
                     borderRadius: BorderRadius.circular(18),
                   ),
-                  child: const Breathing(
+                  child: Breathing(
                     child: Icon(
                       Icons.warning_amber_rounded,
-                      color: _pinkDark,
+                      color: PetTone.dark ? Colors.white : _pinkDark,
                       size: 32,
                     ),
                   ),
@@ -838,11 +860,13 @@ class _LostPetCard extends StatelessWidget {
 class _ActionCard extends StatelessWidget {
   const _ActionCard({
     required this.color,
+    required this.iconColor,
     required this.icon,
     required this.label,
     required this.onTap,
   });
   final Color color;
+  final Color iconColor;
   final IconData icon;
   final String label;
   final VoidCallback onTap;
@@ -871,7 +895,7 @@ class _ActionCard extends StatelessWidget {
                   color: color,
                   borderRadius: BorderRadius.circular(15),
                 ),
-                child: Icon(icon, color: petInk, size: 26),
+                child: Icon(icon, color: iconColor, size: 26),
               ),
               const SizedBox(height: 14),
               Text(
@@ -1444,6 +1468,11 @@ class _ProfilePage extends StatefulWidget {
 }
 
 class _ProfilePageState extends State<_ProfilePage> {
+  /// Posición del perfil a recuperar cuando la app se recrea al cambiar de
+  /// tema, para que el interruptor siga bajo el dedo.
+  static double? _offsetAfterThemeChange;
+
+  final _scroll = ScrollController();
   bool _loggingOut = false;
   bool _loading = true;
   bool _locationBusy = false;
@@ -1457,7 +1486,38 @@ class _ProfilePageState extends State<_ProfilePage> {
   @override
   void initState() {
     super.initState();
+    _restoreOffsetAfterThemeChange();
     _load();
+  }
+
+  @override
+  void dispose() {
+    _scroll.dispose();
+    super.dispose();
+  }
+
+  /// Lleva el perfil a donde estaba antes de recrear la app por el cambio
+  /// de tema. Reintenta en cada frame mientras el contenido aún no es tan
+  /// alto como para alcanzar esa posición (los datos llegan de la API).
+  void _restoreOffsetAfterThemeChange([int attempt = 0]) {
+    final offset = _offsetAfterThemeChange;
+    if (offset == null || !mounted) return;
+    WidgetsBinding.instance.addPostFrameCallback((_) {
+      if (!mounted || _offsetAfterThemeChange == null) return;
+      if (!_scroll.hasClients) {
+        if (attempt < 60) _restoreOffsetAfterThemeChange(attempt + 1);
+        return;
+      }
+      final max = _scroll.position.maxScrollExtent;
+      if (max < offset && attempt < 60) {
+        _scroll.jumpTo(max);
+        _restoreOffsetAfterThemeChange(attempt + 1);
+        WidgetsBinding.instance.scheduleFrame();
+        return;
+      }
+      _offsetAfterThemeChange = null;
+      _scroll.jumpTo(offset.clamp(0, max));
+    });
   }
 
   Future<void> _load() async {
@@ -1787,6 +1847,7 @@ class _ProfilePageState extends State<_ProfilePage> {
       color: petOrange,
       onRefresh: _load,
       child: ListView(
+        controller: _scroll,
         physics: const AlwaysScrollableScrollPhysics(
           parent: BouncingScrollPhysics(),
         ),
@@ -2175,7 +2236,7 @@ class _LocationPreferencesCard extends StatelessWidget {
     decoration: BoxDecoration(
       color: petSurface,
       borderRadius: BorderRadius.circular(20),
-      border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF3B2F27)),
+      border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF35302B)),
     ),
     child: Column(
       children: [
@@ -2224,7 +2285,7 @@ class _LocationPreferencesCard extends StatelessWidget {
         if (enabled) ...[
           const Padding(
             padding: EdgeInsets.symmetric(vertical: 12),
-            child: Divider(height: 1, color: DualColor(0xFFEFE5E0, 0xFF3B2F27)),
+            child: Divider(height: 1, color: DualColor(0xFFEFE5E0, 0xFF35302B)),
           ),
           InkWell(
             onTap: busy ? null : onRefresh,
@@ -2377,7 +2438,7 @@ class _ThemeCard extends StatelessWidget {
       decoration: BoxDecoration(
         color: petSurface,
         borderRadius: BorderRadius.circular(20),
-        border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF3B2F27)),
+        border: Border.all(color: const DualColor(0xFFEFE5E0, 0xFF35302B)),
       ),
       child: Row(
         children: [
@@ -2426,7 +2487,14 @@ class _ThemeCard extends StatelessWidget {
           Switch(
             key: const Key('profile-theme-switch'),
             value: dark,
-            onChanged: (value) => PetTone.set(value),
+            onChanged: (value) {
+              // Al cambiar el tema se recrea la app; volvemos al perfil en
+              // la misma posición.
+              _CitizenHomeState._tabAfterThemeChange = 4;
+              _ProfilePageState._offsetAfterThemeChange =
+                  Scrollable.maybeOf(context)?.position.pixels;
+              PetTone.set(value);
+            },
           ),
         ],
       ),
@@ -2480,7 +2548,7 @@ class _ProfileSetting extends StatelessWidget {
           height: 1,
           indent: 58,
           endIndent: 18,
-          color: DualColor(0xFFEFE5E0, 0xFF3B2F27),
+          color: DualColor(0xFFEFE5E0, 0xFF35302B),
         ),
     ],
   );

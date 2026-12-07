@@ -744,164 +744,97 @@ class _PetDetailPageState extends State<PetDetailPage> {
     ),
   );
 
-  Widget _veterinaryAccess() => Column(
-    crossAxisAlignment: CrossAxisAlignment.stretch,
-    children: [
-      const Text(
-        'Veterinarias con acceso',
-        style: TextStyle(
-          color: petInk,
-          fontSize: 21,
-          fontWeight: FontWeight.w900,
-        ),
-      ),
-      const SizedBox(height: 6),
-      const Text(
-        'Tú decides qué clínica puede consultar y actualizar el expediente.',
-        style: TextStyle(color: accountMuted, height: 1.35),
-      ),
-      const SizedBox(height: 12),
-      Container(
-        padding: const EdgeInsets.all(16),
-        decoration: BoxDecoration(
-          color: _peach,
-          borderRadius: BorderRadius.circular(20),
-          border: Border.all(color: petOrange, width: 1.5),
-        ),
-        child: Row(
-          children: [
-            const Icon(Icons.key_rounded, color: petDarkOrange),
-            const SizedBox(width: 12),
-            Expanded(
-              child: Column(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  const Text(
-                    'Código privado para clínicas',
-                    style: TextStyle(
-                      color: petInk,
-                      fontWeight: FontWeight.w900,
-                    ),
-                  ),
-                  const SizedBox(height: 3),
-                  SelectableText(
-                    'CLIN-${_pet['codigo_vinculacion'] ?? ''}',
-                    style: const TextStyle(
-                      color: petDarkOrange,
-                      fontWeight: FontWeight.w900,
-                      letterSpacing: .7,
-                    ),
-                  ),
-                ],
-              ),
-            ),
-            IconButton(
-              tooltip: 'Copiar código',
-              onPressed: () async {
-                final code = 'CLIN-${_pet['codigo_vinculacion'] ?? ''}';
-                await Clipboard.setData(ClipboardData(text: code));
-                if (mounted) {
-                  showPetToast(
-                    context,
-                    'Código copiado.',
-                    type: PetToastType.success,
-                  );
-                }
-              },
-              icon: const Icon(Icons.copy_rounded, color: petDarkOrange),
-            ),
-          ],
-        ),
-      ),
-      if (_veterinarias.isNotEmpty) const SizedBox(height: 12),
-      for (final link in _veterinarias) ...[
-        Container(
-          padding: const EdgeInsets.all(16),
-          decoration: _box(),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.stretch,
-            children: [
-              Row(
-                children: [
-                  Container(
-                    width: 46,
-                    height: 46,
-                    decoration: BoxDecoration(
-                      color: link['estado'] == 'pendiente'
-                          ? _peach
-                          : const DualColor(0xFFDDF5EE, 0xFF1A332C),
-                      borderRadius: BorderRadius.circular(14),
-                    ),
-                    child: Icon(
-                      Icons.local_hospital_outlined,
-                      color: link['estado'] == 'pendiente'
-                          ? petDarkOrange
-                          : _mintDark,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          '${link['organizacion']}',
-                          style: const TextStyle(
-                            color: petInk,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        Text(
-                          link['estado'] == 'pendiente'
-                              ? 'Solicita acceso al expediente'
-                              : 'Acceso autorizado',
-                          style: const TextStyle(color: accountMuted),
-                        ),
-                      ],
-                    ),
-                  ),
-                ],
-              ),
-              if (link['estado'] == 'pendiente') ...[
-                const SizedBox(height: 14),
-                Row(
-                  children: [
-                    Expanded(
-                      child: OutlinedButton(
-                        onPressed: () =>
-                            _answerVeterinaryAccess(link, 'rechazar'),
-                        child: const Text('Rechazar'),
-                      ),
-                    ),
-                    const SizedBox(width: 10),
-                    Expanded(
-                      child: FilledButton(
-                        onPressed: () =>
-                            _answerVeterinaryAccess(link, 'aprobar'),
-                        child: const Text('Autorizar'),
-                      ),
-                    ),
-                  ],
-                ),
-              ] else ...[
-                const SizedBox(height: 8),
-                Align(
-                  alignment: Alignment.centerLeft,
-                  child: TextButton.icon(
-                    onPressed: () => _revokeVeterinaryAccess(link),
-                    icon: const Icon(Icons.link_off_rounded, size: 18),
-                    label: const Text('Quitar acceso'),
-                  ),
-                ),
-              ],
-            ],
+  String get _clinicCode => 'CLIN-${_pet['codigo_vinculacion'] ?? ''}';
+
+  Future<void> _copyClinicCode() async {
+    HapticFeedback.selectionClick();
+    await Clipboard.setData(ClipboardData(text: _clinicCode));
+    if (mounted) {
+      showPetToast(context, 'Código copiado.', type: PetToastType.success);
+    }
+  }
+
+  Future<void> _showClinicCode() => showModalBottomSheet<void>(
+    context: context,
+    isScrollControlled: true,
+    useSafeArea: true,
+    backgroundColor: Colors.transparent,
+    builder: (_) => _ClinicCodeSheet(
+      petName: '${_pet['nombre'] ?? 'tu mascota'}',
+      code: '${_pet['codigo_vinculacion'] ?? ''}',
+      onCopy: _copyClinicCode,
+    ),
+  );
+
+  Widget _veterinaryAccess() {
+    final pending = _veterinarias
+        .where((link) => link['estado'] == 'pendiente')
+        .toList();
+    final active = _veterinarias
+        .where((link) => link['estado'] != 'pendiente')
+        .toList();
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.stretch,
+      children: [
+        const Text(
+          'Acceso veterinario',
+          style: TextStyle(
+            color: petInk,
+            fontSize: 21,
+            fontWeight: FontWeight.w900,
           ),
         ),
-        const SizedBox(height: 10),
+        const SizedBox(height: 6),
+        const Text(
+          'Solo las clínicas que autorices pueden ver y actualizar su expediente.',
+          style: TextStyle(color: accountMuted, height: 1.35),
+        ),
+        const SizedBox(height: 14),
+        for (final link in pending) ...[
+          _AccessRequestCard(
+            link: link,
+            onApprove: () => _answerVeterinaryAccess(link, 'aprobar'),
+            onReject: () => _answerVeterinaryAccess(link, 'rechazar'),
+          ),
+          const SizedBox(height: 12),
+        ],
+        _ClinicPass(
+          code: '${_pet['codigo_vinculacion'] ?? ''}',
+          onCopy: _copyClinicCode,
+          onExpand: _showClinicCode,
+        ),
+        if (active.isNotEmpty) ...[
+          const SizedBox(height: 18),
+          Text(
+            active.length == 1
+                ? '1 clínica con acceso'
+                : '${active.length} clínicas con acceso',
+            style: const TextStyle(
+              color: accountMuted,
+              fontSize: 13,
+              fontWeight: FontWeight.w800,
+            ),
+          ),
+          const SizedBox(height: 8),
+          Container(
+            decoration: _box(),
+            child: Column(
+              children: [
+                for (var i = 0; i < active.length; i++) ...[
+                  if (i > 0)
+                    const Divider(height: 1, indent: 16, endIndent: 16),
+                  _ActiveClinicRow(
+                    link: active[i],
+                    onRevoke: () => _revokeVeterinaryAccess(active[i]),
+                  ),
+                ],
+              ],
+            ),
+          ),
+        ],
       ],
-    ],
-  );
+    );
+  }
 
   Widget _clinical() {
     final items = _history
@@ -2272,6 +2205,427 @@ class _Fact extends StatelessWidget {
       ],
     ),
   );
+}
+
+/// Pase que la persona muestra en recepción. Va en colores invertidos para
+/// distinguirse del resto de la ficha y leerse como una credencial.
+class _ClinicPass extends StatelessWidget {
+  const _ClinicPass({
+    required this.code,
+    required this.onCopy,
+    required this.onExpand,
+  });
+
+  final String code;
+  final VoidCallback onCopy;
+  final VoidCallback onExpand;
+
+  @override
+  Widget build(BuildContext context) {
+    const paper = petCream;
+    final faded = petCream.withValues(alpha: .62);
+    return Material(
+      color: petInk,
+      borderRadius: BorderRadius.circular(22),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: onExpand,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(20, 16, 8, 18),
+          child: Column(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Row(
+                children: [
+                  Text(
+                    'PASE CLÍNICO',
+                    style: TextStyle(
+                      color: faded,
+                      fontSize: 11.5,
+                      fontWeight: FontWeight.w800,
+                      letterSpacing: 1.6,
+                    ),
+                  ),
+                  const Spacer(),
+                  IconButton(
+                    tooltip: 'Copiar código',
+                    onPressed: onCopy,
+                    visualDensity: VisualDensity.compact,
+                    icon: Icon(Icons.copy_rounded, color: faded, size: 20),
+                  ),
+                ],
+              ),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: FittedBox(
+                  fit: BoxFit.scaleDown,
+                  alignment: Alignment.centerLeft,
+                  child: Text.rich(
+                    TextSpan(
+                      children: [
+                        TextSpan(
+                          text: 'CLIN  ',
+                          style: TextStyle(color: faded, fontSize: 15),
+                        ),
+                        TextSpan(text: _groupCode(code)),
+                      ],
+                    ),
+                    style: const TextStyle(
+                      color: paper,
+                      fontFamily: 'monospace',
+                      fontSize: 24,
+                      fontWeight: FontWeight.w700,
+                      letterSpacing: 1.2,
+                    ),
+                  ),
+                ),
+              ),
+              const SizedBox(height: 14),
+              Padding(
+                padding: const EdgeInsets.only(right: 12),
+                child: _Perforation(color: petCream.withValues(alpha: .22)),
+              ),
+              const SizedBox(height: 12),
+              Row(
+                children: [
+                  Expanded(
+                    child: Text(
+                      'Muéstralo en recepción. Cuando la clínica lo ingrese, '
+                      'la solicitud aparecerá aquí para que la apruebes.',
+                      style: TextStyle(color: faded, fontSize: 13, height: 1.35),
+                    ),
+                  ),
+                  const SizedBox(width: 6),
+                  Icon(Icons.open_in_full_rounded, color: faded, size: 20),
+                  const SizedBox(width: 12),
+                ],
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Línea punteada tipo boleto entre el código y las instrucciones.
+class _Perforation extends StatelessWidget {
+  const _Perforation({required this.color});
+  final Color color;
+
+  @override
+  Widget build(BuildContext context) => LayoutBuilder(
+    builder: (_, constraints) {
+      final count = (constraints.maxWidth / 9).floor();
+      return Row(
+        mainAxisAlignment: MainAxisAlignment.spaceBetween,
+        children: [
+          for (var i = 0; i < count; i++)
+            Container(
+              width: 4,
+              height: 2,
+              decoration: BoxDecoration(
+                color: color,
+                borderRadius: BorderRadius.circular(1),
+              ),
+            ),
+        ],
+      );
+    },
+  );
+}
+
+/// Solicitud que llega mientras la persona está en la clínica: debe
+/// resaltar sobre todo lo demás y decir quién la pide y cuándo.
+class _AccessRequestCard extends StatelessWidget {
+  const _AccessRequestCard({
+    required this.link,
+    required this.onApprove,
+    required this.onReject,
+  });
+
+  final Map<String, dynamic> link;
+  final VoidCallback onApprove;
+  final VoidCallback onReject;
+
+  @override
+  Widget build(BuildContext context) {
+    final address = '${link['direccion'] ?? ''}'.trim();
+    final since = _since(link['fecha_solicitud']);
+    return Container(
+      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      decoration: BoxDecoration(
+        color: petSurface,
+        borderRadius: BorderRadius.circular(20),
+        border: Border.all(color: petOrange, width: 2),
+      ),
+      child: Column(
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Row(
+            children: [
+              const PulseDot(color: petOrange),
+              const SizedBox(width: 8),
+              const Text(
+                'Solicitud de acceso',
+                style: TextStyle(
+                  color: petDarkOrange,
+                  fontSize: 13,
+                  fontWeight: FontWeight.w800,
+                ),
+              ),
+              const Spacer(),
+              if (since != null)
+                Text(
+                  since,
+                  style: const TextStyle(color: accountMuted, fontSize: 12.5),
+                ),
+            ],
+          ),
+          const SizedBox(height: 10),
+          Text(
+            '${link['organizacion']}',
+            style: const TextStyle(
+              color: petInk,
+              fontSize: 18,
+              fontWeight: FontWeight.w900,
+            ),
+          ),
+          if (address.isNotEmpty) ...[
+            const SizedBox(height: 3),
+            Text(
+              address,
+              maxLines: 2,
+              overflow: TextOverflow.ellipsis,
+              style: const TextStyle(color: accountMuted, fontSize: 13.5),
+            ),
+          ],
+          const SizedBox(height: 10),
+          const Text(
+            'Podrá ver su historial y registrar vacunas o consultas. '
+            'Puedes quitarle el acceso cuando quieras.',
+            style: TextStyle(color: accountMuted, fontSize: 13, height: 1.35),
+          ),
+          const SizedBox(height: 14),
+          Row(
+            children: [
+              Expanded(
+                child: OutlinedButton(
+                  onPressed: onReject,
+                  child: const Text('Rechazar'),
+                ),
+              ),
+              const SizedBox(width: 10),
+              Expanded(
+                flex: 2,
+                child: FilledButton(
+                  onPressed: onApprove,
+                  child: const Text('Autorizar acceso'),
+                ),
+              ),
+            ],
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+class _ActiveClinicRow extends StatelessWidget {
+  const _ActiveClinicRow({required this.link, required this.onRevoke});
+
+  final Map<String, dynamic> link;
+  final VoidCallback onRevoke;
+
+  @override
+  Widget build(BuildContext context) {
+    final approved = DateTime.tryParse('${link['fecha_respuesta']}');
+    return Padding(
+      padding: const EdgeInsets.fromLTRB(16, 12, 6, 12),
+      child: Row(
+        children: [
+          Container(
+            width: 40,
+            height: 40,
+            decoration: BoxDecoration(
+              color: const DualColor(0xFFDDF5EE, 0xFF1A2E28),
+              borderRadius: BorderRadius.circular(12),
+            ),
+            child: const Icon(
+              Icons.local_hospital_outlined,
+              color: _mintDark,
+              size: 21,
+            ),
+          ),
+          const SizedBox(width: 12),
+          Expanded(
+            child: Column(
+              crossAxisAlignment: CrossAxisAlignment.start,
+              children: [
+                Text(
+                  '${link['organizacion']}',
+                  style: const TextStyle(
+                    color: petInk,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w800,
+                  ),
+                ),
+                const SizedBox(height: 2),
+                Text(
+                  approved == null
+                      ? 'Con acceso'
+                      : 'Con acceso desde ${_date(approved.toLocal())}',
+                  style: const TextStyle(color: accountMuted, fontSize: 12.5),
+                ),
+              ],
+            ),
+          ),
+          IconButton(
+            tooltip: 'Quitar acceso',
+            onPressed: onRevoke,
+            icon: const Icon(Icons.link_off_rounded, color: accountMuted),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// El código a pantalla completa, para mostrarlo o dictarlo en recepción.
+class _ClinicCodeSheet extends StatelessWidget {
+  const _ClinicCodeSheet({
+    required this.petName,
+    required this.code,
+    required this.onCopy,
+  });
+
+  final String petName;
+  final String code;
+  final VoidCallback onCopy;
+
+  @override
+  Widget build(BuildContext context) {
+    final groups = _groupCode(code).split(' ');
+    final half = (groups.length / 2).ceil();
+    return Container(
+      padding: EdgeInsets.fromLTRB(
+        24,
+        12,
+        24,
+        24 + petSheetBottomInset(context),
+      ),
+      decoration: const BoxDecoration(
+        color: petCream,
+        borderRadius: BorderRadius.vertical(top: Radius.circular(30)),
+      ),
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        crossAxisAlignment: CrossAxisAlignment.stretch,
+        children: [
+          Center(
+            child: Container(
+              width: 46,
+              height: 5,
+              decoration: BoxDecoration(
+                color: accountBorder,
+                borderRadius: BorderRadius.circular(99),
+              ),
+            ),
+          ),
+          const SizedBox(height: 22),
+          Text(
+            'Pase clínico de $petName',
+            textAlign: TextAlign.center,
+            style: const TextStyle(
+              color: accountMuted,
+              fontSize: 14,
+              fontWeight: FontWeight.w700,
+            ),
+          ),
+          const SizedBox(height: 18),
+          Container(
+            padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
+            decoration: BoxDecoration(
+              color: petInk,
+              borderRadius: BorderRadius.circular(24),
+            ),
+            child: Column(
+              children: [
+                Text(
+                  'CLIN',
+                  style: TextStyle(
+                    color: petCream.withValues(alpha: .62),
+                    fontFamily: 'monospace',
+                    fontSize: 18,
+                    fontWeight: FontWeight.w700,
+                    letterSpacing: 4,
+                  ),
+                ),
+                const SizedBox(height: 8),
+                for (final line in [
+                  groups.take(half).join(' '),
+                  groups.skip(half).join(' '),
+                ])
+                  if (line.isNotEmpty)
+                    FittedBox(
+                      fit: BoxFit.scaleDown,
+                      child: Text(
+                        line,
+                        style: const TextStyle(
+                          color: petCream,
+                          fontFamily: 'monospace',
+                          fontSize: 38,
+                          height: 1.25,
+                          fontWeight: FontWeight.w700,
+                          letterSpacing: 3,
+                        ),
+                      ),
+                    ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 16),
+          const Text(
+            'Pueden escribirlo con o sin guiones y en minúsculas. '
+            'Después aprueba la solicitud desde la ficha.',
+            textAlign: TextAlign.center,
+            style: TextStyle(color: accountMuted, height: 1.4),
+          ),
+          const SizedBox(height: 20),
+          FilledButton.icon(
+            onPressed: onCopy,
+            icon: const Icon(Icons.copy_rounded, size: 19),
+            label: const Text('Copiar código'),
+          ),
+          const SizedBox(height: 6),
+          TextButton(
+            onPressed: () => Navigator.pop(context),
+            child: const Text('Listo'),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
+/// "C98CAADB1FF3EE7C" -> "C98C AADB 1FF3 EE7C": más fácil de dictar.
+String _groupCode(String code) {
+  final clean = code.replaceAll(RegExp(r'\s'), '').toUpperCase();
+  final parts = <String>[];
+  for (var i = 0; i < clean.length; i += 4) {
+    parts.add(clean.substring(i, i + 4 > clean.length ? clean.length : i + 4));
+  }
+  return parts.join(' ');
+}
+
+String? _since(Object? value) {
+  final date = DateTime.tryParse('$value');
+  if (date == null) return null;
+  final diff = DateTime.now().difference(date.toLocal());
+  if (diff.inMinutes < 1) return 'Ahora';
+  if (diff.inMinutes < 60) return 'Hace ${diff.inMinutes} min';
+  if (diff.inHours < 24) return 'Hace ${diff.inHours} h';
+  return _date(date.toLocal());
 }
 
 class _ClinicalCard extends StatelessWidget {

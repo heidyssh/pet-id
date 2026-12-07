@@ -9,7 +9,7 @@ import 'welcome.dart';
 /// Sistema visual compartido de PetID. Conserva la paleta cálida y amable,
 /// pero evita que cada pantalla invente sus propios radios, bordes y botones.
 ThemeData petIdTheme() {
-  const surfaceEdge = DualColor(0xFFEFE5E0, 0xFF3B2F27);
+  const surfaceEdge = DualColor(0xFFEFE5E0, 0xFF35302B);
   final colors = ColorScheme.fromSeed(
     seedColor: petOrange,
     brightness: PetTone.dark ? Brightness.dark : Brightness.light,
@@ -102,7 +102,7 @@ ThemeData petIdTheme() {
       ),
     ),
     cardTheme: CardThemeData(
-      color: Colors.white,
+      color: petSurface,
       elevation: 0,
       margin: EdgeInsets.zero,
       shape: RoundedRectangleBorder(

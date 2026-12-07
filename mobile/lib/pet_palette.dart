@@ -2,7 +2,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter_secure_storage/flutter_secure_storage.dart';
 
 /// Tema actual de la app. Se lee antes de pintar cualquier pantalla y, al
-/// cambiarlo, actualiza la paleta sin reemplazar la navegaciÃ³n existente.
+/// cambiarlo, actualiza la paleta sin reemplazar la navegación existente.
 class PetTone {
   PetTone._();
 
@@ -63,7 +63,7 @@ class DualColor extends Color {
 }
 
 /// Superficie de tarjetas y campos: blanco de día, café oscuro de noche.
-const petSurface = DualColor(0xFFFFFFFF, 0xFF251F1B);
+const petSurface = DualColor(0xFFFFFFFF, 0xFF201D1A);
 
 /// Naranja de los botones con texto blanco; no cambia con el tema.
 const petButtonOrange = Color(0xFFAE4B04);

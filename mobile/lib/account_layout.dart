@@ -8,7 +8,7 @@ import 'package:flutter/services.dart';
 import 'motion.dart';
 import 'welcome.dart';
 
-const accountBorder = DualColor(0xFFFDE1D1, 0xFF3B2F27);
+const accountBorder = DualColor(0xFFFDE1D1, 0xFF35302B);
 const accountMuted = DualColor(0xFF5D686C, 0xFFB9ADA5);
 
 /// Espacio que debe reservar un panel inferior para no quedar detrás del

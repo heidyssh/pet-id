@@ -59,6 +59,11 @@ class _PetIdAppState extends State<PetIdApp> {
                 ? SystemUiOverlayStyle.light
                 : SystemUiOverlayStyle.dark,
             child: MaterialApp(
+              // La clave es obligatoria: los colores DualColor son `const` y
+              // Flutter no vuelve a pintar widgets idénticos. Sin recrear el
+              // árbol quedan mezclados tonos claros y oscuros. La pestaña
+              // activa se recupera en CitizenHome (_tabAfterThemeChange).
+              key: ValueKey(dark),
               title: 'PetID',
               debugShowCheckedModeBanner: false,
               theme: petIdTheme(),
@@ -145,7 +150,7 @@ class _PetIdBootLoader extends StatelessWidget {
                 child: LinearProgressIndicator(
                   minHeight: 5,
                   color: petOrange,
-                  backgroundColor: DualColor(0xFFFDE1D1, 0xFF3B2F27),
+                  backgroundColor: DualColor(0xFFFDE1D1, 0xFF35302B),
                 ),
               ),
             ),

@@ -32,7 +32,9 @@ void main() {
           create: (_) => Session(api),
           child: ValueListenableBuilder<bool>(
             valueListenable: PetTone.notifier,
-            builder: (_, _, _) => MaterialApp(
+            // Igual que main.dart: la app se recrea al cambiar de tema.
+            builder: (_, dark, _) => MaterialApp(
+              key: ValueKey(dark),
               theme: petIdTheme(),
               home: const CitizenHome(name: 'Ana Pérez'),
             ),

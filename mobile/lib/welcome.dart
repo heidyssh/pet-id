@@ -10,11 +10,11 @@ import 'api.dart';
 import 'entry_forms.dart';
 import 'motion.dart';
 
-const petCream = DualColor(0xFFFCF7F2, 0xFF1B1613);
+const petCream = DualColor(0xFFFCF7F2, 0xFF151311);
 const petOrange = Color(0xFFFF8D42);
 const petDarkOrange = DualColor(0xFFAE4B04, 0xFFFFA766);
 const petInk = DualColor(0xFF293234, 0xFFF6EEE8);
-const _edge = DualColor(0xFFFDE1D1, 0xFF3B2F27);
+const _edge = DualColor(0xFFFDE1D1, 0xFF35302B);
 
 class WelcomeScreen extends StatelessWidget {
   const WelcomeScreen({super.key, this.restoreError});
@@ -260,7 +260,7 @@ class WelcomeScreen extends StatelessWidget {
             foregroundColor: petDarkOrange,
             backgroundColor: petSurface,
             side: BorderSide(
-              color: const DualColor(0xFFFDE1D1, 0xFF3B2F27),
+              color: const DualColor(0xFFFDE1D1, 0xFF35302B),
               width: 1.6 * scale,
             ),
             padding: EdgeInsets.symmetric(
@@ -334,7 +334,7 @@ class _HeroPanel extends StatelessWidget {
       child: Container(
         height: 250 * scale,
         decoration: BoxDecoration(
-          color: const DualColor(0xFFFFFEFE, 0xFF251F1B),
+          color: const DualColor(0xFFFFFEFE, 0xFF201D1A),
           borderRadius: BorderRadius.circular(27 * scale),
           border: Border.all(color: _edge, width: 2.4 * scale),
           boxShadow: const [
