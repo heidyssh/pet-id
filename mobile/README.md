@@ -3,26 +3,25 @@
 Aplicación de Flutter para los usuarios de PetID. El panel de administración se
 desarrolla aparte en `web/`.
 
-Desde la raíz del repositorio, abre dos terminales. En la primera, inicia el
-backend con PostgreSQL activo y las migraciones y semillas aplicadas.
+Para trabajar con la API local, abre dos terminales. En la primera, inicia el
+backend con PostgreSQL activo y las migraciones aplicadas.
 
 ```powershell
 cd backend
 pnpm dev
 ```
 
-En la segunda, con el emulador Android abierto:
+En la segunda, con un emulador o teléfono Android conectado:
 
 ```powershell
 cd mobile
 flutter pub get
-flutter run
+flutter run --dart-define=PETID_API_URL=http://127.0.0.1:3000/api
 ```
 
-En modo debug la app usa `http://127.0.0.1:3000/api`, que llega al backend
-mediante `adb reverse` (lo hace `.un-phone.ps1`).
-Si usas un teléfono Android conectado por USB o **Wireless debugging**,
-redirige el puerto del backend a ese dispositivo. Usa el ID de `flutter devices`:
+En modo debug, `http://127.0.0.1:3000/api` puede llegar al backend local
+mediante `adb reverse`. El script `run-phone.ps1` configura ese puente. También
+puedes hacerlo manualmente con el ID mostrado por `flutter devices`:
 
 ```powershell
 $petidDevice = 'ID_DEL_ANDROID'
@@ -31,6 +30,12 @@ flutter run -d $petidDevice --dart-define=PETID_API_URL=http://127.0.0.1:3000/ap
 ```
 
 Para compilar en modo release, configura `PETID_API_URL` con una URL HTTPS.
+Para probar directamente contra el backend desplegado no hace falta iniciar la
+API local:
+
+```powershell
+flutter run --dart-define=PETID_API_URL=https://pet-id-kbzf.onrender.com/api
+```
 
 ### Generar el APK sin ocupar espacio local
 
@@ -38,28 +43,23 @@ El workflow **Generar APK Android** compila la aplicación en GitHub y permite
 descargar solamente el APK. No requiere instalar Gradle ni generar la carpeta
 `build/` en la computadora.
 
-1. Conecta la computadora y el teléfono al mismo Wi-Fi.
-2. Ejecuta `ipconfig` y busca la dirección IPv4 de la computadora, por ejemplo
-   `192.168.1.20`.
-3. Inicia el backend con `pnpm dev` y permite Node.js en la red privada si
-   Windows muestra una solicitud del firewall.
-4. Sube los cambios a GitHub y abre **Actions > Generar APK Android > Run
+1. Sube los cambios a GitHub y abre **Actions > Generar APK Android > Run
    workflow**.
-5. En `api_url`, escribe `http://IP_DE_LA_COMPUTADORA:3000/api`; por ejemplo,
-   `http://192.168.1.20:3000/api`.
-6. Cuando termine, abre la ejecución, descarga el artefacto
+2. En `api_url`, escribe `https://pet-id-kbzf.onrender.com/api`.
+3. Cuando termine, abre la ejecución, descarga el artefacto
    `PetID-Android-N`, descomprímelo e instala `app-debug.apk` en el teléfono.
 
-El APK de desarrollo permite HTTP para comunicarse con el backend local. Solo
-funcionará mientras el backend esté encendido y ambos dispositivos puedan
-verse en la misma red. La versión de producción continúa exigiendo HTTPS.
+El APK generado usa Render y funciona sin que la computadora mantenga el
+backend encendido. La primera petición puede tardar mientras el servicio
+gratuito despierta.
 
 ### Acceso y registro
 
 Desde `backend/`, ejecuta `pnpm install` y `pnpm db:migrate` antes de iniciar
-la API. El registro de veterinaria o refugio crea una solicitud de organización
-pendiente de revisión. La ubicación es opcional y el sistema pide permiso en
-el teléfono únicamente si el usuario selecciona alertas por zona.
+la API. El registro de veterinaria o refugio se realiza desde la web, exige la
+ubicación de la organización y queda pendiente de revisión administrativa. La
+app pide permiso de ubicación únicamente cuando el ciudadano usa funciones de
+mapa o configura alertas por zona.
 
 Para verificar una cuenta o restablecer la contraseña, copia el enlace del
 correo y pégalo en el formulario correspondiente de PetID. Con

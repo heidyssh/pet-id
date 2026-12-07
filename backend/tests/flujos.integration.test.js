@@ -5,6 +5,8 @@ import { createServer } from 'node:http';
 import path from 'node:path';
 import sharp from 'sharp';
 
+import './test-env.js';
+
 import { app } from '../src/app.js';
 import { sequelize } from '../src/config/sequelize.js';
 import * as modelos from '../src/models/index.js';

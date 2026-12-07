@@ -1,161 +1,65 @@
-# 🐾 PetID – Sistema Inteligente de Identificación y Rescate de Mascotas
+# PetID
 
-PetID es una plataforma web y móvil diseñada para facilitar la identificación, localización y recuperación de mascotas extraviadas mediante reconocimiento fotográfico, geolocalización y alertas en tiempo real.
+PetID es una plataforma web y móvil para registrar mascotas, reportar extravíos y avistamientos, encontrar posibles coincidencias visuales, gestionar expedientes veterinarios y publicar animales en adopción.
 
-El sistema permite registrar mascotas, reportar extravíos y publicar avistamientos con o sin fotografía. Además, contempla un panel administrativo para veterinarias y refugios, historiales clínicos y gestión de adopciones.
+La web y la app móvil consumen la misma API y comparten usuarios, mascotas, organizaciones y notificaciones.
 
-## Tecnologías
+## Componentes
 
-| Componente | Tecnología |
-|---|---|
-| Backend | Node.js + Express.js |
-| Frontend web | React + Tailwind CSS |
-| Aplicación móvil | Flutter + Dart |
-| Base de datos | PostgreSQL + PostGIS |
-| Administrador de paquetes | pnpm / Flutter pub |
-| Comunicación | API REST + Socket.io |
-| Autenticación | JWT |
-| Herramientas | VS Code, Git, pgAdmin |
+| Componente | Uso principal | Tecnología |
+|---|---|---|
+| `backend/` | API, autenticación, permisos, tiempo real y persistencia | Node.js, Express, Sequelize, PostgreSQL/PostGIS y Socket.IO |
+| `web/` | Panel para administración, veterinarias y refugios | React, Vite, Tailwind CSS y MapLibre |
+| `mobile/` | Aplicación para ciudadanos | Flutter, MapLibre y almacenamiento seguro |
 
-## Estructura del proyecto
+## Perfiles y alcance
 
-```text
-pet-id/
-├── backend/           # API REST y lógica del servidor
-├── web/               # Panel administrativo React
-├── mobile/            # Aplicación móvil Flutter
-├── database/          # Scripts SQL y estructura de la BD
-├── docs/              # Diagramas y documentación
-├── .gitignore
-└── README.md
-```
+- **Ciudadano:** registra sus mascotas, reporta extravíos y avistamientos, recibe alertas, autoriza acceso veterinario y solicita adopciones desde la app.
+- **Veterinaria:** solicita acceso a una mascota mediante su código privado y administra el expediente únicamente después de la autorización del propietario.
+- **Refugio:** publica animales rescatados, actualiza su información y revisa solicitudes de adopción.
+- **Administrador:** verifica organizaciones, modera información y gestiona usuarios y roles.
 
-La aplicación móvil y la plataforma web consumirán la misma API REST y utilizarán una única base de datos.
+Las veterinarias y los refugios solicitan acceso desde la web. El panel se habilita cuando una cuenta administradora verifica la organización. Un rol no reemplaza las comprobaciones de membresía, organización o propiedad realizadas por el backend.
 
-## Requisitos previos
+## Requisitos
 
-Antes de comenzar, se deben instalar:
+- Node.js 22 LTS o superior.
+- pnpm 12 (el repositorio declara la versión esperada).
+- PostgreSQL con la extensión PostGIS.
+- Flutter 3.32.2 o una versión estable compatible.
+- Android SDK para ejecutar o compilar la app Android.
 
-- Node.js (versión LTS).
-- pnpm (versión compatible con Node.js).
-- PostgreSQL.
-- PostGIS.
-- pgAdmin 4.
-- Visual Studio Code.
-- Git.
-- Flutter SDK y sus herramientas de desarrollo (para la aplicación móvil).
+## Configuración local
 
-Verificar las instalaciones:
-
-```bash
-node -v
-npm -v
-pnpm -v
-git --version
-flutter doctor
-```
-
-El comando `flutter doctor` será necesario para quienes desarrollen o ejecuten la aplicación móvil.
-
-## Instalación y configuración
-
-### 1. Clonar el repositorio
-
-```bash
-git clone URL_DEL_REPOSITORIO
-cd pet-id
-```
-
-Reemplazar `URL_DEL_REPOSITORIO` por la URL correspondiente al proyecto.
-
-### 2. Instalar pnpm
-
-Si todavía no está instalado:
-
-```bash
-npm install -g pnpm
-```
-
-Verificar:
-
-```bash
-pnpm -v
-```
-
-### 3. Configurar el backend
-
-Desde la carpeta principal del proyecto:
+### Backend
 
 ```bash
 cd backend
 pnpm install
 ```
 
-Este comando instala automáticamente las dependencias registradas en `package.json`.
-
-**Dependencias iniciales:**
-
-| Dependencia | Función |
-|---|---|
-| express | Crear la API REST |
-| cors | Configurar solicitudes entre aplicaciones |
-| dotenv | Cargar variables de entorno |
-| pg | Conectar con PostgreSQL |
-| nodemon | Reiniciar el servidor durante el desarrollo |
-
-No es necesario instalar cada paquete manualmente si ya está registrado en `package.json`.
-
-### 4. Configurar PostgreSQL
-
-Crear una base de datos llamada:
-
-```sql
-CREATE DATABASE petid;
-```
-
-Posteriormente, conectarse a la base de datos `petid` y ejecutar:
-
-```sql
-CREATE EXTENSION IF NOT EXISTS postgis;
-```
-
-Los scripts para crear las tablas y relaciones estarán disponibles en la carpeta `database/` cuando finalice su implementación.
-
-### 5. Configurar variables de entorno
-
-Dentro de `backend/`, crear un archivo `.env` tomando como referencia `.env.example` cuando esté disponible.
-
-Variables previstas:
+Copia `backend/.env.example` como `backend/.env` y completa, como mínimo:
 
 ```env
+NODE_ENV=development
 PORT=3000
-
-DB_HOST=localhost
-DB_PORT=5432
-DB_NAME=petid
-DB_USER=postgres
-DB_PASSWORD=TU_CONTRASENA
-
-JWT_SECRET=TU_CLAVE_SECRETA
+DATABASE_URL=postgresql://usuario:contrasena@localhost:5432/petid
+JWT_SECRET=UNA_CLAVE_ALEATORIA_DE_32_CARACTERES_O_MAS
+FRONTEND_ORIGIN=http://localhost:5173
+IMAGE_STORAGE_PROVIDER=local
 ```
 
-Cada integrante debe colocar sus credenciales locales.
-
-**Importante:** nunca subir el archivo `.env` al repositorio ni compartir contraseñas o claves reales.
-
-### 6. Ejecutar el backend
-
-Una vez configurados los scripts del servidor en `backend/package.json`, el comando previsto será:
+Prepara la base de datos y levanta la API:
 
 ```bash
+pnpm db:migrate
+pnpm db:seed
 pnpm dev
 ```
 
-Actualmente está pendiente la configuración del servidor Express y su script de ejecución.
+La comprobación de disponibilidad queda en `http://localhost:3000/api/health`.
 
-### 7. Configurar el frontend web
-
-El panel de aliados (React + Vite + Tailwind CSS) está en `web/`. Con el backend encendido:
+### Web
 
 ```bash
 cd web
@@ -163,148 +67,135 @@ pnpm install
 pnpm dev
 ```
 
-Abre `http://localhost:5173`. La URL de la API se toma de `VITE_API_URL`
-(por defecto `http://localhost:3000/api`; ver `web/.env.example`). El backend debe tener
-`FRONTEND_ORIGIN=http://localhost:5173` para permitir las peticiones.
+La URL se abre normalmente en `http://localhost:5173`. Para usar otra API, crea `web/.env`:
 
-La web es la entrada única de PetID: todas las cuentas inician sesión y se registran ahí
-(al registrarse se elige ciudadano o veterinaria/refugio). Después del login, la administración y
-el personal de organizaciones verificadas entran al panel, las organizaciones pendientes ven el estado
-de su solicitud y los ciudadanos reciben la indicación de usar la app móvil. Para crear el primer
-administrador, registra la cuenta desde la app y luego, en `backend/`:
-
-```bash
-pnpm db:migrate
-pnpm admin:asignar correo@dominio.com
+```env
+VITE_API_URL=http://localhost:3000/api
 ```
 
-### 8. Configurar la aplicación móvil
+Para conectar la web local con el backend desplegado:
 
-Una vez creado el proyecto Flutter dentro de `mobile/`:
+```env
+VITE_API_URL=https://pet-id-kbzf.onrender.com/api
+```
+
+El origen de la web también debe estar incluido en `FRONTEND_ORIGIN` del backend.
+
+### Aplicación móvil
 
 ```bash
 cd mobile
 flutter pub get
-flutter run
+flutter run --dart-define=PETID_API_URL=http://127.0.0.1:3000/api
 ```
 
-Para ejecutar la aplicación será necesario tener configurado un dispositivo o emulador compatible.
+En un Android físico conectado a la computadora puede utilizarse `mobile/run-phone.ps1`, que configura `adb reverse`. Para probar contra Render no es necesario iniciar el backend local:
 
-## Funcionalidades del sistema
+```bash
+flutter run --dart-define=PETID_API_URL=https://pet-id-kbzf.onrender.com/api
+```
 
-### Aplicación móvil (Flutter)
+Las compilaciones que no sean de depuración exigen una URL HTTPS válida.
 
-- Registro e inicio de sesión.
-- Registro y gestión de mascotas.
-- Reporte de mascotas extraviadas.
-- Registro de avistamientos con o sin fotografía.
-- Reconocimiento fotográfico mediante detección y recorte automático (Smart Crop).
-- Búsqueda de posibles coincidencias.
-- Geolocalización y alertas de proximidad.
-- Carné digital de vacunación con consulta offline.
+## Despliegue en Render
 
-### Plataforma web (React)
+Configuración del servicio web:
 
-- Panel administrativo.
-- Gestión de veterinarias y refugios.
-- Consulta y moderación de reportes.
-- Administración de historiales clínicos y vacunas.
-- Gestión de publicaciones y solicitudes de adopción.
-- Estadísticas y visualización de zonas de extravío.
+- **Root Directory:** `backend`
+- **Build Command:** `pnpm install --frozen-lockfile`
+- **Start Command:** `pnpm db:migrate && pnpm start`
+- **Health Check Path:** `/api/health`
 
-### Backend (Node.js + Express)
+Las variables de `backend/.env.example` deben configurarse en **Environment**. No se debe copiar el archivo `.env` al repositorio ni escribir secretos en comandos, commits o logs.
 
-- API REST compartida.
-- Autenticación y autorización.
-- Gestión de usuarios y mascotas.
-- Registro de extravíos y avistamientos.
-- Integración del reconocimiento fotográfico.
-- Consultas geográficas mediante PostGIS.
-- Comunicación en tiempo real mediante Socket.io.
+Para generar datos de demostración en Render, consulta [backend/SEED_DEMO.md](backend/SEED_DEMO.md). Las cuentas demo y su contraseña deben retirarse antes de utilizar el entorno con usuarios reales.
 
-## Base de datos
+## Generar un APK desde GitHub
 
-Se utilizará PostgreSQL con la extensión PostGIS.
+1. Sube los cambios a la rama que deseas compilar.
+2. Abre **GitHub → Actions → Generar APK Android**.
+3. Selecciona **Run workflow**.
+4. En `api_url`, utiliza:
 
-El diseño inicial está organizado en 16 tablas relacionadas, considerando normalización, integridad referencial y rendimiento.
+   ```text
+   https://pet-id-kbzf.onrender.com/api
+   ```
 
-Entre las principales entidades se encuentran:
+5. Descarga el artefacto `PetID-Android-N` y extrae `app-debug.apk`.
 
-- Usuarios, roles y organizaciones.
-- Mascotas, especies, razas y fotografías.
-- Reportes de extravío y avistamientos.
-- Coincidencias fotográficas o descriptivas.
-- Historial clínico.
+El workflow ejecuta `flutter analyze` y todas las pruebas móviles antes de generar el APK.
+
+## Comandos de verificación
+
+### Backend
+
+Las pruebas integrales requieren una base PostgreSQL/PostGIS local configurada. El entorno de pruebas fuerza almacenamiento local y no contacta Cloudinary ni proveedores visuales externos.
+
+```bash
+cd backend
+pnpm test:models
+pnpm test:organization
+pnpm test:clients
+pnpm test:patients
+pnpm test:integration
+pnpm test:vision
+pnpm test:embedding
+pnpm audit --prod
+```
+
+La prueba visual de extremo a extremo es opcional porque depende del proveedor configurado:
+
+```bash
+pnpm test:visual:e2e
+```
+
+### Web
+
+```bash
+cd web
+pnpm build
+pnpm audit --prod
+```
+
+### Móvil
+
+```bash
+cd mobile
+flutter analyze
+flutter test --no-pub
+```
+
+## Controles de seguridad
+
+- Access tokens JWT de corta duración con emisor, audiencia y algoritmo verificados.
+- Refresh tokens aleatorios, rotados en cada uso, almacenados como hash y revocados al detectar reutilización.
+- La web conserva el access token en memoria y recibe el refresh token mediante cookie `HttpOnly`, `Secure` y restringida a las rutas de sesión.
+- La app guarda las credenciales de sesión con `flutter_secure_storage` y rechaza HTTP fuera de modo debug.
+- CORS usa una lista explícita de orígenes; las operaciones web con cookie validan también el origen.
+- Helmet, límites globales y específicos por ruta, cuerpo JSON limitado y validación estricta con Zod.
+- Autorización en el backend por propiedad, rol, membresía activa, tipo de organización y estado de verificación.
+- Imágenes limitadas a JPG, PNG o WebP y a 5 MB antes de procesarlas.
+- Android desactiva copias de seguridad de la aplicación.
+
+Los archivos `.env`, certificados, llaves, almacenes locales y configuraciones del dispositivo están excluidos por `.gitignore`. Si una clave se expone fuera del repositorio, debe rotarse de inmediato aunque posteriormente se elimine del archivo local.
+
+## Documentación adicional
+
+- [API del backend](docs/API_BACKEND.md)
+- [Integraciones externas](docs/INTEGRACIONES.md)
+- [Datos demo](backend/SEED_DEMO.md)
+- [Notas de la aplicación móvil](mobile/README.md)
+
+## Estado actual
+
+- Backend, web y móvil integrados sobre la misma API.
+- Autenticación con sesiones renovables y cierre remoto.
+- Flujos de mascotas, extravíos, avistamientos, coincidencias y alertas.
+- Consentimiento del propietario para expedientes veterinarios.
 - Publicaciones y solicitudes de adopción.
-
-El diagrama entidad-relación se conservará en `docs/` y los scripts SQL en `database/`.
-
-## Trabajo colaborativo
-
-PetID será desarrollado por dos integrantes mediante un repositorio compartido.
-
-### Recomendaciones
-
-1. Trabajar en ramas separadas para cada funcionalidad.
-2. Descargar los cambios recientes antes de comenzar.
-3. Realizar commits claros y descriptivos.
-4. No subir `node_modules/`, archivos `.env` ni información sensible.
-5. Mantener actualizados los archivos de dependencias y sus respectivos archivos de bloqueo.
-6. Actualizar este README cuando cambien las instrucciones de instalación o ejecución.
-
-### Comandos básicos de Git
-
-Obtener cambios recientes:
-
-```bash
-git pull
-```
-
-Crear una rama:
-
-```bash
-git switch -c nombre-rama
-```
-
-Guardar cambios:
-
-```bash
-git add .
-git commit -m "Descripcion de los cambios"
-```
-
-Publicar la rama:
-
-```bash
-git push -u origin nombre-rama
-```
-
-Antes de fusionar cambios a la rama principal, revisar que el proyecto continúe funcionando.
-
-## Estado del proyecto
-
-- [x] Análisis de requisitos.
-- [x] Diseño lógico inicial de la base de datos.
-- [x] Definición de tecnologías.
-- [x] Organización inicial de carpetas.
-- [x] Inicialización del backend con pnpm.
-- [x] Instalación de dependencias iniciales.
-- [ ] Configuración del servidor Express.
-- [ ] Implementación de la base de datos.
-- [ ] Conexión de PostgreSQL con Node.js.
-- [ ] Desarrollo de endpoints REST.
-- [ ] Configuración del frontend React.
-- [ ] Configuración de Flutter.
-- [ ] Integración del reconocimiento fotográfico.
-- [ ] Implementación de alertas y geolocalización.
-- [ ] Pruebas e integración final.
+- Panel por rol con mapas vectoriales y actualizaciones en tiempo real.
+- Pruebas de modelos, sesiones, organizaciones, pacientes, integración y flujos móviles.
 
 ---
 
-**Proyecto académico: PetID**
-
-Universidad Tecnológica Centroamericana (CEUTEC) – Sede La Ceiba
-
-Carrera: Ingeniería en Informática
-
-Asignatura: Desarrollo de Aplicaciones de Vanguardia
+Proyecto académico de Ingeniería en Informática, CEUTEC La Ceiba.
