@@ -59,11 +59,11 @@ const accounts = [
 const organizations = [
   {
     account: 'veterinary',
-    nombre: 'ClÃ­nica PetID Demo',
+    nombre: 'Clínica PetID Demo',
     tipo: 'veterinaria',
     telefono: '+50424401001',
-    direccion: 'Avenida San Isidro, La Ceiba, AtlÃ¡ntida',
-    referencia: 'OrganizaciÃ³n de prueba para el flujo clÃ­nico',
+    direccion: 'Avenida San Isidro, La Ceiba, Atlántida',
+    referencia: 'Organización de prueba para el flujo clínico',
     ubicacion: { type: 'Point', coordinates: [-86.7919, 15.7835] },
   },
   {
@@ -71,8 +71,8 @@ const organizations = [
     nombre: 'Refugio PetID Demo',
     tipo: 'refugio',
     telefono: '+50424401002',
-    direccion: 'Barrio El Centro, La Ceiba, AtlÃ¡ntida',
-    referencia: 'OrganizaciÃ³n de prueba para adopciones',
+    direccion: 'Barrio El Centro, La Ceiba, Atlántida',
+    referencia: 'Organización de prueba para adopciones',
     ubicacion: { type: 'Point', coordinates: [-86.7932, 15.7819] },
   },
 ];
@@ -88,7 +88,7 @@ function validatePassword() {
     && /[^\p{L}\p{N}\s]/u.test(password);
   if (!valid) {
     throw new Error(
-      `${PASSWORD_ENV} debe tener entre 12 y 72 bytes e incluir mayÃºscula, minÃºscula, nÃºmero y sÃ­mbolo.`,
+      `${PASSWORD_ENV} debe tener entre 12 y 72 bytes e incluir mayúscula, minúscula, número y símbolo.`,
     );
   }
   return password;
@@ -218,7 +218,7 @@ export async function seedDemo(password, transaction) {
     id_raza: null,
     nombre: 'Coco',
     sexo: 'macho',
-    color_principal: 'cafÃ©',
+    color_principal: 'café',
     tamano: 'mediano',
     senas_particulares: 'Mascota demo para probar el acceso veterinario',
     fecha_nacimiento: '2022-04-10',
@@ -246,13 +246,13 @@ export async function seedDemo(password, transaction) {
       id_organizacion: seededOrganizations.refugio.id_organizacion,
     },
     defaults: {
-      descripcion: 'Luna busca un hogar responsable. PublicaciÃ³n de prueba de PetID.',
+      descripcion: 'Luna busca un hogar responsable. Publicación de prueba de PetID.',
       estado: 'disponible',
     },
     transaction,
   });
   await publication.update({
-    descripcion: 'Luna busca un hogar responsable. PublicaciÃ³n de prueba de PetID.',
+    descripcion: 'Luna busca un hogar responsable. Publicación de prueba de PetID.',
     estado: 'disponible',
   }, { transaction });
 
@@ -275,8 +275,8 @@ async function runDemoSeed() {
 
     console.log('Datos demo creados o actualizados correctamente.');
     console.log('Cuentas:', accounts.map(({ correo }) => correo).join(', '));
-    console.log(`CÃ³digo clÃ­nico de Coco: CLIN-${result.citizenPet.codigo_vinculacion}`);
-    console.log('La contraseÃ±a se tomÃ³ de DEMO_SEED_PASSWORD y no se mostrarÃ¡ en los logs.');
+    console.log(`Código clínico de Coco: CLIN-${result.citizenPet.codigo_vinculacion}`);
+    console.log('La contraseña se tomó de DEMO_SEED_PASSWORD y no se mostrará en los logs.');
   } catch (error) {
     console.error('No se pudieron cargar los datos demo:', error.message);
     process.exitCode = 1;
