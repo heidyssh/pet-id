@@ -8,6 +8,7 @@ const router = Router();
 router.get('/publicaciones', controlador.listarPublicaciones);
 router.get('/publicaciones/:idPublicacion', controlador.detalle);
 router.post('/publicaciones', verificarToken, validar(esquema.crearPublicacionSchema), controlador.crearPublicacion);
+router.patch('/publicaciones/:idPublicacion', verificarToken, validar(esquema.editarPublicacionSchema), controlador.editar);
 router.patch('/publicaciones/:idPublicacion/cerrar', verificarToken, validar(esquema.cerrarPublicacionSchema), controlador.cerrar);
 router.post('/publicaciones/:idPublicacion/solicitudes', verificarToken, validar(esquema.crearSolicitudSchema), controlador.solicitar);
 router.get('/publicaciones/:idPublicacion/solicitudes', verificarToken, controlador.solicitudes);

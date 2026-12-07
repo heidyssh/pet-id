@@ -3,16 +3,17 @@ import Boton from './Boton.jsx';
 import Toast from './Toast.jsx';
 import { Huella, IconoAlerta } from './Iconos.jsx';
 import { api } from '../lib/api.js';
-import { hoyIso } from '../lib/formato.js';
+import { hoyIso, urlImagen } from '../lib/formato.js';
 import PasosFormulario, { NavegacionPasos } from './PasosFormulario.jsx';
 
 const campoBase =
-  'campo h-12 w-full px-4 text-base text-tinta outline-none placeholder:text-tenue focus:border-naranja';
+  'campo h-14 w-full px-4 text-base text-tinta outline-none placeholder:text-tenue focus:border-naranja';
+const etiquetaBase = 'mb-2 block text-[15px] font-bold';
 
 function Opciones({ etiqueta, opciones, valor, onCambio }) {
   return (
     <fieldset>
-      <legend className="mb-2 text-sm font-bold">{etiqueta}</legend>
+      <legend className={etiquetaBase}>{etiqueta}</legend>
       <div className="flex flex-wrap gap-2">
         {opciones.map((o) => (
           <button
@@ -20,7 +21,7 @@ function Opciones({ etiqueta, opciones, valor, onCambio }) {
             type="button"
             aria-pressed={valor === o.valor}
             onClick={() => onCambio(valor === o.valor ? null : o.valor)}
-            className={`rounded-2xl border-[3px] px-4 py-2 text-sm font-bold transition-all ${
+            className={`h-12 rounded-2xl border-[3px] px-5 text-[15px] font-bold transition-all ${
               valor === o.valor
                 ? 'border-naranja bg-naranja-suave text-naranja-oscuro'
                 : 'border-borde bg-superficie text-secundario hover:border-naranja/60'
@@ -34,27 +35,45 @@ function Opciones({ etiqueta, opciones, valor, onCambio }) {
   );
 }
 
-// Registra al animal rescatado (ficha + foto) y lo publica en adopción a nombre de la organización.
-export default function FormularioPublicar({ organizaciones, onPublicado }) {
+const texto = (v) => (v == null ? '' : String(v));
+
+// Registra al animal rescatado (ficha + foto) y lo publica en adopción a nombre
+// de la organización. Con `publicacion`, corrige una publicación existente.
+export default function FormularioPublicar({ organizaciones, publicacion = null, onPublicado }) {
+  const editando = Boolean(publicacion);
+  const original = useRef({
+    nombre: texto(publicacion?.nombre),
+    id_especie: texto(publicacion?.id_especie),
+    id_raza: texto(publicacion?.id_raza),
+    sexo: publicacion?.sexo ? publicacion.sexo.toLowerCase() : null,
+    tamano: publicacion?.tamano ?? null,
+    fecha_nacimiento: texto(publicacion?.fecha_nacimiento).slice(0, 10),
+    color_principal: texto(publicacion?.color_principal),
+    senas_particulares: texto(publicacion?.senas_particulares),
+    descripcion: texto(publicacion?.descripcion),
+  }).current;
   const [pasoActual, setPasoActual] = useState(0);
   const [especies, setEspecies] = useState([]);
   const [razas, setRazas] = useState([]);
-  const [idOrganizacion, setIdOrganizacion] = useState(String(organizaciones[0]?.id_organizacion ?? ''));
+  const [idOrganizacion, setIdOrganizacion] = useState(String(publicacion?.id_organizacion ?? organizaciones[0]?.id_organizacion ?? ''));
   const [foto, setFoto] = useState(null);
   const [vistaPrevia, setVistaPrevia] = useState(null);
-  const [nombre, setNombre] = useState('');
-  const [idEspecie, setIdEspecie] = useState('');
-  const [idRaza, setIdRaza] = useState('');
-  const [sexo, setSexo] = useState(null);
-  const [tamano, setTamano] = useState(null);
-  const [fechaNacimiento, setFechaNacimiento] = useState('');
-  const [color, setColor] = useState('');
-  const [senas, setSenas] = useState('');
-  const [descripcion, setDescripcion] = useState('');
+  const [nombre, setNombre] = useState(original.nombre);
+  const [idEspecie, setIdEspecie] = useState(original.id_especie);
+  const [idRaza, setIdRaza] = useState(original.id_raza);
+  const [sexo, setSexo] = useState(original.sexo);
+  const [tamano, setTamano] = useState(original.tamano);
+  const [fechaNacimiento, setFechaNacimiento] = useState(original.fecha_nacimiento);
+  const [color, setColor] = useState(original.color_principal);
+  const [senas, setSenas] = useState(original.senas_particulares);
+  const [descripcion, setDescripcion] = useState(original.descripcion);
   const [error, setError] = useState(null);
   const [paso, setPaso] = useState(null);
   const entradaFoto = useRef(null);
   const tituloPaso = useRef(null);
+  const fotoActual = editando ? urlImagen(publicacion.foto_url) : null;
+  // Las fotos pertenecen a quien registró la ficha.
+  const puedeCambiarFoto = !editando || Boolean(publicacion.propia);
 
   useEffect(() => {
     tituloPaso.current?.focus();
@@ -64,13 +83,12 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
     api('/catalogos/especies', { autenticado: false })
       .then(({ data }) => {
         setEspecies(data);
-        if (data[0]) setIdEspecie(String(data[0].id_especie));
+        if (data[0]) setIdEspecie((actual) => actual || String(data[0].id_especie));
       })
       .catch(() => setEspecies([]));
   }, []);
 
   useEffect(() => {
-    setIdRaza('');
     if (!idEspecie) return setRazas([]);
     api(`/catalogos/razas?id_especie=${idEspecie}`, { autenticado: false })
       .then(({ data }) => setRazas(data))
@@ -107,10 +125,50 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
     if (validarPaso(pasoActual)) setPasoActual((actual) => Math.min(actual + 1, 2));
   }
 
+  async function guardarCambios() {
+    const actual = {
+      nombre: nombre.trim(),
+      id_especie: idEspecie,
+      id_raza: idRaza,
+      sexo,
+      tamano,
+      fecha_nacimiento: fechaNacimiento,
+      color_principal: color.trim(),
+      senas_particulares: senas.trim(),
+      descripcion: descripcion.trim(),
+    };
+    const cambios = {};
+    for (const [campo, valor] of Object.entries(actual)) {
+      if (valor === (typeof original[campo] === 'string' ? original[campo].trim() : original[campo])) continue;
+      if (campo === 'id_especie') cambios[campo] = Number(valor);
+      else if (['id_raza', 'fecha_nacimiento', 'senas_particulares'].includes(campo)) cambios[campo] = valor || null;
+      else cambios[campo] = valor;
+    }
+    if (!Object.keys(cambios).length && !foto) return onPublicado(null);
+    try {
+      if (Object.keys(cambios).length) {
+        setPaso('Guardando cambios…');
+        await api(`/adopciones/publicaciones/${publicacion.id_publicacion}`, { metodo: 'PATCH', cuerpo: cambios });
+      }
+      if (foto) {
+        setPaso('Subiendo la foto…');
+        const formulario = new FormData();
+        formulario.append('foto', foto);
+        formulario.append('es_principal', 'true');
+        await api(`/mascotas/${publicacion.id_mascota}/fotos`, { metodo: 'POST', cuerpo: formulario });
+      }
+      onPublicado(`Se actualizó la información de ${actual.nombre}`);
+    } catch (err) {
+      setError(err.message);
+      setPaso(null);
+    }
+  }
+
   async function publicar(e) {
     e.preventDefault();
     if (pasoActual < 2) return avanzar();
     if (![0, 1, 2].every(validarPaso)) return;
+    if (editando) return guardarCambios();
 
     let idMascota = null;
     try {
@@ -166,63 +224,85 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
       />
       <Toast mensaje={error} tipo="error" onCerrar={() => setError(null)} />
 
-      <section className="animate-aparecer" key={pasoActual}>
-      <h3 ref={tituloPaso} tabIndex="-1" className="mb-1 font-titulo text-xl font-extrabold outline-none">
+      <section className="animate-aparecer space-y-6" key={pasoActual}>
+      <div>
+      <h3 ref={tituloPaso} tabIndex="-1" className="mb-1 font-titulo text-2xl font-extrabold outline-none">
         {pasoActual === 0 ? 'Datos principales' : pasoActual === 1 ? 'Cómo es' : 'Ayúdanos a presentarlo'}
       </h3>
-      <p className="mb-5 text-sm text-secundario">
+      <p className="text-[15px] text-secundario">
         {pasoActual === 0 ? 'Agrega una foto e identifica al animal.' : pasoActual === 1 ? 'Completa los rasgos que ayudarán a reconocerlo.' : 'Cuenta lo necesario para encontrarle un hogar adecuado.'}
       </p>
+      </div>
 
       {pasoActual === 0 && <>
-      {organizaciones.length > 1 && (
+      {!editando && organizaciones.length > 1 && (
         <label className="block">
-          <span className="mb-2 block text-sm font-bold">Publica como</span>
+          <span className={etiquetaBase}>Publica como</span>
           <select value={idOrganizacion} onChange={(e) => setIdOrganizacion(e.target.value)} className={campoBase}>
             {organizaciones.map((o) => <option key={o.id_organizacion} value={o.id_organizacion}>{o.nombre}</option>)}
           </select>
         </label>
       )}
 
-      <div className="flex flex-wrap items-center gap-5">
+      <div className="flex flex-wrap items-start gap-6">
         <button
           type="button"
+          disabled={!puedeCambiarFoto}
           onClick={() => entradaFoto.current?.click()}
           onDragOver={(e) => e.preventDefault()}
           onDrop={(e) => {
             e.preventDefault();
-            elegirFoto(e.dataTransfer.files?.[0]);
+            if (puedeCambiarFoto) elegirFoto(e.dataTransfer.files?.[0]);
           }}
-          className="group relative grid size-32 shrink-0 place-items-center overflow-hidden rounded-2xl border-[3px] border-dashed border-naranja/60 bg-naranja-suave text-naranja-oscuro transition-colors hover:border-naranja"
+          className="group relative grid size-44 shrink-0 place-items-center overflow-hidden rounded-3xl border-[3px] border-dashed border-naranja/60 bg-naranja-suave text-naranja-oscuro transition-colors hover:border-naranja disabled:cursor-not-allowed disabled:hover:border-naranja/60 sm:size-52"
         >
-          {vistaPrevia ? (
-            <img src={vistaPrevia} alt="Vista previa" className="absolute inset-0 size-full object-cover" />
+          {vistaPrevia || fotoActual ? (
+            <>
+              <img src={vistaPrevia || fotoActual} alt="Foto del animal" className="absolute inset-0 size-full object-cover" />
+              {puedeCambiarFoto && (
+                <span className="absolute inset-x-3 bottom-3 rounded-xl bg-tinta-fija/70 px-3 py-1.5 text-sm font-bold text-white opacity-0 transition-opacity group-hover:opacity-100 group-focus-visible:opacity-100">
+                  Cambiar foto
+                </span>
+              )}
+            </>
           ) : (
-            <span className="flex flex-col items-center gap-1 text-sm font-bold">
-              <Huella className="size-8" />
-              Agregar foto
+            <span className="flex flex-col items-center gap-2 text-base font-bold">
+              <Huella className="size-10" />
+              {puedeCambiarFoto ? 'Agregar foto' : 'Sin foto'}
             </span>
           )}
         </button>
         <input ref={entradaFoto} type="file" accept="image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => elegirFoto(e.target.files?.[0])} />
-        <div className="min-w-[220px] flex-1 space-y-4">
+        <div className="min-w-[240px] flex-1 space-y-3">
           <label className="block">
-            <span className="mb-2 block text-sm font-bold">Nombre</span>
+            <span className={etiquetaBase}>Nombre</span>
             <input value={nombre} maxLength={100} onChange={(e) => setNombre(e.target.value)} placeholder="Ej.: Pelusa" className={campoBase} />
           </label>
-          <p className="text-xs text-secundario">Una buena foto ayuda mucho a que lo adopten. JPG, PNG o WebP, hasta 5 MB.</p>
+          <p className="text-sm leading-relaxed text-secundario">
+            {puedeCambiarFoto
+              ? 'Una buena foto ayuda mucho a que lo adopten. JPG, PNG o WebP, hasta 5 MB.'
+              : 'Solo la persona que registró la ficha puede cambiar la foto.'}
+          </p>
         </div>
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-sm font-bold">Especie</span>
-          <select value={idEspecie} onChange={(e) => setIdEspecie(e.target.value)} className={campoBase}>
+          <span className={etiquetaBase}>Especie</span>
+          <select
+            value={idEspecie}
+            onChange={(e) => {
+              // Una raza de otra especie ya no aplica.
+              setIdEspecie(e.target.value);
+              setIdRaza('');
+            }}
+            className={campoBase}
+          >
             {especies.map((e) => <option key={e.id_especie} value={e.id_especie}>{e.nombre}</option>)}
           </select>
         </label>
         <label className="block">
-          <span className="mb-2 block text-sm font-bold">Raza</span>
+          <span className={etiquetaBase}>Raza</span>
           <select value={idRaza} onChange={(e) => setIdRaza(e.target.value)} className={campoBase}>
             <option value="">Sin raza definida</option>
             {razas.map((r) => <option key={r.id_raza} value={r.id_raza}>{r.nombre}</option>)}
@@ -234,7 +314,7 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
       </>}
 
       {pasoActual === 1 && <>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-6 sm:grid-cols-2">
         <Opciones etiqueta="Sexo" valor={sexo} onCambio={setSexo} opciones={[{ valor: 'hembra', texto: 'Hembra' }, { valor: 'macho', texto: 'Macho' }]} />
         <Opciones
           etiqueta="Tamaño"
@@ -244,13 +324,13 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
         />
       </div>
 
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-5 sm:grid-cols-2">
         <label className="block">
-          <span className="mb-2 block text-sm font-bold">Color principal</span>
+          <span className={etiquetaBase}>Color principal</span>
           <input value={color} maxLength={50} onChange={(e) => setColor(e.target.value)} placeholder="Ej.: Canela" className={campoBase} />
         </label>
         <label className="block">
-          <span className="mb-2 block text-sm font-bold">
+          <span className={etiquetaBase}>
             Nacimiento <span className="font-semibold text-secundario">(aproximado, opcional)</span>
           </span>
           <input type="date" value={fechaNacimiento} max={hoyIso()} onChange={(e) => setFechaNacimiento(e.target.value)} className={campoBase} />
@@ -258,7 +338,7 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
       </div>
 
       <label className="block">
-        <span className="mb-2 block text-sm font-bold">Señas particulares <span className="font-semibold text-secundario">(opcional)</span></span>
+        <span className={etiquetaBase}>Señas particulares <span className="font-semibold text-secundario">(opcional)</span></span>
         <input value={senas} maxLength={2000} onChange={(e) => setSenas(e.target.value)} placeholder="Manchas, cicatrices, una oreja caída…" className={campoBase} />
       </label>
 
@@ -267,25 +347,25 @@ export default function FormularioPublicar({ organizaciones, onPublicado }) {
 
       {pasoActual === 2 && <>
       <label className="block">
-        <span className="mb-2 flex justify-between text-sm font-bold">
+        <span className="mb-2 flex justify-between text-[15px] font-bold">
           Sobre el animal <span className="font-semibold text-secundario">{descripcion.length}/5000</span>
         </span>
         <textarea
           value={descripcion}
           maxLength={5000}
-          rows={4}
+          rows={7}
           onChange={(e) => setDescripcion(e.target.value)}
           placeholder="Personalidad, cómo se lleva con niños u otras mascotas, qué tipo de hogar necesita…"
           className="campo w-full resize-y px-4 py-3 text-base outline-none placeholder:text-tenue focus:border-naranja"
         />
       </label>
 
-      <div className="flex flex-col gap-3 border-t-[3px] border-borde pt-5 sm:flex-row">
+      <div className="flex flex-col gap-3 border-t-[3px] border-borde pt-6 sm:flex-row">
         <button type="button" disabled={Boolean(paso)} onClick={() => { setError(null); setPasoActual(1); }} className="h-14 rounded-2xl border-[3px] border-borde bg-superficie px-5 font-extrabold text-secundario transition hover:border-naranja/60 hover:text-naranja-oscuro">
           Anterior
         </button>
         <Boton type="submit" cargando={Boolean(paso)} textoCargando={paso ?? 'Publicando…'} className="sm:flex-1">
-          Publicar en adopción
+          {editando ? 'Guardar cambios' : 'Publicar en adopción'}
         </Boton>
       </div>
       </>}

@@ -335,6 +335,7 @@ export async function adopcionesPanel(usuario) {
     `SELECT p.id_publicacion, p.id_organizacion, p.descripcion, p.fecha_publicacion, p.estado,
             o.nombre AS organizacion,
             m.id_mascota, m.nombre, m.sexo, m.tamano, m.color_principal, m.fecha_nacimiento,
+            m.senas_particulares, m.id_especie, m.id_raza, (m.id_dueno = :yo) AS propia,
             e.nombre AS especie, ra.nombre AS raza,
             ${FOTO_PRINCIPAL_SQL} AS foto_url,
             EXISTS (SELECT 1 FROM historial_clinico h WHERE h.id_mascota = m.id_mascota AND h.tipo_registro = 'vacuna') AS vacunada,
@@ -350,7 +351,7 @@ export async function adopcionesPanel(usuario) {
      ${filtro}
      ORDER BY (p.estado = 'disponible') DESC, p.fecha_publicacion DESC
      LIMIT 200`,
-    { ids }
+    { ids, yo: usuario.id_usuario }
   );
 
   const solicitudes = await consultar(

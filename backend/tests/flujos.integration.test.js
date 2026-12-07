@@ -20,7 +20,7 @@ import {
   crearRegistroClinico, crearRegistroClinicoPropio, historialDeMascota,
 } from '../src/services/historial.service.js';
 import {
-  crearPublicacion, listarPublicaciones, solicitarAdopcion, revisarSolicitud,
+  crearPublicacion, editarPublicacion, listarPublicaciones, solicitarAdopcion, revisarSolicitud,
 } from '../src/services/adopcion.service.js';
 import {
   actualizarUbicacionAlertas, obtenerUbicacionAlertas,
@@ -250,6 +250,7 @@ try {
     ubicacion: { latitud: 15.7835, longitud: -86.7918 },
   }, usuarios[0].id_usuario);
   await verificarOrganizacion(String(organizacion.id_organizacion), true);
+  await organizacion.reload();
   const rolVeterinario = await modelos.Rol.findOne({ where: { nombre: 'personal_veterinario' } });
   assert.ok(await modelos.UsuarioRol.findOne({
     where: { id_usuario: usuarios[0].id_usuario, id_rol: rolVeterinario.id_rol },
@@ -327,12 +328,29 @@ try {
   assert.ok((await listarPublicaciones()).some(
     (item) => String(item.id_publicacion) === String(publicacion.id_publicacion)
   ));
+  // Corregir la publicación: solo el personal del refugio, nunca otra persona.
+  await assert.rejects(
+    () => editarPublicacion(publicacion.id_publicacion, usuarios[1].id_usuario, { nombre: 'Intruso' }),
+    (error) => error.statusCode === 404
+  );
+  await editarPublicacion(publicacion.id_publicacion, usuarios[3].id_usuario, {
+    nombre: 'Nombre corregido',
+    color_principal: 'Atigrado',
+    descripcion: 'Descripción corregida desde el panel del refugio.',
+  });
+  assert.equal((await mascota.reload()).nombre, 'Nombre corregido');
+  assert.equal(mascota.color_principal, 'Atigrado');
+  assert.equal((await publicacion.reload()).descripcion, 'Descripción corregida desde el panel del refugio.');
   const solicitud = await solicitarAdopcion(publicacion.id_publicacion, usuarios[1].id_usuario, 'Solicitud de prueba');
   const otraSolicitud = await solicitarAdopcion(publicacion.id_publicacion, usuarios[2].id_usuario, 'Otra familia interesada');
   // Cualquier integrante activo del mismo refugio puede atender la solicitud,
   // no solamente quien registró la ficha del animal.
   await revisarSolicitud(solicitud.id_solicitud, usuarios[3].id_usuario, 'aprobada');
   assert.equal((await publicacion.reload()).estado, 'cerrada');
+  await assert.rejects(
+    () => editarPublicacion(publicacion.id_publicacion, usuarios[3].id_usuario, { nombre: 'Tarde' }),
+    (error) => error.statusCode === 409
+  );
   assert.equal((await otraSolicitud.reload()).estado, 'rechazada');
   assert.equal((await mascota.reload()).id_dueno, usuarios[1].id_usuario);
   assert.ok(await modelos.Notificacion.findOne({

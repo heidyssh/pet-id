@@ -5,7 +5,7 @@ import FormularioPublicar from '../components/FormularioPublicar.jsx';
 import { Huella, IconoAlerta, IconoCheck, IconoCorreo } from '../components/Iconos.jsx';
 import { api } from '../lib/api.js';
 import { usePanelEnVivo } from '../lib/realtime.js';
-import { edad, urlImagen } from '../lib/formato.js';
+import { edad, fechaCorta, textoSexo, urlImagen } from '../lib/formato.js';
 
 const FONDOS = ['bg-naranja-suave text-naranja-oscuro', 'bg-lila-suave text-lila-texto', 'bg-menta-suave text-menta-texto', 'bg-amarillo-suave text-amarillo-texto'];
 const TAMANO = { pequeno: 'Pequeño', mediano: 'Mediano', grande: 'Grande' };
@@ -74,6 +74,101 @@ function Tarjeta({ p, orden, onAbrir }) {
         {p.organizacion && <p className="mt-2 truncate text-xs text-secundario">{p.organizacion}</p>}
       </div>
     </button>
+  );
+}
+
+function Dato({ etiqueta, valor }) {
+  return (
+    <div className="rounded-2xl border border-borde bg-crema/60 px-4 py-3">
+      <dt className="text-sm font-semibold text-secundario">{etiqueta}</dt>
+      <dd className={`mt-0.5 text-base font-bold ${valor ? 'text-tinta' : 'font-semibold text-tenue'}`}>{valor || 'Sin dato'}</dd>
+    </div>
+  );
+}
+
+// Todo lo que se registró del animal. El personal del refugio puede corregirlo
+// mientras la publicación siga disponible; la administración solo consulta.
+function DetallePublicacion({ p, solicitudes, puedeGestionar, trabajando, onEditar, onRetirar, onVerPerfil }) {
+  const [fallo, setFallo] = useState(false);
+  const foto = urlImagen(p.foto_url);
+  const estado = estadoPublicacion(p);
+  const nacimiento = p.fecha_nacimiento
+    ? `${fechaCorta(p.fecha_nacimiento)}${edad(p.fecha_nacimiento) ? ` (${edad(p.fecha_nacimiento)})` : ''}`
+    : null;
+  const salud = [p.vacunada && 'Vacunado', p.desparasitada && 'Desparasitado'].filter(Boolean);
+  const editable = puedeGestionar && p.estado === 'disponible';
+
+  return (
+    <div className="space-y-7">
+      <div className="grid gap-6 sm:grid-cols-[220px_minmax(0,1fr)]">
+        <div className={`grid aspect-square place-items-center overflow-hidden rounded-3xl ${FONDOS[Number(p.id_mascota) % FONDOS.length]}`}>
+          {foto && !fallo ? (
+            <img src={foto} alt={`Foto de ${p.nombre}`} onError={() => setFallo(true)} className="size-full object-cover" />
+          ) : (
+            <Huella className="size-16 opacity-60" />
+          )}
+        </div>
+        <div className="flex min-w-0 flex-col gap-4">
+          <div className="flex flex-wrap items-center gap-2">
+            <span className={`rounded-full px-3 py-1 text-sm font-bold ${estado.clase}`}>{estado.texto}</span>
+            {salud.map((texto) => (
+              <span key={texto} className="rounded-full bg-menta-suave px-3 py-1 text-sm font-bold text-menta-texto">{texto}</span>
+            ))}
+          </div>
+          <div>
+            <h3 className="text-sm font-bold uppercase tracking-wide text-secundario">Sobre {p.nombre}</h3>
+            <p className="mt-2 whitespace-pre-line text-base leading-relaxed text-tinta">{p.descripcion}</p>
+          </div>
+        </div>
+      </div>
+
+      <dl className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+        <Dato etiqueta="Especie" valor={p.especie} />
+        <Dato etiqueta="Raza" valor={p.raza ?? (p.especie ? 'Sin raza definida' : null)} />
+        <Dato etiqueta="Sexo" valor={textoSexo(p.sexo)} />
+        <Dato etiqueta="Tamaño" valor={TAMANO[p.tamano]} />
+        <Dato etiqueta="Color principal" valor={p.color_principal} />
+        <Dato etiqueta="Nacimiento" valor={nacimiento} />
+        <div className="rounded-2xl border border-borde bg-crema/60 px-4 py-3 sm:col-span-2 lg:col-span-3">
+          <dt className="text-sm font-semibold text-secundario">Señas particulares</dt>
+          <dd className={`mt-0.5 whitespace-pre-line text-base ${p.senas_particulares ? 'font-bold text-tinta' : 'font-semibold text-tenue'}`}>
+            {p.senas_particulares || 'Sin señas registradas'}
+          </dd>
+        </div>
+      </dl>
+
+      <div>
+        <h3 className="text-base font-extrabold">Solicitudes pendientes</h3>
+        {solicitudes.length === 0 ? (
+          <p className="mt-1 text-secundario">Ninguna por ahora.</p>
+        ) : (
+          <ul className="mt-3 space-y-2">
+            {solicitudes.map((s) => (
+              <li key={s.id_solicitud} className="flex items-center justify-between gap-3 rounded-2xl bg-crema px-4 py-3">
+                <span className="font-bold">{s.nombre} {s.apellido}</span>
+                <button type="button" onClick={() => onVerPerfil(s)} className="enlace text-sm font-bold">Ver perfil</button>
+              </li>
+            ))}
+          </ul>
+        )}
+      </div>
+
+      {editable && (
+        <div className="grid gap-3 border-t-[3px] border-borde pt-6 sm:grid-cols-2">
+          <button
+            type="button"
+            disabled={trabajando}
+            onClick={onRetirar}
+            className="h-14 rounded-2xl border-[3px] border-rosa/50 bg-superficie text-base font-extrabold text-rosa-texto transition hover:bg-rosa-suave disabled:opacity-60"
+          >
+            {trabajando ? 'Retirando…' : 'Retirar publicación'}
+          </button>
+          <button type="button" onClick={onEditar} className="boton-principal h-14 text-base font-extrabold">
+            Editar información
+          </button>
+        </div>
+      )}
+    </div>
   );
 }
 
@@ -365,18 +460,28 @@ export default function Adopciones() {
       <Modal
         abierto={Boolean(modal)}
         onCerrar={cerrarModal}
-        ancho={modal?.tipo === 'publicar' ? 'max-w-3xl' : 'max-w-lg'}
+        ancho={
+          modal?.tipo === 'publicar' || modal?.tipo === 'editar'
+            ? 'max-w-4xl'
+            : modal?.tipo === 'publicacion'
+              ? 'max-w-3xl'
+              : 'max-w-xl'
+        }
         titulo={
           modal?.tipo === 'publicar'
             ? 'Publicar animal en adopción'
-            : modal?.tipo === 'perfil'
+            : modal?.tipo === 'editar'
+              ? `Editar a ${modal.p.nombre}`
+              : modal?.tipo === 'perfil'
               ? 'Perfil del solicitante'
               : modal?.p?.nombre ?? ''
         }
         descripcion={
           modal?.tipo === 'publicar'
             ? 'Se crea su ficha y queda visible para los ciudadanos en la app.'
-            : modal?.tipo === 'publicacion'
+            : modal?.tipo === 'editar'
+              ? 'Los cambios se verán de inmediato en la app.'
+              : modal?.tipo === 'publicacion'
               ? `Publicado ${hace(modal.p.fecha_publicacion)}${modal.p.organizacion ? ` por ${modal.p.organizacion}` : ''}`
               : undefined
         }
@@ -393,35 +498,28 @@ export default function Adopciones() {
           />
         )}
         {modal?.tipo === 'perfil' && <Perfil s={modal.s} puedeGestionar={puedeGestionar} onRevisar={revisar} trabajando={trabajando} />}
+        {modal?.tipo === 'editar' && (
+          <FormularioPublicar
+            key={modal.p.id_publicacion}
+            organizaciones={datos?.organizaciones ?? []}
+            publicacion={modal.p}
+            onPublicado={(texto) => {
+              setModal(null);
+              if (texto) setAviso({ texto });
+              cargar();
+            }}
+          />
+        )}
         {modal?.tipo === 'publicacion' && (
-          <div className="space-y-4">
-            <p className="whitespace-pre-line text-secundario">{modal.p.descripcion}</p>
-            <div>
-              <p className="text-sm font-bold">Solicitudes pendientes</p>
-              {solicitudesDe(modal.p).length === 0 ? (
-                <p className="mt-1 text-sm text-secundario">Ninguna por ahora.</p>
-              ) : (
-                <ul className="mt-2 space-y-2">
-                  {solicitudesDe(modal.p).map((s) => (
-                    <li key={s.id_solicitud} className="flex items-center justify-between gap-3 rounded-2xl bg-crema px-4 py-3">
-                      <span className="font-bold">{s.nombre} {s.apellido}</span>
-                      <button type="button" onClick={() => setModal({ tipo: 'perfil', s })} className="enlace text-sm font-bold">Ver perfil</button>
-                    </li>
-                  ))}
-                </ul>
-              )}
-            </div>
-            {puedeGestionar && modal.p.estado === 'disponible' && (
-              <button
-                type="button"
-                disabled={trabajando}
-                onClick={() => cerrar(modal.p)}
-                className="h-12 w-full rounded-2xl border-[3px] border-rosa/50 bg-superficie font-extrabold text-rosa-texto transition hover:bg-rosa-suave disabled:opacity-60"
-              >
-                {trabajando ? 'Retirando…' : 'Retirar publicación'}
-              </button>
-            )}
-          </div>
+          <DetallePublicacion
+            p={modal.p}
+            solicitudes={solicitudesDe(modal.p)}
+            puedeGestionar={puedeGestionar}
+            trabajando={trabajando}
+            onEditar={() => setModal({ tipo: 'editar', p: modal.p })}
+            onRetirar={() => cerrar(modal.p)}
+            onVerPerfil={(s) => setModal({ tipo: 'perfil', s })}
+          />
         )}
       </Modal>
 

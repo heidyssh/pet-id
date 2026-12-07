@@ -205,6 +205,48 @@ export async function cancelarSolicitud(idSolicitud, idUsuario) {
   if (!cantidad) throw new AppError('Solicitud no encontrada o no cancelable', 404);
 }
 
+const CAMPOS_MASCOTA = [
+  'nombre', 'id_especie', 'id_raza', 'sexo', 'tamano',
+  'color_principal', 'senas_particulares', 'fecha_nacimiento',
+];
+
+// Solo el personal del refugio que publicó puede corregir una publicación
+// activa. Las cerradas quedan como registro histórico.
+export async function editarPublicacion(idPublicacion, idUsuario, datos) {
+  if (!validarIdPositivo(idPublicacion)) throw new AppError('Publicación no encontrada', 404);
+  return sequelize.transaction(async (transaction) => {
+    const publicacion = await PublicacionAdopcion.findByPk(idPublicacion, { transaction, lock: transaction.LOCK.UPDATE });
+    if (!publicacion) throw new AppError('Publicación no encontrada', 404);
+    const mascota = await puedeGestionar(publicacion, idUsuario, transaction);
+    if (publicacion.estado !== 'disponible') {
+      throw new AppError('Solo se pueden editar publicaciones disponibles', 409);
+    }
+
+    const cambios = Object.fromEntries(
+      CAMPOS_MASCOTA.filter((campo) => campo in datos).map((campo) => [campo, datos[campo]])
+    );
+    const especie = cambios.id_especie ?? mascota.id_especie;
+    if (cambios.id_especie !== undefined) {
+      const existe = await Especie.findByPk(cambios.id_especie, { transaction });
+      if (!existe) throw new AppError('Especie inválida', 400);
+      // Una raza de la especie anterior ya no aplica.
+      if (String(cambios.id_especie) !== String(mascota.id_especie) && !('id_raza' in cambios)) {
+        cambios.id_raza = null;
+      }
+    }
+    if (cambios.id_raza) {
+      const raza = await Raza.findOne({ where: { id_raza: cambios.id_raza, id_especie: especie }, transaction });
+      if (!raza) throw new AppError('La raza no corresponde a la especie', 400);
+    }
+
+    if (Object.keys(cambios).length) await mascota.update(cambios, { transaction });
+    if (datos.descripcion !== undefined) {
+      await publicacion.update({ descripcion: datos.descripcion }, { transaction });
+    }
+    return { id_publicacion: publicacion.id_publicacion, id_mascota: mascota.id_mascota };
+  });
+}
+
 export async function cerrarPublicacion(idPublicacion, idUsuario, estado) {
   return sequelize.transaction(async (transaction) => {
     const publicacion = await PublicacionAdopcion.findByPk(idPublicacion, { transaction, lock: transaction.LOCK.UPDATE });
