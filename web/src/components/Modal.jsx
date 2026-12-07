@@ -33,7 +33,7 @@ export default function Modal({ abierto, titulo, descripcion, onCerrar, children
         role="dialog"
         aria-modal="true"
         aria-labelledby="modal-titulo"
-        className={`clay relative max-h-[calc(100vh-1.5rem)] w-full ${ancho} animate-aparecer overflow-y-auto p-5 sm:max-h-[calc(100vh-3rem)] sm:p-8`}
+        className={`clay scrollbar-oculta relative max-h-[calc(100vh-1.5rem)] w-full ${ancho} animate-aparecer overflow-y-auto p-5 sm:max-h-[calc(100vh-3rem)] sm:p-8`}
       >
         <button
           type="button"

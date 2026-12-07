@@ -194,6 +194,13 @@ button:disabled, [aria-disabled="true"] { cursor: not-allowed; }
 }
 .campo[data-error="true"] { border-color: var(--color-error); }
 
+/* Conserva el desplazamiento del modal sin mostrar una barra que compita con el formulario. */
+.scrollbar-oculta {
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.scrollbar-oculta::-webkit-scrollbar { display: none; }
+
 /* Los componentes antiguos heredan el borde fino del sistema visual actual. */
 .border-\[3px\] { border-width: 1px; }
 

@@ -45,7 +45,7 @@ function Tarjeta({ p, orden, onAbrir }) {
     <button
       type="button"
       onClick={() => onAbrir(p)}
-      className="clay group animate-aparecer overflow-hidden text-left transition-[border-color,box-shadow] duration-200 hover:border-naranja/40 hover:shadow-clay-sm"
+      className="clay group animate-aparecer overflow-hidden text-left transition-[border-color,box-shadow,transform] duration-200 ease-out hover:-translate-y-1 hover:border-naranja/40 hover:shadow-clay-sm active:translate-y-0"
       style={{ animationDelay: `${120 + orden * 70}ms` }}
     >
       <div className={`relative grid h-48 place-items-center overflow-hidden ${FONDOS[Number(p.id_mascota) % FONDOS.length]}`}>
@@ -237,6 +237,10 @@ export default function Adopciones() {
   const [aviso, setAviso] = useState(null);
   const [trabajando, setTrabajando] = useState(false);
 
+  const mostrarAviso = useCallback((nuevoAviso) => {
+    setAviso({ id: `${Date.now()}-${Math.random()}`, ...nuevoAviso });
+  }, []);
+
   const cargar = useCallback(async () => {
     try {
       const { data } = await api('/panel/adopciones');
@@ -270,12 +274,12 @@ export default function Adopciones() {
     try {
       await api(`/adopciones/solicitudes/${s.id_solicitud}/revision`, { metodo: 'PATCH', cuerpo: { estado } });
       setModal(null);
-      setAviso({
+      mostrarAviso({
         texto: estado === 'aprobada' ? `¡${s.mascota} tiene nuevo hogar con ${s.nombre}!` : `Solicitud de ${s.nombre} rechazada`,
       });
       cargar();
     } catch (e) {
-      setAviso({ tipo: 'error', texto: e.message });
+      mostrarAviso({ tipo: 'error', texto: e.message });
     } finally {
       setTrabajando(false);
     }
@@ -286,10 +290,10 @@ export default function Adopciones() {
     try {
       await api(`/adopciones/publicaciones/${p.id_publicacion}/cerrar`, { metodo: 'PATCH', cuerpo: { estado: 'cancelada' } });
       setModal(null);
-      setAviso({ texto: `Se retiró la publicación de ${p.nombre}` });
+      mostrarAviso({ texto: `Se retiró la publicación de ${p.nombre}` });
       cargar();
     } catch (e) {
-      setAviso({ tipo: 'error', texto: e.message });
+      mostrarAviso({ tipo: 'error', texto: e.message });
     } finally {
       setTrabajando(false);
     }
@@ -491,7 +495,7 @@ export default function Adopciones() {
             organizaciones={datos?.organizaciones ?? []}
             onPublicado={(texto) => {
               setModal(null);
-              setAviso({ texto });
+              mostrarAviso({ texto });
               setFiltro('activas');
               cargar();
             }}
@@ -505,7 +509,7 @@ export default function Adopciones() {
             publicacion={modal.p}
             onPublicado={(texto) => {
               setModal(null);
-              if (texto) setAviso({ texto });
+              if (texto) mostrarAviso({ texto });
               cargar();
             }}
           />
@@ -523,7 +527,7 @@ export default function Adopciones() {
         )}
       </Modal>
 
-      <Toast mensaje={aviso?.texto} tipo={aviso?.tipo ?? 'exito'} onCerrar={cerrarAviso} />
+      <Toast key={aviso?.id ?? 'sin-aviso'} mensaje={aviso?.texto} tipo={aviso?.tipo ?? 'exito'} onCerrar={cerrarAviso} />
     </section>
   );
 }
