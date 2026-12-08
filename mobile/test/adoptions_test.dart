@@ -24,7 +24,9 @@ void main() {
         return http.Response(
           jsonEncode({
             'success': true,
-            'data': [
+            // Mismo formato que devuelve el backend: data.items.
+            'data': {
+              'items': [
               {
                 'id_publicacion': 7,
                 'descripcion':
@@ -48,7 +50,8 @@ void main() {
                   'direccion': 'La Ceiba, Atlántida',
                 },
               },
-            ],
+              ],
+            },
           }),
           200,
           headers: {'content-type': 'application/json'},
@@ -57,7 +60,7 @@ void main() {
       if (request.method == 'GET' &&
           request.url.path.endsWith('/adopciones/solicitudes/mias')) {
         return http.Response(
-          '{"success":true,"data":[]}',
+          '{"success":true,"data":{"items":[]}}',
           200,
           headers: {'content-type': 'application/json'},
         );

@@ -20,6 +20,10 @@ List<Map<String, dynamic>> _maps(Object? value) => value is List
     ? value.whereType<Map>().map(Map<String, dynamic>.from).toList()
     : const [];
 
+/// Los listados de la API llegan como `data: {items: [...]}`.
+List<Map<String, dynamic>> _items(Object? data) =>
+    _maps(data is Map ? data['items'] : data);
+
 Map<String, dynamic> _map(Object? value) =>
     value is Map ? Map<String, dynamic>.from(value) : const <String, dynamic>{};
 
@@ -133,8 +137,8 @@ class _AdoptionsPageState extends State<AdoptionsPage> {
       ]);
       if (!mounted) return;
       setState(() {
-        _publications = _maps(responses[0]['data']);
-        _requests = _maps(responses[1]['data']);
+        _publications = _items(responses[0]['data']);
+        _requests = _items(responses[1]['data']);
       });
     } on ApiError catch (error) {
       if (mounted) setState(() => _error = error.message);
