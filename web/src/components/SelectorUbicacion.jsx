@@ -73,10 +73,8 @@ export default function SelectorUbicacion({ valor, onChange, error }) {
         };
         const informarError = ({ error: errorCarga }) => {
           if (cancelado || estiloListo) return;
-          const detalle = errorCarga?.message;
-          setErrorMapa(detalle
-            ? `No pudimos cargar el mapa: ${detalle}`
-            : 'No pudimos cargar el mapa. Comprueba tu conexion y vuelve a intentarlo.');
+          console.error('Error al cargar el mapa de ubicación', errorCarga);
+          setErrorMapa('No pudimos cargar el mapa. Actualiza la página y vuelve a intentarlo.');
         };
 
         // En producción los recursos pueden venir de caché y el estilo quedar

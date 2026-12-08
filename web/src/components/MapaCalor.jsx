@@ -30,6 +30,8 @@ export default function MapaCalor({ puntos = [], verExtravios = true, verAvistam
   useEffect(() => {
     let cancelado = false;
     let observador = null;
+    let temporizadorCarga;
+    let mapaCargado = false;
 
     (async () => {
       try {
@@ -52,7 +54,22 @@ export default function MapaCalor({ puntos = [], verExtravios = true, verAvistam
         observador = new ResizeObserver(() => instancia.resize());
         observador.observe(contenedor.current);
 
+        instancia.on('error', ({ error: errorCarga }) => {
+          if (cancelado || mapaCargado) return;
+          console.error('Error al cargar el mapa del panel', errorCarga);
+          clearTimeout(temporizadorCarga);
+          setError('No pudimos cargar el mapa. Actualiza la página y vuelve a intentarlo.');
+        });
+        temporizadorCarga = window.setTimeout(() => {
+          if (!cancelado && !mapaCargado) {
+            setError('El mapa está tardando demasiado. Comprueba tu conexión y vuelve a intentarlo.');
+          }
+        }, 15000);
+
         instancia.on('load', () => {
+          mapaCargado = true;
+          clearTimeout(temporizadorCarga);
+          setError(null);
           instancia.addSource('extravios', { type: 'geojson', data: geojson([], 'extravio') });
           instancia.addSource('avistamientos', { type: 'geojson', data: geojson([], 'avistamiento') });
 
@@ -110,6 +127,7 @@ export default function MapaCalor({ puntos = [], verExtravios = true, verAvistam
 
     return () => {
       cancelado = true;
+      clearTimeout(temporizadorCarga);
       observador?.disconnect();
       mapa.current?.remove();
       mapa.current = null;

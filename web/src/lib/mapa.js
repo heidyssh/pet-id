@@ -1,10 +1,10 @@
 import * as maplibregl from 'maplibre-gl';
-import workerUrl from 'maplibre-gl/dist/maplibre-gl-worker.mjs?url';
+import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
 
-// MapLibre calcula por defecto la URL del worker a partir del archivo que lo
-// importa. Al empaquetar con Vite esa URL apunta al bundle de la aplicacion y
-// el worker no existe en produccion. Importarlo como recurso obliga a Vite a
-// copiarlo al despliegue y nos entrega una URL estable para Cloudflare.
+// El worker se integra en el bundle y se crea localmente en el navegador.
+// Así el mapa no depende de una segunda URL que pueda quedar desactualizada
+// en la caché de Cloudflare o ser rechazada por el navegador.
+const workerUrl = URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' }));
 maplibregl.setWorkerUrl(workerUrl);
 
 export { maplibregl };
