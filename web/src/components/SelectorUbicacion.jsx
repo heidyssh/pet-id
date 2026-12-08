@@ -41,6 +41,7 @@ export default function SelectorUbicacion({ valor, onChange, error }) {
   useEffect(() => {
     let cancelado = false;
     let observador;
+    let temporizadorCarga;
 
     (async () => {
       try {
@@ -57,6 +58,32 @@ export default function SelectorUbicacion({ valor, onChange, error }) {
           zoom: valor?.latitud != null ? 16 : centro_inicial.zoom,
           attributionControl: { compact: true },
         });
+
+        let estiloListo = false;
+        const confirmarCarga = () => {
+          if (cancelado || estiloListo) return;
+          estiloListo = true;
+          clearTimeout(temporizadorCarga);
+          setErrorMapa(null);
+          setListo(true);
+          requestAnimationFrame(() => instancia.resize());
+        };
+        const comprobarEstilo = () => {
+          if (instancia.isStyleLoaded()) confirmarCarga();
+        };
+
+        // En producción los recursos pueden venir de caché y el estilo quedar
+        // listo muy rápido. Escuchamos ambos estados y comprobamos el actual
+        // para no dejar una capa de carga tapando un mapa ya utilizable.
+        instancia.once('load', confirmarCarga);
+        instancia.on('styledata', comprobarEstilo);
+        temporizadorCarga = window.setTimeout(() => {
+          if (!cancelado && !estiloListo) {
+            setErrorMapa('El mapa está tardando demasiado. Comprueba tu conexión y vuelve a intentarlo.');
+          }
+        }, 15000);
+        queueMicrotask(comprobarEstilo);
+
         instancia.addControl(new maplibregl.NavigationControl({ showCompass: false }), 'top-right');
         mapa.current = instancia;
         observador = new ResizeObserver(() => instancia.resize());
@@ -81,7 +108,6 @@ export default function SelectorUbicacion({ valor, onChange, error }) {
           colocarMarcador(lngLat.lat, lngLat.lng);
           seleccionar(lngLat.lat, lngLat.lng);
         });
-        instancia.on('load', () => !cancelado && setListo(true));
       } catch (e) {
         if (!cancelado) setErrorMapa(e.message);
       }
@@ -89,6 +115,7 @@ export default function SelectorUbicacion({ valor, onChange, error }) {
 
     return () => {
       cancelado = true;
+      clearTimeout(temporizadorCarga);
       observador?.disconnect();
       marcador.current?.remove();
       marcador.current = null;
