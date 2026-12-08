@@ -39,3 +39,11 @@ export async function marcarLeida(idNotificacion, idUsuario) {
   });
   if (!cantidad) throw new AppError('Notificación no encontrada', 404);
 }
+
+export async function eliminarNotificacion(idNotificacion, idUsuario) {
+  if (!validarIdPositivo(idNotificacion)) throw new AppError('Identificador inválido', 400);
+  const cantidad = await Notificacion.destroy({
+    where: { id_notificacion: idNotificacion, id_usuario: idUsuario },
+  });
+  if (!cantidad) throw new AppError('Notificación no encontrada', 404);
+}

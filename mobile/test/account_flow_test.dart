@@ -70,6 +70,7 @@ void main() {
       await type(tester, inputs.at(2), '9876-5432');
       await type(tester, inputs.at(4), 'PetId123!');
       expect(find.text('Al menos 8 caracteres'), findsOneWidget);
+      expect(find.text('Escrita igual en Confirmar contraseña'), findsNothing);
       await type(tester, inputs.at(5), 'PetId123!');
       await press(tester, find.text('Crear cuenta'));
 

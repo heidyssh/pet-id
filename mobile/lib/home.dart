@@ -2920,6 +2920,7 @@ class _NotificationsSheet extends StatefulWidget {
 class _NotificationsSheetState extends State<_NotificationsSheet> {
   List<Map<String, dynamic>>? _items;
   String? _error;
+  final Set<String> _deleting = {};
 
   @override
   void initState() {
@@ -2952,6 +2953,36 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
     }
   }
 
+  Future<void> _dismiss(Map<String, dynamic> item) async {
+    final id = '${item['id_notificacion']}';
+    if (_deleting.contains(id)) return;
+    final items = _items;
+    if (items == null) return;
+    final index = items.indexOf(item);
+    if (index < 0) return;
+
+    _deleting.add(id);
+    setState(() => items.removeAt(index));
+    try {
+      await context.read<Session>().authRequest(
+        'DELETE',
+        '/notificaciones/$id',
+      );
+    } catch (_) {
+      if (mounted) {
+        final restoredIndex = index > items.length ? items.length : index;
+        setState(() => items.insert(restoredIndex, item));
+        showPetToast(
+          context,
+          'No pudimos quitar la notificación. Inténtalo nuevamente.',
+          type: PetToastType.error,
+        );
+      }
+    } finally {
+      _deleting.remove(id);
+    }
+  }
+
   @override
   Widget build(BuildContext context) {
     final items = _items;
@@ -2961,72 +2992,148 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
           maxHeight: MediaQuery.of(context).size.height * 0.75,
         ),
         child: Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 12),
+          padding: const EdgeInsets.fromLTRB(18, 10, 18, 12),
           child: Column(
             mainAxisSize: MainAxisSize.min,
-            crossAxisAlignment: CrossAxisAlignment.start,
+            crossAxisAlignment: CrossAxisAlignment.stretch,
             children: [
-              const Text(
-                'Notificaciones',
-                style: TextStyle(
-                  color: petInk,
-                  fontSize: 22,
-                  fontWeight: FontWeight.w900,
+              Center(
+                child: Container(
+                  width: 46,
+                  height: 5,
+                  decoration: BoxDecoration(
+                    color: accountBorder,
+                    borderRadius: BorderRadius.circular(99),
+                  ),
                 ),
               ),
               const SizedBox(height: 14),
+              Row(
+                children: [
+                  Container(
+                    width: 42,
+                    height: 42,
+                    decoration: BoxDecoration(
+                      color: const DualColor(0xFFFFEBDD, 0xFF35251B),
+                      borderRadius: BorderRadius.circular(14),
+                    ),
+                    child: const Icon(
+                      Icons.notifications_none_rounded,
+                      color: petDarkOrange,
+                    ),
+                  ),
+                  const SizedBox(width: 12),
+                  const Expanded(
+                    child: Column(
+                      crossAxisAlignment: CrossAxisAlignment.start,
+                      children: [
+                        Text(
+                          'Notificaciones',
+                          style: TextStyle(
+                            color: petInk,
+                            fontSize: 21,
+                            fontWeight: FontWeight.w900,
+                          ),
+                        ),
+                        SizedBox(height: 2),
+                        Text(
+                          'Desliza o toca × para quitar una.',
+                          style: TextStyle(
+                            color: accountMuted,
+                            fontSize: 12.5,
+                          ),
+                        ),
+                      ],
+                    ),
+                  ),
+                  IconButton(
+                    tooltip: 'Cerrar',
+                    onPressed: () => Navigator.pop(context),
+                    icon: const Icon(Icons.close_rounded, color: accountMuted),
+                  ),
+                ],
+              ),
+              const SizedBox(height: 16),
               if (_error != null)
                 _MessageCard(text: _error!)
               else if (items == null)
                 const _LoadingCard()
               else if (items.isEmpty)
-                const _MessageCard(text: 'No tienes notificaciones.')
+                Container(
+                  padding: const EdgeInsets.symmetric(
+                    horizontal: 24,
+                    vertical: 34,
+                  ),
+                  decoration: _cardDecoration(color: petSurface),
+                  child: const Column(
+                    children: [
+                      Icon(
+                        Icons.notifications_off_outlined,
+                        color: accountMuted,
+                        size: 32,
+                      ),
+                      SizedBox(height: 10),
+                      Text(
+                        'Todo al día',
+                        style: TextStyle(
+                          color: petInk,
+                          fontSize: 16,
+                          fontWeight: FontWeight.w900,
+                        ),
+                      ),
+                      SizedBox(height: 4),
+                      Text(
+                        'Aquí aparecerán los avisos importantes de tus mascotas.',
+                        textAlign: TextAlign.center,
+                        style: TextStyle(color: accountMuted, height: 1.35),
+                      ),
+                    ],
+                  ),
+                )
               else
                 Flexible(
                   child: ListView.separated(
                     shrinkWrap: true,
+                    physics: const BouncingScrollPhysics(),
                     itemCount: items.length,
                     separatorBuilder: (_, _) => const SizedBox(height: 10),
                     itemBuilder: (_, index) {
                       final item = items[index];
-                      final unread = item['leida'] != true;
-                      return InkWell(
-                        borderRadius: BorderRadius.circular(22),
-                        onTap: () => _read(item),
-                        child: Ink(
-                          padding: const EdgeInsets.all(14),
-                          decoration: _cardDecoration(
-                            color: unread
-                                ? const DualColor(0xFFFFF1E8, 0xFF2E2017)
-                                : petSurface,
+                      final id = '${item['id_notificacion']}';
+                      return Dismissible(
+                        key: ValueKey('notification-$id'),
+                        direction: DismissDirection.endToStart,
+                        onDismissed: (_) => _dismiss(item),
+                        background: Container(
+                          alignment: Alignment.centerRight,
+                          padding: const EdgeInsets.only(right: 22),
+                          decoration: BoxDecoration(
+                            color: const DualColor(0xFFFFE2E6, 0xFF3C1D23),
+                            borderRadius: BorderRadius.circular(20),
                           ),
-                          child: Column(
-                            crossAxisAlignment: CrossAxisAlignment.start,
+                          child: const Column(
+                            mainAxisSize: MainAxisSize.min,
                             children: [
+                              Icon(
+                                Icons.delete_outline_rounded,
+                                color: _pinkDark,
+                              ),
+                              SizedBox(height: 2),
                               Text(
-                                '${item['titulo'] ?? ''}',
+                                'Quitar',
                                 style: TextStyle(
-                                  color: petInk,
-                                  fontWeight: unread
-                                      ? FontWeight.w900
-                                      : FontWeight.w700,
-                                ),
-                              ),
-                              const SizedBox(height: 4),
-                              Text(
-                                '${item['mensaje'] ?? ''}',
-                                style: const TextStyle(color: accountMuted),
-                              ),
-                              const SizedBox(height: 6),
-                              Text(
-                                _ago(item['fecha_creacion']),
-                                style: const TextStyle(
-                                  color: _muted,
-                                  fontSize: 12,
+                                  color: _pinkDark,
+                                  fontSize: 11,
+                                  fontWeight: FontWeight.w800,
                                 ),
                               ),
                             ],
                           ),
+                        ),
+                        child: _NotificationCard(
+                          item: item,
+                          onRead: () => _read(item),
+                          onDismiss: () => _dismiss(item),
                         ),
                       );
                     },
@@ -3038,4 +3145,158 @@ class _NotificationsSheetState extends State<_NotificationsSheet> {
       ),
     );
   }
+}
+
+class _NotificationCard extends StatelessWidget {
+  const _NotificationCard({
+    required this.item,
+    required this.onRead,
+    required this.onDismiss,
+  });
+
+  final Map<String, dynamic> item;
+  final VoidCallback onRead;
+  final VoidCallback onDismiss;
+
+  @override
+  Widget build(BuildContext context) {
+    final unread = item['leida'] != true;
+    final visual = _notificationVisual('${item['tipo'] ?? ''}');
+    return Material(
+      color: Colors.transparent,
+      child: InkWell(
+        borderRadius: BorderRadius.circular(20),
+        onTap: onRead,
+        child: Ink(
+          padding: const EdgeInsets.fromLTRB(14, 13, 8, 13),
+          decoration: BoxDecoration(
+            color: unread
+                ? const DualColor(0xFFFFF8F2, 0xFF2D241F)
+                : petSurface,
+            borderRadius: BorderRadius.circular(20),
+            border: Border.all(
+              color: unread ? visual.color.withValues(alpha: .45) : accountBorder,
+            ),
+            boxShadow: const [
+              BoxShadow(
+                color: Color(0x0D172B29),
+                blurRadius: 14,
+                offset: Offset(0, 5),
+              ),
+            ],
+          ),
+          child: Row(
+            crossAxisAlignment: CrossAxisAlignment.start,
+            children: [
+              Container(
+                width: 42,
+                height: 42,
+                decoration: BoxDecoration(
+                  color: visual.background,
+                  borderRadius: BorderRadius.circular(14),
+                ),
+                child: Icon(visual.icon, color: visual.color, size: 21),
+              ),
+              const SizedBox(width: 11),
+              Expanded(
+                child: Column(
+                  crossAxisAlignment: CrossAxisAlignment.start,
+                  children: [
+                    Row(
+                      children: [
+                        if (unread) ...[
+                          Container(
+                            width: 7,
+                            height: 7,
+                            decoration: BoxDecoration(
+                              color: visual.color,
+                              shape: BoxShape.circle,
+                            ),
+                          ),
+                          const SizedBox(width: 7),
+                        ],
+                        Expanded(
+                          child: Text(
+                            '${item['titulo'] ?? ''}',
+                            style: TextStyle(
+                              color: petInk,
+                              fontSize: 14.5,
+                              fontWeight: unread
+                                  ? FontWeight.w900
+                                  : FontWeight.w700,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 4),
+                    Text(
+                      '${item['mensaje'] ?? ''}',
+                      style: const TextStyle(
+                        color: accountMuted,
+                        fontSize: 13,
+                        height: 1.35,
+                      ),
+                    ),
+                    const SizedBox(height: 8),
+                    Text(
+                      unread
+                          ? '${_ago(item['fecha_creacion'])} · Toca para marcar como leída'
+                          : _ago(item['fecha_creacion']),
+                      style: TextStyle(
+                        color: unread ? visual.color : _muted,
+                        fontSize: 11.5,
+                        fontWeight: unread ? FontWeight.w700 : FontWeight.w500,
+                      ),
+                    ),
+                  ],
+                ),
+              ),
+              IconButton(
+                tooltip: 'Quitar notificación',
+                visualDensity: VisualDensity.compact,
+                onPressed: onDismiss,
+                icon: const Icon(
+                  Icons.close_rounded,
+                  color: accountMuted,
+                  size: 19,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+({IconData icon, Color color, Color background}) _notificationVisual(
+  String type,
+) {
+  if (type.contains('veterinaria') || type.contains('acceso')) {
+    return (
+      icon: Icons.local_hospital_outlined,
+      color: petDarkOrange,
+      background: const DualColor(0xFFFFEBDD, 0xFF3A281D),
+    );
+  }
+  if (type.contains('adopcion')) {
+    return (
+      icon: Icons.favorite_border_rounded,
+      color: _pinkDark,
+      background: const DualColor(0xFFFFE5EE, 0xFF3A2028),
+    );
+  }
+  if (type.contains('coincidencia') || type.contains('extravio')) {
+    return (
+      icon: Icons.location_searching_rounded,
+      color: const DualColor(0xFF9B6B00, 0xFFFFD270),
+      background: const DualColor(0xFFFFF2C9, 0xFF382F19),
+    );
+  }
+  return (
+    icon: Icons.notifications_none_rounded,
+    color: _purple,
+    background: _lilac,
+  );
 }

@@ -97,6 +97,52 @@ void main() {
     expect(tester.takeException(), isNull);
   });
 
+  testWidgets('permite quitar una notificación de forma permanente', (
+    tester,
+  ) async {
+    var deleted = false;
+    final client = MockClient((request) async {
+      if (request.url.path.endsWith('/mascotas/mias')) {
+        return json('{"success":true,"data":{"mascotas":[]}}');
+      }
+      if (request.method == 'DELETE' &&
+          request.url.path.endsWith('/notificaciones/17')) {
+        deleted = true;
+        return json('{"success":true}');
+      }
+      if (request.url.path.endsWith('/notificaciones') &&
+          request.url.queryParameters['limite'] == '30') {
+        return json('''
+{"success":true,"data":{"items":[{
+  "id_notificacion":17,
+  "tipo":"acceso_veterinaria_solicitado",
+  "titulo":"Clínica PetID solicita acceso",
+  "mensaje":"Revisa la solicitud de Galaxia.",
+  "leida":false,
+  "fecha_creacion":"2026-12-07T12:00:00.000Z"
+}],"paginacion":{"total":1}}}''');
+      }
+      return json(
+        '{"success":true,"data":{"items":[],"paginacion":{"total":1}}}',
+      );
+    });
+    await openHome(tester, client);
+
+    await tester.tap(find.byIcon(Icons.notifications_none_rounded).first);
+    await tester.pump();
+    await tester.pump(const Duration(seconds: 1));
+    expect(find.text('Clínica PetID solicita acceso'), findsOneWidget);
+
+    await tester.tap(find.byTooltip('Quitar notificación'));
+    await tester.pump();
+    await tester.pump(const Duration(milliseconds: 500));
+
+    expect(deleted, isTrue);
+    expect(find.text('Clínica PetID solicita acceso'), findsNothing);
+    expect(find.text('Todo al día'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+  });
+
   testWidgets('cambia el tema sin mover ni desmontar el perfil', (
     tester,
   ) async {

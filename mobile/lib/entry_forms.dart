@@ -65,26 +65,19 @@ class _PasswordRequirements extends StatelessWidget {
   const _PasswordRequirements({
     required this.controller,
     required this.focusNode,
-    this.confirmController,
   });
 
   final TextEditingController controller;
   final FocusNode focusNode;
-  final TextEditingController? confirmController;
 
   @override
   Widget build(BuildContext context) => AnimatedBuilder(
-    animation: Listenable.merge([
-      controller,
-      focusNode,
-      if (confirmController != null) confirmController!,
-    ]),
+    animation: Listenable.merge([controller, focusNode]),
     builder: (context, _) {
       final password = controller.text;
       if (!focusNode.hasFocus && password.isEmpty) {
         return const SizedBox.shrink();
       }
-      final confirmation = confirmController?.text ?? '';
       final started = password.isNotEmpty;
       final requirements = <(String, bool)>[
         ('Al menos 8 caracteres', password.length >= 8),
@@ -95,11 +88,6 @@ class _PasswordRequirements extends StatelessWidget {
           'Al menos un símbolo: #, \$, -, @ o !',
           RegExp(r'[^\p{L}\p{N}\s]', unicode: true).hasMatch(password),
         ),
-        if (confirmController != null)
-          (
-            'Escrita igual en Confirmar contraseña',
-            confirmation.isNotEmpty && confirmation == password,
-          ),
       ];
       return Semantics(
         liveRegion: true,
@@ -726,7 +714,6 @@ class _AccountFormState extends _FormState<AccountForm> {
                   _PasswordRequirements(
                     controller: _password,
                     focusNode: _passwordFocus,
-                    confirmController: _confirmPassword,
                   ),
                 ],
               ],

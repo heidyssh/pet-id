@@ -1,6 +1,6 @@
 import { Router } from 'express';
 import { verificarToken } from '../middlewares/auth.middleware.js';
-import { listar, leer } from '../controllers/notificacion.controller.js';
+import { eliminar, listar, leer } from '../controllers/notificacion.controller.js';
 import {
   actualizarUbicacion,
   desactivarUbicacion,
@@ -24,4 +24,5 @@ router.delete('/ubicacion-alertas', desactivarUbicacion);
 router.post('/dispositivos', validar(registrarDispositivoPushSchema), registrarDispositivo);
 router.delete('/dispositivos', validar(eliminarDispositivoPushSchema), eliminarDispositivo);
 router.patch('/:idNotificacion/leer', leer);
+router.delete('/:idNotificacion', eliminar);
 export default router;

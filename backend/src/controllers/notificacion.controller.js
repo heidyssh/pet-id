@@ -1,5 +1,9 @@
 import { asyncHandler } from '../utils/asyncHandler.js';
-import { listarNotificaciones, marcarLeida } from '../services/notificacion.service.js';
+import {
+  eliminarNotificacion,
+  listarNotificaciones,
+  marcarLeida,
+} from '../services/notificacion.service.js';
 import {
   actualizarUbicacionAlertas,
   desactivarUbicacionAlertas,
@@ -22,6 +26,11 @@ export const listar = asyncHandler(async (req, res) => {
 export const leer = asyncHandler(async (req, res) => {
   await marcarLeida(req.params.idNotificacion, req.usuario.id_usuario);
   return res.json({ success: true, message: 'Notificación marcada como leída' });
+});
+
+export const eliminar = asyncHandler(async (req, res) => {
+  await eliminarNotificacion(req.params.idNotificacion, req.usuario.id_usuario);
+  return res.json({ success: true, message: 'Notificación eliminada' });
 });
 
 export const actualizarUbicacion = asyncHandler(async (req, res) => {
