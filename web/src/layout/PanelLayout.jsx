@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { NavLink, Outlet, useLocation } from 'react-router-dom';
+import { NavLink, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import { NOMBRES_ROL, rolPrincipal, useAuth } from '../auth/AuthContext.jsx';
 import Logo from '../components/Logo.jsx';
 import BotonTema from '../components/BotonTema.jsx';
@@ -64,6 +64,7 @@ function BotonHamburguesa({ abierto, onClick, etiqueta }) {
 
 function TarjetaUsuario({ compacto }) {
   const { usuario, cerrarSesion } = useAuth();
+  const navegar = useNavigate();
   const [saliendo, setSaliendo] = useState(false);
   const foto = urlFoto(usuario?.foto_perfil_url);
   const rol = rolPrincipal(usuario?.roles);
@@ -79,6 +80,10 @@ function TarjetaUsuario({ compacto }) {
   async function salir() {
     setSaliendo(true);
     await cerrarSesion();
+    // Al salir a propósito, quien entre después empieza en su inicio. Sin esto
+    // el login recordaba la página anterior (`desde`), pensada solo para
+    // retomar el trabajo cuando la sesión vence sola.
+    navegar('/login', { replace: true, state: null });
   }
 
   if (compacto) {
