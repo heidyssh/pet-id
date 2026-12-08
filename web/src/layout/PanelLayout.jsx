@@ -6,7 +6,7 @@ import BotonTema from '../components/BotonTema.jsx';
 import { Huella, IconoCalendario, IconoCarpeta, IconoCorazon, IconoEscudo, IconoGrafica, IconoPin, IconoSalir } from '../components/Iconos.jsx';
 import { API_URL } from '../lib/api.js';
 
-export const SECCIONES = [
+const SECCIONES = [
   { ruta: '/', titulo: 'Inicio', icono: IconoGrafica, roles: ['administrador', 'personal_veterinario', 'personal_refugio'] },
   { ruta: '/expedientes', titulo: 'Pacientes', icono: IconoCarpeta, roles: ['administrador', 'personal_veterinario'] },
   { ruta: '/controles', titulo: 'Próximos controles', icono: IconoCalendario, roles: ['administrador', 'personal_veterinario'] },
