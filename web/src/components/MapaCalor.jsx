@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { api } from '../lib/api.js';
+import { maplibregl } from '../lib/mapa.js';
 import { Huella } from './Iconos.jsx';
 
 let configuracionCache = null;

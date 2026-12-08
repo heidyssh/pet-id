@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
-import * as maplibregl from 'maplibre-gl';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import { api } from '../lib/api.js';
+import { maplibregl } from '../lib/mapa.js';
 import { IconoPin } from './Iconos.jsx';
 
 let configuracionCache = null;
@@ -71,12 +71,20 @@ export default function SelectorUbicacion({ valor, onChange, error }) {
         const comprobarEstilo = () => {
           if (instancia.isStyleLoaded()) confirmarCarga();
         };
+        const informarError = ({ error: errorCarga }) => {
+          if (cancelado || estiloListo) return;
+          const detalle = errorCarga?.message;
+          setErrorMapa(detalle
+            ? `No pudimos cargar el mapa: ${detalle}`
+            : 'No pudimos cargar el mapa. Comprueba tu conexion y vuelve a intentarlo.');
+        };
 
         // En producción los recursos pueden venir de caché y el estilo quedar
         // listo muy rápido. Escuchamos ambos estados y comprobamos el actual
         // para no dejar una capa de carga tapando un mapa ya utilizable.
         instancia.once('load', confirmarCarga);
         instancia.on('styledata', comprobarEstilo);
+        instancia.on('error', informarError);
         temporizadorCarga = window.setTimeout(() => {
           if (!cancelado && !estiloListo) {
             setErrorMapa('El mapa está tardando demasiado. Comprueba tu conexión y vuelve a intentarlo.');
