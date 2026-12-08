@@ -805,14 +805,12 @@ class _PetDetailPageState extends State<PetDetailPage> {
         ),
         if (active.isNotEmpty) ...[
           const SizedBox(height: 18),
-          Text(
-            active.length == 1
-                ? '1 clínica con acceso'
-                : '${active.length} clínicas con acceso',
-            style: const TextStyle(
-              color: accountMuted,
-              fontSize: 13,
-              fontWeight: FontWeight.w800,
+          const Text(
+            'Con acceso',
+            style: TextStyle(
+              color: petInk,
+              fontSize: 16,
+              fontWeight: FontWeight.w900,
             ),
           ),
           const SizedBox(height: 8),
@@ -2207,9 +2205,8 @@ class _Fact extends StatelessWidget {
   );
 }
 
-/// Código privado para iniciar la vinculación con una veterinaria. La tarjeta
-/// explica el flujo sin parecer un dato técnico aislado ni una credencial que
-/// conceda acceso por sí sola.
+/// Código que la persona da en recepción. Misma tarjeta sencilla que el resto
+/// de la ficha: título, el código y cómo usarlo.
 class _ClinicPass extends StatelessWidget {
   const _ClinicPass({
     required this.code,
@@ -2222,151 +2219,75 @@ class _ClinicPass extends StatelessWidget {
   final VoidCallback onExpand;
 
   @override
-  Widget build(BuildContext context) {
-    return Material(
-      color: const DualColor(0xFFFFF2E7, 0xFF30241C),
-      shape: RoundedRectangleBorder(
-        borderRadius: BorderRadius.circular(22),
-        side: const BorderSide(color: accountBorder, width: 1.5),
-      ),
-      clipBehavior: Clip.antiAlias,
-      child: InkWell(
-        onTap: onExpand,
-        child: Padding(
-          padding: const EdgeInsets.all(18),
-          child: Column(
-            crossAxisAlignment: CrossAxisAlignment.start,
-            children: [
-              Row(
-                crossAxisAlignment: CrossAxisAlignment.start,
-                children: [
-                  Container(
-                    width: 42,
-                    height: 42,
-                    decoration: BoxDecoration(
-                      color: petSurface,
-                      borderRadius: BorderRadius.circular(13),
-                    ),
-                    child: const Icon(
-                      Icons.local_hospital_outlined,
-                      color: petDarkOrange,
-                      size: 22,
-                    ),
-                  ),
-                  const SizedBox(width: 12),
-                  const Expanded(
-                    child: Column(
-                      crossAxisAlignment: CrossAxisAlignment.start,
-                      children: [
-                        Text(
-                          'Conectar con una veterinaria',
-                          style: TextStyle(
-                            color: petInk,
-                            fontSize: 16,
-                            fontWeight: FontWeight.w900,
-                          ),
-                        ),
-                        SizedBox(height: 3),
-                        Text(
-                          'La clínica usa este código para enviarte una solicitud.',
-                          style: TextStyle(
-                            color: accountMuted,
-                            fontSize: 12.5,
-                            height: 1.3,
-                          ),
-                        ),
-                      ],
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Copiar código',
-                    onPressed: onCopy,
-                    visualDensity: VisualDensity.compact,
-                    icon: const Icon(
-                      Icons.copy_rounded,
-                      color: petDarkOrange,
-                      size: 20,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Container(
-                width: double.infinity,
-                padding: const EdgeInsets.fromLTRB(15, 12, 15, 14),
-                decoration: BoxDecoration(
-                  color: petSurface,
-                  borderRadius: BorderRadius.circular(16),
-                  border: Border.all(color: accountBorder),
-                ),
-                child: Column(
-                  crossAxisAlignment: CrossAxisAlignment.start,
-                  children: [
-                    const Text(
-                      'CÓDIGO PRIVADO',
-                      style: TextStyle(
-                        color: accountMuted,
-                        fontSize: 10.5,
-                        fontWeight: FontWeight.w800,
-                        letterSpacing: 1.2,
-                      ),
-                    ),
-                    const SizedBox(height: 5),
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      alignment: Alignment.centerLeft,
-                      child: Text(
-                        'CLIN  ${_groupCode(code)}',
-                        style: const TextStyle(
-                          color: petInk,
-                          fontFamily: 'monospace',
-                          fontSize: 21,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 1.1,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-              const SizedBox(height: 12),
-              const Row(
-                children: [
-                  Icon(
-                    Icons.verified_user_outlined,
-                    color: petDarkOrange,
-                    size: 18,
-                  ),
-                  SizedBox(width: 8),
-                  Expanded(
-                    child: Text(
-                      'La clínica no podrá ver el expediente hasta que tú autorices la solicitud.',
-                      style: TextStyle(
-                        color: accountMuted,
-                        fontSize: 12.5,
-                        height: 1.3,
-                        fontWeight: FontWeight.w700,
-                      ),
-                    ),
-                  ),
-                  SizedBox(width: 8),
-                  Icon(
-                    Icons.arrow_forward_rounded,
-                    color: petDarkOrange,
-                    size: 19,
-                  ),
-                ],
-              ),
-            ],
+  Widget build(BuildContext context) => Container(
+    padding: const EdgeInsets.fromLTRB(17, 15, 8, 6),
+    decoration: _box(),
+    child: Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        const Text(
+          'Código para la clínica',
+          style: TextStyle(
+            color: petInk,
+            fontSize: 16,
+            fontWeight: FontWeight.w900,
           ),
         ),
-      ),
-    );
-  }
+        const SizedBox(height: 10),
+        Padding(
+          padding: const EdgeInsets.only(right: 9),
+          child: FittedBox(
+            fit: BoxFit.scaleDown,
+            alignment: Alignment.centerLeft,
+            child: Text(
+              'CLIN ${_groupCode(code)}',
+              style: const TextStyle(
+                color: petInk,
+                fontSize: 24,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 1.5,
+                fontFeatures: [FontFeature.tabularFigures()],
+              ),
+            ),
+          ),
+        ),
+        const SizedBox(height: 8),
+        const Padding(
+          padding: EdgeInsets.only(right: 9),
+          child: Text(
+            'Dáselo en recepción. Cuando lo ingresen, te pediremos autorizar el acceso aquí.',
+            style: TextStyle(color: accountMuted, height: 1.4),
+          ),
+        ),
+        const SizedBox(height: 4),
+        Row(
+          children: [
+            TextButton(
+              onPressed: onCopy,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                minimumSize: const Size(0, 44),
+              ),
+              child: const Text('Copiar'),
+            ),
+            const SizedBox(width: 20),
+            TextButton(
+              onPressed: onExpand,
+              style: TextButton.styleFrom(
+                padding: const EdgeInsets.symmetric(horizontal: 0),
+                minimumSize: const Size(0, 44),
+              ),
+              child: const Text('Mostrar en grande'),
+            ),
+          ],
+        ),
+      ],
+    ),
+  );
 }
 
-/// Solicitud que llega mientras la persona está en la clínica: debe
-/// resaltar sobre todo lo demás y decir quién la pide y cuándo.
+/// Solicitud que llega mientras la persona está en la clínica. Solo el borde
+/// naranja la distingue; el resto es la misma tarjeta de la ficha.
 class _AccessRequestCard extends StatelessWidget {
   const _AccessRequestCard({
     required this.link,
@@ -2380,10 +2301,9 @@ class _AccessRequestCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final address = '${link['direccion'] ?? ''}'.trim();
     final since = _since(link['fecha_solicitud']);
     return Container(
-      padding: const EdgeInsets.fromLTRB(16, 14, 16, 16),
+      padding: const EdgeInsets.all(17),
       decoration: BoxDecoration(
         color: petSurface,
         borderRadius: BorderRadius.circular(20),
@@ -2392,49 +2312,22 @@ class _AccessRequestCard extends StatelessWidget {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.stretch,
         children: [
-          Row(
-            children: [
-              const PulseDot(color: petOrange),
-              const SizedBox(width: 8),
-              const Text(
-                'Solicitud de acceso',
-                style: TextStyle(
-                  color: petDarkOrange,
-                  fontSize: 13,
-                  fontWeight: FontWeight.w800,
-                ),
-              ),
-              const Spacer(),
-              if (since != null)
-                Text(
-                  since,
-                  style: const TextStyle(color: accountMuted, fontSize: 12.5),
-                ),
-            ],
-          ),
-          const SizedBox(height: 10),
           Text(
-            '${link['organizacion']}',
+            '${link['organizacion']} quiere acceder al expediente',
             style: const TextStyle(
               color: petInk,
-              fontSize: 18,
+              fontSize: 16,
               fontWeight: FontWeight.w900,
+              height: 1.3,
             ),
           ),
-          if (address.isNotEmpty) ...[
-            const SizedBox(height: 3),
-            Text(
-              address,
-              maxLines: 2,
-              overflow: TextOverflow.ellipsis,
-              style: const TextStyle(color: accountMuted, fontSize: 13.5),
-            ),
-          ],
-          const SizedBox(height: 10),
-          const Text(
-            'Podrá ver su historial y registrar vacunas o consultas. '
-            'Puedes quitarle el acceso cuando quieras.',
-            style: TextStyle(color: accountMuted, fontSize: 13, height: 1.35),
+          const SizedBox(height: 6),
+          Text(
+            [
+              ?since,
+              'Podrá ver el historial y registrar vacunas o consultas.',
+            ].join(' · '),
+            style: const TextStyle(color: accountMuted, height: 1.4),
           ),
           const SizedBox(height: 14),
           Row(
@@ -2442,21 +2335,14 @@ class _AccessRequestCard extends StatelessWidget {
               Expanded(
                 child: OutlinedButton(
                   onPressed: onReject,
-                  child: const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('Rechazar'),
-                  ),
+                  child: const Text('Rechazar'),
                 ),
               ),
               const SizedBox(width: 10),
               Expanded(
-                flex: 2,
                 child: FilledButton(
                   onPressed: onApprove,
-                  child: const FittedBox(
-                    fit: BoxFit.scaleDown,
-                    child: Text('Autorizar acceso'),
-                  ),
+                  child: const Text('Autorizar'),
                 ),
               ),
             ],
@@ -2477,23 +2363,9 @@ class _ActiveClinicRow extends StatelessWidget {
   Widget build(BuildContext context) {
     final approved = DateTime.tryParse('${link['fecha_respuesta']}');
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 6, 12),
+      padding: const EdgeInsets.fromLTRB(17, 10, 6, 10),
       child: Row(
         children: [
-          Container(
-            width: 40,
-            height: 40,
-            decoration: BoxDecoration(
-              color: const DualColor(0xFFDDF5EE, 0xFF1A2E28),
-              borderRadius: BorderRadius.circular(12),
-            ),
-            child: const Icon(
-              Icons.local_hospital_outlined,
-              color: _mintDark,
-              size: 21,
-            ),
-          ),
-          const SizedBox(width: 12),
           Expanded(
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
@@ -2510,17 +2382,13 @@ class _ActiveClinicRow extends StatelessWidget {
                 Text(
                   approved == null
                       ? 'Con acceso'
-                      : 'Con acceso desde ${_date(approved.toLocal())}',
-                  style: const TextStyle(color: accountMuted, fontSize: 12.5),
+                      : 'Desde ${_date(approved.toLocal())}',
+                  style: const TextStyle(color: accountMuted, fontSize: 13),
                 ),
               ],
             ),
           ),
-          IconButton(
-            tooltip: 'Quitar acceso',
-            onPressed: onRevoke,
-            icon: const Icon(Icons.link_off_rounded, color: accountMuted),
-          ),
+          TextButton(onPressed: onRevoke, child: const Text('Quitar')),
         ],
       ),
     );
@@ -2548,7 +2416,7 @@ class _ClinicCodeSheet extends StatelessWidget {
         24,
         12,
         24,
-        24 + petSheetBottomInset(context),
+        20 + petSheetBottomInset(context),
       ),
       decoration: const BoxDecoration(
         color: petCream,
@@ -2559,118 +2427,69 @@ class _ClinicCodeSheet extends StatelessWidget {
           mainAxisSize: MainAxisSize.min,
           crossAxisAlignment: CrossAxisAlignment.stretch,
           children: [
-          Center(
-            child: Container(
-              width: 46,
-              height: 5,
-              decoration: BoxDecoration(
-                color: accountBorder,
-                borderRadius: BorderRadius.circular(99),
+            Center(
+              child: Container(
+                width: 46,
+                height: 5,
+                decoration: BoxDecoration(
+                  color: accountBorder,
+                  borderRadius: BorderRadius.circular(99),
+                ),
               ),
             ),
-          ),
-          const SizedBox(height: 22),
-          const Icon(
-            Icons.local_hospital_outlined,
-            color: petDarkOrange,
-            size: 30,
-          ),
-          const SizedBox(height: 10),
-          Text(
-            'Conectar a $petName con una clínica',
-            textAlign: TextAlign.center,
-            style: const TextStyle(
-              color: petInk,
-              fontSize: 19,
-              fontWeight: FontWeight.w900,
+            const SizedBox(height: 24),
+            Text(
+              'Código de $petName',
+              textAlign: TextAlign.center,
+              style: const TextStyle(
+                color: petInk,
+                fontSize: 19,
+                fontWeight: FontWeight.w900,
+              ),
             ),
-          ),
-          const SizedBox(height: 7),
-          const Text(
-            'Muéstralo en recepción para que la veterinaria te envíe una solicitud de acceso.',
-            textAlign: TextAlign.center,
-            style: TextStyle(color: accountMuted, fontSize: 13, height: 1.35),
-          ),
-          const SizedBox(height: 18),
-          Container(
-            padding: const EdgeInsets.symmetric(vertical: 26, horizontal: 16),
-            decoration: BoxDecoration(
-              color: const DualColor(0xFFFFF2E7, 0xFF30241C),
-              borderRadius: BorderRadius.circular(24),
-              border: Border.all(color: accountBorder, width: 1.5),
+            const SizedBox(height: 22),
+            const Text(
+              'CLIN',
+              textAlign: TextAlign.center,
+              style: TextStyle(
+                color: accountMuted,
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+                letterSpacing: 3,
+              ),
             ),
-            child: Column(
-              children: [
-                const Text(
-                  'CÓDIGO PRIVADO',
-                  style: TextStyle(
-                    color: accountMuted,
-                    fontFamily: 'monospace',
-                    fontSize: 12,
-                    fontWeight: FontWeight.w800,
-                    letterSpacing: 2,
-                  ),
-                ),
-                const SizedBox(height: 12),
-                for (final line in [
-                  groups.take(half).join(' '),
-                  groups.skip(half).join(' '),
-                ])
-                  if (line.isNotEmpty)
-                    FittedBox(
-                      fit: BoxFit.scaleDown,
-                      child: Text(
-                        line,
-                        style: const TextStyle(
-                          color: petInk,
-                          fontFamily: 'monospace',
-                          fontSize: 36,
-                          height: 1.25,
-                          fontWeight: FontWeight.w800,
-                          letterSpacing: 3,
-                        ),
-                      ),
-                    ),
-              ],
-            ),
-          ),
-          const SizedBox(height: 14),
-          Container(
-            padding: const EdgeInsets.all(14),
-            decoration: BoxDecoration(
-              color: const DualColor(0xFFDDF5EE, 0xFF1A332C),
-              borderRadius: BorderRadius.circular(16),
-            ),
-            child: const Row(
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Icon(Icons.shield_outlined, color: _mintDark, size: 20),
-                SizedBox(width: 10),
-                Expanded(
+            for (final line in [
+              groups.take(half).join(' '),
+              groups.skip(half).join(' '),
+            ])
+              if (line.isNotEmpty)
+                FittedBox(
+                  fit: BoxFit.scaleDown,
                   child: Text(
-                    'El código no abre el expediente. Primero recibirás una solicitud aquí y tú decidirás si la autorizas.',
-                    style: TextStyle(
+                    line,
+                    style: const TextStyle(
                       color: petInk,
-                      fontSize: 12.5,
-                      height: 1.35,
+                      fontSize: 40,
+                      height: 1.3,
                       fontWeight: FontWeight.w700,
+                      letterSpacing: 3,
+                      fontFeatures: [FontFeature.tabularFigures()],
                     ),
                   ),
                 ),
-              ],
+            const SizedBox(height: 18),
+            const Text(
+              'Pueden escribirlo con o sin guiones. Luego autoriza la solicitud desde la ficha.',
+              textAlign: TextAlign.center,
+              style: TextStyle(color: accountMuted, height: 1.4),
             ),
-          ),
-          const SizedBox(height: 20),
-          FilledButton.icon(
-            onPressed: onCopy,
-            icon: const Icon(Icons.copy_rounded, size: 19),
-            label: const Text('Copiar código'),
-          ),
-          const SizedBox(height: 6),
-          TextButton(
-            onPressed: () => Navigator.pop(context),
-            child: const Text('Listo'),
-          ),
+            const SizedBox(height: 22),
+            FilledButton(onPressed: onCopy, child: const Text('Copiar código')),
+            const SizedBox(height: 6),
+            TextButton(
+              onPressed: () => Navigator.pop(context),
+              child: const Text('Listo'),
+            ),
           ],
         ),
       ),
